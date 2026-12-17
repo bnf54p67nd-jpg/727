@@ -463,6 +463,48 @@
       align-items: center;
       gap: 6px;
     }
+    .custom-leg-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 9px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+    }
+    .custom-leg-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+    .custom-leg-badge {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #1d4ed8;
+      background: #ffffff;
+      border: 1.5px solid #93c5fd;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .custom-leg-route {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e40af;
+    }
+    .custom-leg-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
     .next-leg-select {
       font-family: inherit;
       font-size: 12.5px;
@@ -1729,7 +1771,7 @@
           </div>
           <div class="route-actions">
             <button id="openStockBtn" type="button" class="btn btn-red-outline btn-sm">📦 點貨 <span id="stockBtnCount">0/0</span></button>
-            <button id="autoSortBtn" type="button" class="btn btn-primary btn-sm">按時段排單</button>
+            <button id="autoSortBtn" type="button" class="btn btn-primary btn-sm">@排單 按時段排單</button>
             <button id="fastestSortBtn" type="button" class="btn btn-orange-soft btn-sm">⚡ 最快捷(不限時段)</button>
             <button id="origSortBtn" type="button" class="btn btn-outline btn-sm">原表順序</button>
           </div>
@@ -1748,12 +1790,24 @@
         </div>
         <div id="nextLegBox" class="next-leg-box">
           <div class="next-leg-main">
-            <span>📍 當前去下一單需時：<span id="nextLegEtaVal" class="next-leg-badge">計算中…</span></span>
+            <span>📍 當前定位去 #1 需時：<span id="nextLegEtaVal" class="next-leg-badge">計算中…</span></span>
             <span id="nextLegRouteDesc" class="next-leg-route"></span>
           </div>
           <div class="next-leg-controls">
             <select id="curLocSelect" class="next-leg-select" aria-label="選擇當前出發位置"></select>
             <button id="gpsLocBtn" type="button" class="btn btn-outline btn-sm">📡 定位</button>
+          </div>
+        </div>
+        <div id="customLegBox" class="custom-leg-box">
+          <div class="custom-leg-main">
+            <span>🔀 自選單至單需時：<span id="customLegEtaVal" class="custom-leg-badge">計算中…</span></span>
+            <span id="customLegRouteDesc" class="custom-leg-route"></span>
+          </div>
+          <div class="custom-leg-controls">
+            <select id="legFromSelect" class="next-leg-select" aria-label="選擇起點單"></select>
+            <span style="font-size:12px;font-weight:800;color:#1e3a8a;">→</span>
+            <select id="legToSelect" class="next-leg-select" aria-label="選擇終點單"></select>
+            <button id="swapLegBtn" type="button" class="btn btn-outline btn-sm" title="對調起終點">⇄</button>
           </div>
         </div>
         <div id="routeChain" class="route-chain"></div>
@@ -2685,57 +2739,40 @@
     }
 
     function resolveCurrentAndNextStop(orderedStops, activeStops) {
-      const pool = activeStops.length ? activeStops : orderedStops;
-      if (!pool.length) {
-        return {
-          curLabel: ROUTE_ORIGIN.short,
-          curPt: ROUTE_ORIGIN,
-          nextLabel: ROUTE_DEST.short,
-          nextPt: ROUTE_DEST,
-          nextStop: null,
-        };
-      }
+      const firstStop = orderedStops && orderedStops.length ? orderedStops[0] : null;
+      const targetStop = firstStop || null;
+      const nextLabel = targetStop ? `#${targetStop.seqNo} ${targetStop.geo.label}` : ROUTE_DEST.short;
+      const nextPt = targetStop ? targetStop.geo : ROUTE_DEST;
 
       let curPt = ROUTE_ORIGIN;
       let curLabel = ROUTE_ORIGIN.short;
-      let nextStop = pool[0];
 
       if (state.curLocMode === "GPS" && state.gpsCoords) {
         curPt = { lat: state.gpsCoords.lat, lng: state.gpsCoords.lng };
         curLabel = state.gpsCoords.label || "目前 GPS";
-        // Find nearest uncompleted stop to current GPS
-        let bestIdx = 0, bestD = Infinity;
-        for (let i = 0; i < pool.length; i++) {
-          const d = roadCost(curPt, pool[i].geo);
-          if (d < bestD) { bestD = d; bestIdx = i; }
-        }
-        nextStop = pool[bestIdx];
       } else if (state.curLocMode && state.curLocMode !== "AUTO_NEXT" && state.curLocMode !== "ORIGIN") {
-        const idxInAll = orderedStops.findIndex((s) => s.key === state.curLocMode);
-        if (idxInAll >= 0) {
-          const selStop = orderedStops[idxInAll];
+        const selStop = orderedStops.find((s) => s.key === state.curLocMode);
+        if (selStop) {
           curPt = selStop.geo;
           curLabel = `#${selStop.seqNo} ${selStop.geo.label}`;
-          nextStop = orderedStops.slice(idxInAll + 1).find((s) => !state.doneSet.has(s.key)) || null;
         }
       }
 
-      if (!nextStop) {
-        return {
-          curLabel,
-          curPt,
-          nextLabel: `${ROUTE_DEST.short}（收工）`,
-          nextPt: ROUTE_DEST,
-          nextStop: null,
-        };
-      }
       return {
         curLabel,
         curPt,
-        nextLabel: `#${nextStop.seqNo} ${nextStop.geo.label}`,
-        nextPt: nextStop.geo,
-        nextStop,
+        nextLabel,
+        nextPt,
+        nextStop: targetStop,
       };
+    }
+
+    function resolvePointByKey(key, orderedStops) {
+      if (key === "ORIGIN") return { pt: ROUTE_ORIGIN, label: ROUTE_ORIGIN.short };
+      if (key === "DEST") return { pt: ROUTE_DEST, label: ROUTE_DEST.short };
+      const st = orderedStops.find((s) => s.key === key);
+      if (st) return { pt: st.geo, label: `#${st.seqNo} ${st.geo.label}` };
+      return null;
     }
 
     function formatDurationZh(mins) {
@@ -3651,6 +3688,8 @@
       orderMode: "auto", // "auto" | "fastest" | "orig" | "custom"
       autoReoptAfterDrag: safeStorageGet(STORAGE_AUTO_REOPT) === "1",
       curLocMode: "AUTO_NEXT", // "AUTO_NEXT" | "ORIGIN" | "GPS" | stop.key
+      legFromKey: "",
+      legToKey: "",
       gpsCoords: null, // { lat, lng, label }
       slotFilter: "ALL",
       onlyDisp: false,
@@ -3698,6 +3737,11 @@
       nextLegBox: document.getElementById("nextLegBox"),
       nextLegEtaVal: document.getElementById("nextLegEtaVal"),
       nextLegRouteDesc: document.getElementById("nextLegRouteDesc"),
+      customLegEtaVal: document.getElementById("customLegEtaVal"),
+      customLegRouteDesc: document.getElementById("customLegRouteDesc"),
+      legFromSelect: document.getElementById("legFromSelect"),
+      legToSelect: document.getElementById("legToSelect"),
+      swapLegBtn: document.getElementById("swapLegBtn"),
       curLocSelect: document.getElementById("curLocSelect"),
       gpsLocBtn: document.getElementById("gpsLocBtn"),
       routeChain: document.getElementById("routeChain"),
@@ -3753,6 +3797,8 @@
       try { state.unloadedSet = new Set(JSON.parse(safeStorageGet(unldKey(model)) || "[]")); } catch (_e) { state.unloadedSet = new Set(); }
       try { state.loadedSet = new Set(JSON.parse(safeStorageGet(loadKey(model)) || "[]")); } catch (_e) { state.loadedSet = new Set(); }
       state.focusStopKey = null;
+      state.legFromKey = "";
+      state.legToKey = "";
       state.stockModalOpen = false;
       syncModalBodyLock();
       try {
@@ -4236,7 +4282,7 @@
 
       // Populate current location selector & compute Next-Leg ETA
       const locOpts = [
-        { val: "AUTO_NEXT", txt: "預設：起點/上一站 → 下一單" },
+        { val: "AUTO_NEXT", txt: "預設：ATL Block A → #1" },
         { val: "ORIGIN", txt: "起點：葵涌 ATL Block A" },
       ];
       if (state.gpsCoords) locOpts.push({ val: "GPS", txt: `目前 GPS（${state.gpsCoords.lat.toFixed(3)}, ${state.gpsCoords.lng.toFixed(3)}）` });
@@ -4249,6 +4295,42 @@
       const legKm = Math.round(legMetrics.km * 10) / 10;
       el.nextLegEtaVal.textContent = formatDurationZh(legMins);
       el.nextLegRouteDesc.textContent = `${legInfo.curLabel} → ${legInfo.nextLabel}（約 ${legKm} 公里）`;
+
+      if (orderedStops.length) {
+        const stopOpts = orderedStops.map((s) => ({ val: s.key, txt: `#${s.seqNo} ${s.geo.label}` }));
+        const fromOpts = [{ val: "ORIGIN", txt: "起點：葵涌 ATL Block A" }].concat(stopOpts);
+        const toOpts = stopOpts.concat([{ val: "DEST", txt: "終點：上水清河邨" }]);
+
+        if (!state.legFromKey || !fromOpts.some((o) => o.val === state.legFromKey)) {
+          state.legFromKey = orderedStops[0].key;
+        }
+        if (!state.legToKey || !toOpts.some((o) => o.val === state.legToKey)) {
+          state.legToKey = orderedStops.length > 1 ? orderedStops[1].key : "DEST";
+        }
+
+        el.legFromSelect.innerHTML = fromOpts.map((o) => `<option value="${htmlEsc(o.val)}"${state.legFromKey === o.val ? " selected" : ""}>${htmlEsc(o.txt)}</option>`).join("");
+        el.legToSelect.innerHTML = toOpts.map((o) => `<option value="${htmlEsc(o.val)}"${state.legToKey === o.val ? " selected" : ""}>${htmlEsc(o.txt)}</option>`).join("");
+
+        const fromObj = resolvePointByKey(state.legFromKey, orderedStops) || { pt: ROUTE_ORIGIN, label: ROUTE_ORIGIN.short };
+        const toObj = resolvePointByKey(state.legToKey, orderedStops) || { pt: ROUTE_DEST, label: ROUTE_DEST.short };
+
+        if (state.legFromKey === state.legToKey) {
+          el.customLegEtaVal.textContent = "0 分鐘";
+          el.customLegRouteDesc.textContent = `${fromObj.label} → ${toObj.label}（同一地點）`;
+        } else {
+          const cMet = estimateLegMetrics(fromObj.pt, toObj.pt);
+          const cMins = Math.max(1, Math.round(cMet.mins));
+          const cKm = Math.round(cMet.km * 10) / 10;
+          el.customLegEtaVal.textContent = formatDurationZh(cMins);
+          el.customLegRouteDesc.textContent = `${fromObj.label} → ${toObj.label}（約 ${cKm} 公里）`;
+        }
+      } else {
+        el.legFromSelect.innerHTML = `<option value="ORIGIN">起點：葵涌 ATL Block A</option>`;
+        el.legToSelect.innerHTML = `<option value="DEST">終點：上水清河邨</option>`;
+        const dMet = estimateLegMetrics(ROUTE_ORIGIN, ROUTE_DEST);
+        el.customLegEtaVal.textContent = formatDurationZh(Math.max(1, Math.round(dMet.mins)));
+        el.customLegRouteDesc.textContent = `${ROUTE_ORIGIN.short} → ${ROUTE_DEST.short}（約 ${Math.round(dMet.km * 10) / 10} 公里）`;
+      }
 
       const chainHtml = [
         `<span class="rc-node anchor">ATL</span>`,
@@ -4907,7 +4989,7 @@
       state.orderMode = "auto";
       saveOrder();
       renderResultPanel();
-      showToast("已按送貨時段重新排序");
+      showToast("已執行 @排單（按送貨時段及路網排序）");
     });
     el.fastestSortBtn.addEventListener("click", () => {
       if (!state.baseModel) return;
@@ -4932,6 +5014,27 @@
       showToast("已還原原表順序");
     });
 
+    el.legFromSelect.addEventListener("change", () => {
+      state.legFromKey = el.legFromSelect.value;
+      renderResultPanel();
+    });
+    el.legToSelect.addEventListener("change", () => {
+      state.legToKey = el.legToSelect.value;
+      renderResultPanel();
+    });
+    el.swapLegBtn.addEventListener("click", () => {
+      if (!state.baseModel) return;
+      const { ordered: ord } = getDisplayStops(state.baseModel, state.orderedKeys, state.doneSet);
+      const validKeys = new Set(ord.map((s) => s.key));
+      const oldFrom = state.legFromKey;
+      const oldTo = state.legToKey;
+      const nextFrom = (oldTo === "DEST") ? "ORIGIN" : (validKeys.has(oldTo) ? oldTo : "ORIGIN");
+      const nextTo = (oldFrom === "ORIGIN") ? "DEST" : (validKeys.has(oldFrom) ? oldFrom : "DEST");
+      state.legFromKey = nextFrom;
+      state.legToKey = nextTo;
+      renderResultPanel();
+      showToast("已對調自選起終點");
+    });
     el.curLocSelect.addEventListener("change", () => {
       state.curLocMode = el.curLocSelect.value;
       renderResultPanel();
@@ -4953,7 +5056,7 @@
           state.curLocMode = "GPS";
           el.gpsLocBtn.disabled = false;
           renderResultPanel();
-          showToast("已更新目前 GPS 位置與下一單需時");
+          showToast("已更新目前 GPS 位置與去 #1 需時");
         },
         (_err) => {
           el.gpsLocBtn.disabled = false;
