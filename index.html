@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0f2c4c" />
     <link rel="apple-touch-icon" href="IMG_0128.webp">
     <link rel="apple-touch-icon" href="IMG_0128.webp">
-  <title>派車表獨立分卡工具（v11.8 當前定位去#1需時・全程需時・上貨落貨・拖動排單版）</title>
+  <title>派車表獨立分卡工具（v11.9 專注右滑退出・一鍵回#1/完成單・定位去#1版）</title>
   <style>
     :root {
       --navy: #0f2c4c;
@@ -1187,7 +1187,7 @@
     .mode-cards .mobile-cards { display: flex; }
 
     .toast {
-      position: fixed; bottom: calc(82px + var(--safe-bottom)); left: 50%;
+      position: fixed; bottom: calc(130px + var(--safe-bottom)); left: 50%;
       transform: translateX(-50%) translateY(14px);
       background: rgba(15, 23, 42, 0.94); color: #fff; padding: 10px 18px;
       border-radius: 999px; font-size: 13.5px; font-weight: 700;
@@ -1198,6 +1198,85 @@
 
 
     body.modal-open { overflow: hidden; }
+
+    /* ========= v11.9 Floating Quick-Jump Buttons (⬆️ #1 & ⬇️ 完成單) ========= */
+    .quick-jump-dock {
+      position: fixed;
+      right: calc(12px + var(--safe-right));
+      bottom: calc(74px + var(--safe-bottom));
+      z-index: 95;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.18s, transform 0.18s;
+    }
+    @media (min-width: 960px) {
+      .quick-jump-dock {
+        right: 22px;
+        bottom: 22px;
+      }
+    }
+    body.modal-open .quick-jump-dock,
+    body.dragging-active .quick-jump-dock {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+    }
+    .quick-jump-btn {
+      font-family: inherit;
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: 1.5px solid #93c5fd;
+      background: rgba(255, 255, 255, 0.94);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 18px rgba(15, 44, 76, 0.22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      line-height: 1;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    .quick-jump-btn:active { transform: scale(0.9); }
+    .quick-jump-btn.jump-done.has-done {
+      border-color: #4ade80;
+      background: rgba(240, 253, 244, 0.96);
+    }
+    .quick-jump-btn.jump-done.no-done {
+      opacity: 0.72;
+      border-color: #cbd5e1;
+    }
+    @keyframes jumpFlashPulse {
+      0%   { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); }
+      45%  { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.28); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+    .jump-flash {
+      animation: jumpFlashPulse 0.95s ease-out;
+    }
+
+    /* ========= v11.9 Focus Modal Swipe Left-to-Right Exit ========= */
+    .focus-sheet {
+      will-change: transform;
+      touch-action: pan-y;
+    }
+    .focus-sheet.is-swiping {
+      transition: none !important;
+    }
+    .focus-sheet.is-returning {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .focus-sheet.is-closing {
+      transition: transform 0.18s ease-out;
+    }
+
 
     /* Red stock-check buttons */
     .btn-red { background: #dc2626; color: #fff; }
@@ -1684,7 +1763,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1>派車表獨立分卡工具（v11.8 當前定位去#1需時・全程需時・上貨落貨・拖動排單版）</h1>
+        <h1>派車表獨立分卡工具（v11.9 專注右滑退出・一鍵回#1/完成單・定位去#1版）</h1>
         <p>@排單路線優化 → 全程路線需時 → 當前定位去 #1 路程需時 → 自選單至單需時 → 上貨／落貨點選 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -1729,7 +1808,8 @@
             <li><strong>拖動改順序</strong>：按住每張單左邊嘅 <strong>≡（三條橫線）</strong>上下拖動，會有浮動卡片同藍色「放呢度 → #X」提示線，放手即自動重編並即時更新上方路線。</li>
             <li><strong>出車點貨（紅剔）</strong>：每件貨右邊有 <strong>「點貨」</strong> 按鈕，撳後顯示紅剔；亦可撳上方 <strong>「📦 點貨清單」</strong> 喺倉庫一次過點齊全車貨再出車。</li>
             <li><strong>落貨核對（綠剔）</strong>：貨品名前有小方格，到客後落完貨撳一下即顯示 <strong>綠剔</strong>，確保無漏落貨。</li>
-            <li><strong>單張專注模式</strong>：直接<strong>點擊任何一張未完成嘅單</strong>，即刻進入精簡貨品列表，專心核對當前單嘅地址、電話、地圖同貨物（支援上/下一單切換）。</li>
+            <li><strong>單張專注模式</strong>：直接<strong>點擊任何一張未完成嘅單</strong>，即刻進入精簡貨品列表，專心核對當前單嘅地址、電話、地圖同貨物（支援上/下一單切換，以及<strong>從左往右滑退出專注</strong>）。</li>
+            <li><strong>一鍵快速跳轉</strong>：右下角設有 <strong>⬆️（一鍵回 #1）</strong> 同 <strong>⬇️（一鍵跳至已完成單位置）</strong>，單多時隨時秒速跳轉。</li>
             <li><strong>完成自動置底＋英文地址譯址</strong>：點選完成方格顯示 <strong>綠剔 ✅</strong> 後，全單會灰掉鎖定並<strong>自動順序移去最下方</strong>，唔再頂住未送嘅單；取消綠剔即刻<strong>復位返去原本位置</strong>。含英文地址會自動喺括號附上中文譯址。</li>
           </ol>
         </div>
@@ -1840,6 +1920,12 @@
 
     <p class="footer-hint">葵涌 ATL Block A 出發 → 按送貨時段及路網自動 @排單 → 上水清河邨收工；全部讀寫與排序均於本機離線完成。</p>
   </main>
+
+  <!-- Floating Quick-Jump Buttons: ⬆️ Back to #1, ⬇️ Jump to Completed Section -->
+  <div id="quickJumpDock" class="quick-jump-dock hidden" aria-label="快速跳轉按鈕">
+    <button id="jumpTopBtn" type="button" class="quick-jump-btn jump-top" title="一鍵回 #1" aria-label="一鍵回 #1">⬆️</button>
+    <button id="jumpDoneBtn" type="button" class="quick-jump-btn jump-done no-done" title="一鍵至完成單位置" aria-label="一鍵至完成單位置">⬇️</button>
+  </div>
 
   <div id="stickyBar" class="sticky-bar hidden">
     <button id="stickyShareBtn" type="button" class="btn btn-green btn-share hidden">↗ 分享 / 存檔</button>
@@ -3748,6 +3834,9 @@
       excelBoard: document.getElementById("excelBoard"),
       mobileCards: document.getElementById("mobileCards"),
       legendNote: document.getElementById("legendNote"),
+      quickJumpDock: document.getElementById("quickJumpDock"),
+      jumpTopBtn: document.getElementById("jumpTopBtn"),
+      jumpDoneBtn: document.getElementById("jumpDoneBtn"),
       stickyBar: document.getElementById("stickyBar"),
       stickyShareBtn: document.getElementById("stickyShareBtn"),
       stickyExportBtn: document.getElementById("stickyExportBtn"),
@@ -4194,11 +4283,13 @@
       if (!base) {
         el.resultPanel.classList.add("hidden");
         el.stickyBar.classList.add("hidden");
+        el.quickJumpDock.classList.add("hidden");
         document.body.classList.remove("has-sticky-bar");
         return;
       }
       el.resultPanel.classList.remove("hidden");
       el.stickyBar.classList.remove("hidden");
+      el.quickJumpDock.classList.remove("hidden");
       document.body.classList.add("has-sticky-bar");
 
       const validSetCheck = new Set(base.allStops.map((s) => s.key));
@@ -4384,6 +4475,8 @@
         ? `已完成 ${doneCnt} / ${base.totalStops} 站（已自動移去最下方並鎖定，取消綠剔即復位）`
         : "按住 ≡ 上下拖動改 #1–#" + base.totalStops + " 排序；點方格標記已完成會自動沉底";
       el.resetDoneBtn.classList.toggle("hidden", doneCnt === 0);
+      el.jumpDoneBtn.classList.toggle("has-done", doneCnt > 0);
+      el.jumpDoneBtn.classList.toggle("no-done", doneCnt === 0);
 
       const visibleStops = state.slotFilter === "ALL" ? displayStops : displayStops.filter((s) => s.slot === state.slotFilter);
       visibleStops.forEach((s, i) => { s.seqNo = i + 1; });
@@ -4684,7 +4777,19 @@
     }
 
     // ===================== Single-Order Focus View Modal =====================
+    let focusSwipeCloseTimer = null;
+    function resetFocusSheetMotion() {
+      if (focusSwipeCloseTimer) { clearTimeout(focusSwipeCloseTimer); focusSwipeCloseTimer = null; }
+      const sheet = el.focusOverlay.querySelector(".focus-sheet");
+      if (sheet) {
+        sheet.classList.remove("is-swiping", "is-returning", "is-closing");
+        sheet.style.transform = "";
+      }
+      el.focusOverlay.style.background = "";
+    }
+
     function closeFocusModal() {
+      resetFocusSheetMotion();
       state.focusStopKey = null;
       el.focusOverlay.classList.add("hidden");
       syncModalBodyLock();
@@ -4706,6 +4811,7 @@
       const stUnloaded = stop.items.filter((x) => state.unloadedSet.has(x.itemKey)).length;
       const stTot = stop.items.length;
 
+      resetFocusSheetMotion();
       el.focusOverlay.classList.remove("hidden");
       el.focusOverlay.querySelector(".focus-sheet").classList.toggle("focus-is-done", isDone);
       el.focusHeadTitle.textContent = `#${stop.seqNo}｜${pal.zh}｜${stop.geo.label}`;
@@ -4896,7 +5002,7 @@
         const ds = buildParsedDataset(rows, sheetObj.name);
         if (!ds.valid) {
           state.dataset = null;
-          el.truckPanel.classList.add("hidden"); el.resultPanel.classList.add("hidden"); el.stickyBar.classList.add("hidden");
+          el.truckPanel.classList.add("hidden"); el.resultPanel.classList.add("hidden"); el.stickyBar.classList.add("hidden"); el.quickJumpDock.classList.add("hidden");
           document.body.classList.remove("has-sticky-bar");
           setStatus(`工作表「${sheetObj.name}」搵唔到派車明細欄（例如 Truck No. / Order No.），請切換「工作表」。`, "error");
           return;
@@ -4942,7 +5048,7 @@
       } catch (err) {
         console.error(err);
         state.wb = null; state.dataset = null;
-        el.truckPanel.classList.add("hidden"); el.resultPanel.classList.add("hidden"); el.stickyBar.classList.add("hidden");
+        el.truckPanel.classList.add("hidden"); el.resultPanel.classList.add("hidden"); el.stickyBar.classList.add("hidden"); el.quickJumpDock.classList.add("hidden");
         document.body.classList.remove("has-sticky-bar");
         setStatus(err.message || String(err), "error");
       }
@@ -5112,8 +5218,133 @@ el.viewCardsBtn.addEventListener("click", () => { state.viewMode = "cards"; appl
     el.copyTextBtn.addEventListener("click", () => { if (state.baseModel) copyText(buildTruckCopyText(), `已複製 ${state.baseModel.truck} 文字摘要`); });
     el.stickyCopyBtn.addEventListener("click", () => { if (state.baseModel) copyText(buildTruckCopyText(), `已複製 ${state.baseModel.truck} 文字摘要`); });
 
-    // Focus modal bindings
+    // Quick-jump buttons (⬆️ Back to #1 & ⬇️ Jump to Completed Section)
+    function scrollTargetWithFlash(targetEl) {
+      if (!targetEl) return;
+      const top = Math.max(0, Math.round(targetEl.getBoundingClientRect().top + window.scrollY - 12));
+      window.scrollTo({ top, behavior: "smooth" });
+      targetEl.classList.remove("jump-flash");
+      void targetEl.offsetWidth;
+      targetEl.classList.add("jump-flash");
+      setTimeout(() => targetEl.classList.remove("jump-flash"), 1000);
+    }
+
+    function getActiveListContainer() {
+      return state.viewMode === "cards" ? el.mobileCards : el.excelBoard;
+    }
+
+    el.jumpTopBtn.addEventListener("click", () => {
+      if (!state.baseModel) return;
+      const box = getActiveListContainer();
+      const firstCard = box.querySelector('[data-stop-card="1"]:not(.is-done-card)') || box.querySelector('[data-stop-card="1"]') || el.previewRoot;
+      scrollTargetWithFlash(firstCard);
+      showToast("已返回 #1");
+    });
+
+    el.jumpDoneBtn.addEventListener("click", () => {
+      if (!state.baseModel) return;
+      if (state.doneSet.size === 0) {
+        showToast("暫時未有已完成單");
+        return;
+      }
+      let box = getActiveListContainer();
+      let doneAnchor = box.querySelector(".done-section-divider") || box.querySelector('[data-stop-card="1"].is-done-card');
+      if (!doneAnchor && state.slotFilter !== "ALL") {
+        state.slotFilter = "ALL";
+        renderResultPanel();
+        box = getActiveListContainer();
+        doneAnchor = box.querySelector(".done-section-divider") || box.querySelector('[data-stop-card="1"].is-done-card');
+        if (doneAnchor) {
+          scrollTargetWithFlash(doneAnchor);
+          showToast("已切換「全部」並跳至已完成單位置");
+          return;
+        }
+      }
+      if (doneAnchor) {
+        scrollTargetWithFlash(doneAnchor);
+        showToast("已跳至已完成單位置");
+      } else {
+        showToast("暫時未有已完成單");
+      }
+    });
+
+    // Focus modal bindings + Swipe Left-to-Right to exit Focus Mode
     el.focusCloseBtn.addEventListener("click", closeFocusModal);
+    (() => {
+      const sheet = el.focusOverlay.querySelector(".focus-sheet");
+      if (!sheet) return;
+      let sw = null;
+
+      sheet.addEventListener("touchstart", (e) => {
+        if (!state.focusStopKey || e.touches.length !== 1) { sw = null; return; }
+        const t = e.touches[0];
+        sw = { startX: t.clientX, startY: t.clientY, startT: Date.now(), mode: "pending", lastDx: 0 };
+      }, { passive: true });
+
+      sheet.addEventListener("touchmove", (e) => {
+        if (!sw || !state.focusStopKey || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const dx = t.clientX - sw.startX;
+        const dy = t.clientY - sw.startY;
+
+        if (sw.mode === "pending") {
+          if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
+            sw.mode = "vertical";
+            return;
+          }
+          if (dx > 12 && dx > Math.abs(dy) * 1.25) {
+            sw.mode = "horizontal";
+            sheet.classList.remove("is-returning", "is-closing");
+            sheet.classList.add("is-swiping");
+          } else if (dx < -12) {
+            sw.mode = "vertical";
+            return;
+          } else {
+            return;
+          }
+        }
+
+        if (sw.mode === "horizontal") {
+          e.preventDefault();
+          const clampedDx = Math.max(0, dx);
+          sw.lastDx = clampedDx;
+          sheet.style.transform = `translate3d(${Math.round(clampedDx)}px, 0, 0)`;
+          const prog = Math.min(1, clampedDx / Math.max(240, window.innerWidth * 0.72));
+          el.focusOverlay.style.background = `rgba(15, 23, 42, ${(0.58 * (1 - prog * 0.75)).toFixed(3)})`;
+        }
+      }, { passive: false });
+
+      const finishFocusSwipe = (cancelled) => {
+        if (!sw) return;
+        const cur = sw;
+        sw = null;
+        if (cur.mode !== "horizontal") return;
+
+        const dt = Math.max(1, Date.now() - cur.startT);
+        const vx = cur.lastDx / dt; // px per ms
+        const shouldClose = !cancelled && (cur.lastDx >= Math.min(95, window.innerWidth * 0.24) || (vx >= 0.5 && cur.lastDx >= 42));
+
+        sheet.classList.remove("is-swiping");
+        if (shouldClose) {
+          sheet.classList.add("is-closing");
+          sheet.style.transform = `translate3d(${Math.ceil(window.innerWidth)}px, 0, 0)`;
+          el.focusOverlay.style.background = "rgba(15, 23, 42, 0)";
+          try { if (navigator.vibrate) navigator.vibrate(8); } catch (_e) {}
+          focusSwipeCloseTimer = setTimeout(() => {
+            focusSwipeCloseTimer = null;
+            closeFocusModal();
+          }, 175);
+        } else {
+          sheet.classList.add("is-returning");
+          sheet.style.transform = "";
+          el.focusOverlay.style.background = "";
+          setTimeout(() => sheet.classList.remove("is-returning"), 230);
+        }
+      };
+
+      sheet.addEventListener("touchend", () => finishFocusSwipe(false), { passive: true });
+      sheet.addEventListener("touchcancel", () => finishFocusSwipe(true), { passive: true });
+    })();
     el.focusOverlay.addEventListener("click", (e) => { if (e.target === el.focusOverlay) closeFocusModal(); });
     el.focusDoneBtn.addEventListener("click", () => {
       if (!state.focusStopKey || !state.baseModel) return;
