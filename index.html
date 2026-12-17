@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-title" content="派車分卡" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="theme-color" content="#0f2c4c" />
-  <link rel="apple-touch-icon" href="IMG_0128.webp"> />
   <link rel="apple-touch-icon" href="IMG_0128.webp">
-  <title>派車表獨立分卡工具（iPhone 版）</title>
+  <link rel="apple-touch-icon" href="IMG_0128.webp">
+  <title>派車表獨立分卡工具（iPhone 直跳版）</title>
   <style>
     :root {
       --navy: #0f2c4c;
@@ -575,14 +575,14 @@
       -webkit-overflow-scrolling: touch;
     }
     .excel-board {
-      min-width: 1342px;
+      min-width: 1428px;
       display: flex;
       flex-direction: column;
       gap: 0;
     }
     .col-header-grid {
       display: grid;
-      grid-template-columns: 84px 92px 78px 172px 82px 96px 66px 78px 216px 38px 38px 54px 64px minmax(184px, 1fr);
+      grid-template-columns: 82px 90px 104px 172px 94px 80px 96px 64px 76px 204px 36px 36px 52px 62px minmax(180px, 1fr);
       background: var(--navy);
       color: #fff;
       border: 2px solid var(--navy);
@@ -592,11 +592,11 @@
       align-items: center;
     }
     .col-header-grid > div {
-      padding: 9px 5px;
+      padding: 9px 4px;
       border-right: 1px solid rgba(255,255,255,0.22);
       line-height: 1.25;
     }
-    .col-header-grid > div:nth-child(5) { border-right: 2px solid #091d33; }
+    .col-header-grid > div:nth-child(6) { border-right: 2px solid #091d33; }
     .col-header-grid > div:last-child { border-right: none; }
 
     .slot-banner {
@@ -612,7 +612,7 @@
 
     .stop-card {
       display: grid;
-      grid-template-columns: 84px 92px 78px 172px 82px 1fr;
+      grid-template-columns: 82px 90px 104px 172px 94px 80px 1fr;
       margin-bottom: 7px;
       border-width: 2px;
       border-style: solid;
@@ -632,11 +632,67 @@
     }
     .sc-cell.left { align-items: flex-start; text-align: left; }
     .sc-stop-lbl { font-weight: 800; font-size: 12.5px; line-height: 1.3; }
-    .sc-phone a {
+    .tbl-phone-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 7px;
+      border-radius: 7px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
       color: #1d4ed8;
       text-decoration: none;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .tbl-phone-btn:hover, .tbl-phone-btn:active {
+      background: #dbeafe;
+      border-color: #2563eb;
+    }
+    .tbl-map-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(22, 163, 74, 0.25);
+      touch-action: manipulation;
+    }
+    .tbl-map-btn:hover, .tbl-map-btn:active {
+      background: #15803d;
+    }
+    .map-query-hint {
+      margin-top: 4px;
+      font-size: 10px;
+      color: #64748b;
+      line-height: 1.25;
+      max-width: 86px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .m-map-hint {
+      font-size: 11.5px;
+      color: #15803d;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 4px 8px;
+      border-radius: 7px;
+      margin-bottom: 8px;
+      line-height: 1.35;
+      word-break: break-word;
     }
     .sc-disp {
       font-weight: 700;
@@ -650,7 +706,7 @@
     .orders-col { display: flex; flex-direction: column; min-width: 0; }
     .order-block {
       display: grid;
-      grid-template-columns: 96px 66px 424px 64px minmax(184px, 1fr);
+      grid-template-columns: 96px 64px 404px 62px minmax(180px, 1fr);
       border-top: 2px solid #dc2626;
     }
     .order-block:first-child { border-top: none; }
@@ -689,7 +745,7 @@
     .items-sublist { display: flex; flex-direction: column; }
     .item-row {
       display: grid;
-      grid-template-columns: 78px 216px 38px 38px 54px;
+      grid-template-columns: 76px 204px 36px 36px 52px;
       border-top: 1px solid #cbd5e1;
       flex: 1;
       align-items: stretch;
@@ -714,7 +770,7 @@
 
     .subtotal-row, .grand-row {
       display: grid;
-      grid-template-columns: 84px 92px 78px 172px 82px 96px 66px 78px 216px 38px 38px 54px 64px minmax(184px, 1fr);
+      grid-template-columns: 82px 90px 104px 172px 94px 80px 96px 64px 76px 204px 36px 36px 52px 62px minmax(180px, 1fr);
       font-size: 12.5px;
       font-weight: 800;
       text-align: center;
@@ -723,10 +779,10 @@
       border-style: solid;
     }
     .subtotal-row > div, .grand-row > div {
-      padding: 7px 5px;
+      padding: 7px 4px;
       border-right: 1px solid rgba(15, 23, 42, 0.12);
     }
-    .subtotal-row > div:nth-child(5), .grand-row > div:nth-child(5) { border-right-width: 2px; }
+    .subtotal-row > div:nth-child(6), .grand-row > div:nth-child(6) { border-right-width: 2px; }
     .subtotal-row > div:last-child, .grand-row > div:last-child { border-right: none; }
     .grand-row {
       margin-top: 8px;
@@ -1066,7 +1122,7 @@
     <div class="topbar-inner">
       <div class="brand">
         <h1>派車表獨立分卡工具（iPhone 版）</h1>
-        <p>揀派車 Excel → 揀車號 → 一鍵打電話、開地圖、勾選完成、分享或下載 Excel</p>
+        <p>揀派車 Excel → 揀車號 → 表內一鍵 Google Map 精準定位・點擊電話即撥・匯出含超連結 Excel</p>
       </div>
       <div class="badges-row">
         <span class="privacy-badge">本機離線處理・唔會上傳</span>
@@ -1111,7 +1167,7 @@
             <li><strong>切勿直接喺「檔案」App 撳開 HTML</strong>——iOS 內置預覽（Quick Look）會封鎖程式，啲掣會無反應。</li>
             <li><strong>離線免上架方法</strong>：喺 App Store 下載免費 <strong>HTML Viewer Q</strong>、<strong>Koder</strong> 或 <strong>Documents</strong>，用佢打開呢個 <code>.html</code> 檔即可離線運行。</li>
             <li><strong>最方便（似真 App）</strong>：將 <code>.html</code> 免費放上個人 <strong>GitHub Pages</strong> 或 <strong>Netlify Drop</strong> 私有連結，用 Safari 打開後撳「分享」→「<strong>加入主畫面</strong>」，以後喺桌面一撳就開。</li>
-            <li><strong>匯出檔案</strong>：撳底部「<strong>分享 / 儲存 Excel</strong>」可直接「儲存至檔案」、AirDrop 或經 WhatsApp 傳畀自己／同事。</li>
+            <li><strong>匯出檔案</strong>：撳底部「<strong>分享 / 儲存 Excel</strong>」可直接「儲存至檔案」、AirDrop 或經 WhatsApp 傳出，匯出嘅 Excel 亦已內建<strong>可點擊 Google Map 定位</strong>及<strong>一鍵撥號連結</strong>。</li>
           </ol>
         </div>
       </details>
@@ -1166,7 +1222,7 @@
       <div id="legendNote" class="legend-note"></div>
     </section>
 
-    <p class="footer-hint">專為 iPhone（iOS Safari 16.4+）及電腦瀏覽器設計；所有 Excel 讀寫均於本機完成，支援獨立分卡、鮮紅線分單、公式快取值。</p>
+    <p class="footer-hint">專為 iPhone（iOS Safari 16.4+）及電腦瀏覽器設計；所有 Excel 讀寫均於本機完成，支援獨立分卡、鮮紅線分單、Google Map 精準定位超連結、點擊一鍵致電、公式快取值。</p>
   </main>
 
   <!-- iPhone Sticky Thumb Bar -->
@@ -1366,10 +1422,127 @@
       return found;
     }
 
-    function buildMapUrl(addr) {
-      const q = String(addr || "").replace(/[,，]+/g, " ").replace(/852\d{8}/g, "").replace(/\s+/g, " ").trim();
-      const withRegion = /香港|九龍|新界|Hong Kong/i.test(q) ? q : `${q} Hong Kong`;
-      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(withRegion)}`;
+    const HK_ZONE_KEYS = {
+      "TAI PO": ["大埔", "tai po", "taipo", "sai sha", "西沙"],
+      "TIN SHUI WAI": ["天水圍", "tin shui wai"],
+      "YUEN LONG": ["元朗", "yuen long", "hung shui kiu", "洪水橋"],
+      "TUEN MUN": ["屯門", "tuen mun"],
+      "TSUEN WAN": ["荃灣", "tsuen wan"],
+      "TSING YI": ["青衣", "tsing yi"],
+      "KWAI CHUNG": ["葵涌", "kwai chung", "kwai fong", "葵芳", "lai king", "lai chi kok"],
+      "SHEUNG SHUI": ["上水", "sheung shui"],
+      "FANLING": ["粉嶺", "fanling"],
+      "SHAM TSENG": ["深井", "sham tseng"],
+      "TAI WAI": ["大圍", "tai wai"],
+      "SHA TIN": ["沙田", "sha tin", "shatin"],
+      "MA ON SHAN": ["馬鞍山", "ma on shan"],
+      "TUNG CHUNG": ["東涌", "tung chung"],
+      "LANTAU": ["大嶼山", "lantau", "mui wo", "梅窩"],
+      "SAI KUNG": ["西貢", "sai kung"],
+      "TSEUNG KWAN O": ["將軍澳", "tseung kwan o", "tko"],
+      "KWUN TONG": ["觀塘", "kwun tong"],
+      "YAU TONG": ["油塘", "yau tong"],
+      "MONG KOK": ["旺角", "mong kok"],
+      "TSIM SHA TSUI": ["尖沙咀", "tsim sha tsui"],
+      "WANCHAI": ["灣仔", "wan chai", "wanchai"],
+      "WAN CHAI": ["灣仔", "wan chai", "wanchai"],
+      "CAUSEWAY BAY": ["銅鑼灣", "causeway bay"],
+      "NORTH POINT": ["北角", "north point"],
+      "CENTRAL": ["中環", "central"],
+      "ABERDEEN": ["香港仔", "aberdeen"],
+    };
+
+    function cleanAddressForMaps(addr, zone) {
+      let s = String(addr || "").trim();
+      if (!s) return "";
+
+      const isVillage = /村|village|tsuen|luk tei tong|san tau kok|shan pui|tai tong|chuen lung|mai po|lam tsuen|tai hang/i.test(s);
+
+      // 1. Remove embedded 852 / 8-digit phone numbers (e.g. ", 85291692990")
+      s = s.replace(/(?:^|[,，\s])852[-\s]?[2-9]\d{3}[-\s]?\d{4}(?=$|[,，\s])/g, " ");
+
+      // 2. Remove parenthetical notes: (上1層樓梯), (NO LIFT 5/F), (Lot N.O 488 in DD3), （...）
+      s = s.replace(/[\(（][^\)）]*[\)）]/g, " ");
+
+      // 3. Remove land lot codes (DD7LOT1551, Lot N.O 488 in DD3, etc.)
+      s = s.replace(/\b(?:in\s+)?DD\s*\d+[A-Z]?\s*(?:LOT\s*[\w./-]+)?\b/gi, " ");
+      s = s.replace(/\bLOT\s*(?:N\.?O\.?)?\s*[\w./-]+\b/gi, " ");
+
+      // 4. Clean administrative labels & common dispatch typos
+      s = s.replace(/\bLANTAU\s+RESTRICTED\s+AREA\b/gi, "Lantau");
+      s = s.replace(/(\d+)\s*\/\s*Block\b/gi, "Block $1");
+      s = s.replace(/\b(Tower\s+[A-Z0-9]+)\s*-\s*\d+[A-Z]?\b/gi, "$1");
+      s = s.replace(/\bBlack\s+(\d+[A-Z]?)\b/gi, "Block $1");
+      // Split smashed street names like "2-8KungYipStreet" -> "2-8 Kung Yip Street"
+      s = s.replace(/(\d)([A-Z][a-z])/g, "$1 $2");
+      s = s.replace(/([a-z])([A-Z])/g, "$1 $2");
+
+      // 5. Remove slash-floor tokens even when glued to Chinese characters (e.g. "大棠村435號2/F", "9/f,A")
+      s = s.replace(/(?:LG|UG|B|M|G|\d{1,2})\s*\/\s*F\.?(?=$|[\s,，;；/]|[\u4e00-\u9fff])/gi, " ");
+      s = s.replace(/\bFLOOR[-\s]*\d+\b/gi, " ");
+
+      // 6. Segment-by-segment unit/floor cleanup
+      const rawParts = s.split(/[,，]+/).map((x) => x.trim()).filter(Boolean);
+      const cleanedParts = [];
+      for (let p of rawParts) {
+        p = p.replace(/\b(?:Flat|Rm|Room|Flt|Unit|Workshop|Suite|Shop|Office)\s*[-:]?\s*[A-Z0-9-]+\b/gi, " ");
+        if (isVillage) {
+          p = p.replace(/\b(?:\d{1,2})\s*F\b(?=\s+(?:Rm|Room|Flat|Unit))/gi, " ");
+          p = p.replace(/^\s*(?:G\/F|GF|[A-Z])\s*$/i, " ");
+        } else {
+          p = p.replace(/\b\d{1,2}\s*F\b/gi, " ");
+          p = p.replace(/^\s*(?:G\/F|GF|[A-Z]|\d{1,2}[A-Z]?|\d{3,4}[A-Z]?)\s*$/i, " ");
+          p = p.replace(/\s+\d{3,4}\s*[A-Z]?\s*$/g, " ");
+        }
+        // Chinese floor/room/unit tokens (including 字樓 and G/F 地下)
+        p = p.replace(/\d+\s*(?:字)?樓\s*[A-Za-z0-9]*\s*室?/g, " ");
+        p = p.replace(/\d+\s*室/g, " ");
+        p = p.replace(/地下/g, " ");
+        // Trailing flat numbers right after building/block marker: "9座68C" -> "9座", "泰怡樓1732" -> "泰怡樓"
+        p = p.replace(/(座|閣|樓|苑|邨|廈|中心|花園)\s*\d+[A-Za-z]?(?=\s|$)/g, "$1");
+
+        // Expand HK abbreviations
+        p = p.replace(/^\s*TW\s*$/i, "Tsuen Wan")
+             .replace(/^\s*YL\s*$/i, "Yuen Long")
+             .replace(/^\s*TM\s*$/i, "Tuen Mun")
+             .replace(/^\s*TSW\s*$/i, "Tin Shui Wai")
+             .replace(/^\s*ST\s*$/i, "Sha Tin")
+             .replace(/^\s*TP\s*$/i, "Tai Po")
+             .replace(/^\s*SS\s*$/i, "Sheung Shui")
+             .replace(/^\s*KC\s*$/i, "Kwai Chung")
+             .replace(/^\s*TY\s*$/i, "Tsing Yi")
+             .replace(/^\s*N\.?T\.?\s*$/i, "New Territories");
+
+        p = p.replace(/\s+/g, " ").replace(/^[\s\-./,，]+|[\s\-./,，]+$/g, "");
+        if (p) cleanedParts.push(p);
+      }
+
+      const dedup = [];
+      for (const cp of cleanedParts) {
+        if (!dedup.length || dedup[dedup.length - 1].toLowerCase() !== cp.toLowerCase()) dedup.push(cp);
+      }
+
+      let result = dedup.join(", ");
+      if (!result) result = String(addr || "").trim();
+
+      // Append district/zone hint if not already mentioned
+      const zClean = String(zone || "").replace(/\bRESTRICTED AREA\b/gi, "").replace(/\bTOWN\b/gi, "").trim();
+      if (zClean) {
+        const keys = HK_ZONE_KEYS[zClean.toUpperCase()] || [zClean.toLowerCase()];
+        const lowerRes = result.toLowerCase();
+        if (!keys.some((k) => lowerRes.includes(k))) {
+          const zTitle = zClean.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+          result = `${result}, ${zTitle}`;
+        }
+      }
+
+      if (!/香港|Hong Kong/i.test(result)) result = `${result}, Hong Kong`;
+      return result;
+    }
+
+    function buildMapUrl(addr, zone) {
+      const q = cleanAddressForMaps(addr, zone);
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
     }
 
     function estimateLines(text, colWidthChars) {
@@ -1877,13 +2050,15 @@
             curStop = {
               slot: slotStr, stopIdx: stopNum, slotZh: pal.zh,
               key: `${slotStr}#${stopNum}`,
-              phone: item.phone, addr: item.addr, stair: item.stair,
+              phone: item.phone, addr: item.addr, zone: item.zone || "", stair: item.stair,
               items: [], hasDISP: false, hasDISM: false, altPhones: [],
+              mapQuery: "", mapUrl: "", telUrl: "",
             };
             stops.push(curStop);
           }
           if (!curStop.phone && item.phone) curStop.phone = item.phone;
           if (!curStop.addr && item.addr) curStop.addr = item.addr;
+          if (!curStop.zone && item.zone) curStop.zone = item.zone;
           if (item.stair > curStop.stair) curStop.stair = item.stair;
           if (item.hasDISP) curStop.hasDISP = true;
           if (item.hasDISM) curStop.hasDISM = true;
@@ -1917,6 +2092,11 @@
           s.hasDispDism = s.hasDISP || s.hasDISM;
           if (s.hasDispDism) dispStopsCount++;
 
+          s.mapQuery = cleanAddressForMaps(s.addr, s.zone);
+          s.mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.mapQuery)}`;
+          const telDigits = String(s.phone || "").replace(/\D/g, "");
+          s.telUrl = telDigits ? `tel:${telDigits}` : "";
+
           const emb = findEmbedded852Phones(s.addr);
           s.altPhones = emb;
           if (emb.length) {
@@ -1944,8 +2124,8 @@
 
       const legendParts = [
         "圖例：每個停點（#1、#2、#3…）以獨立幼白縫＋鮮彩框分隔",
-        "同址多單以紅色幼線（F–N 欄）＋淡粉底分隔",
-        "同單多件貨品以淺灰細線分隔",
+        "同址多單以紅色幼線（G–O 欄）＋淡粉底分隔",
+        "點擊 C 欄電話可直接致電；點擊 E 欄 Google Map 按鈕直接跳轉精準地址",
         "原表 Assembly Time 欄無標明單位（一般為分鐘）",
       ];
       if (altPhonesNotes.length) legendParts.push(altPhonesNotes.join("；"));
@@ -1973,11 +2153,11 @@
         this.xfMap = new Map();
         this.addFont({ name: "Microsoft JhengHei", size: 10, bold: false, color: "FF111827" });
       }
-      addFont({ name = "Microsoft JhengHei", size = 10, bold = false, color = "FF111827" }) {
-        const key = `${name}|${size}|${bold ? 1 : 0}|${color}`;
+      addFont({ name = "Microsoft JhengHei", size = 10, bold = false, underline = false, color = "FF111827" }) {
+        const key = `${name}|${size}|${bold ? 1 : 0}|${underline ? 1 : 0}|${color}`;
         if (this.fontMap.has(key)) return this.fontMap.get(key);
         const idx = this.fonts.length;
-        this.fonts.push(`<font>${bold ? "<b/>" : ""}<sz val="${size}"/><color rgb="${color}"/><name val="${xmlEsc(name)}"/></font>`);
+        this.fonts.push(`<font>${bold ? "<b/>" : ""}${underline ? "<u/>" : ""}<sz val="${size}"/><color rgb="${color}"/><name val="${xmlEsc(name)}"/></font>`);
         this.fontMap.set(key, idx);
         return idx;
       }
@@ -2032,9 +2212,9 @@
       }
     }
 
-    const COL_WIDTHS = [12.2, 14.0, 11.5, 31.0, 12.5, 13.5, 10.0, 11.5, 44.0, 5.5, 5.5, 9.5, 10.5, 41.0];
+    const COL_WIDTHS = [11.8, 13.6, 13.2, 31.0, 14.5, 12.2, 13.5, 10.0, 11.5, 43.0, 5.5, 5.5, 9.5, 10.5, 40.0];
     const HEADERS = [
-      "停點", "時段", "客人電話", "地址", "棄置/拆卸\n(DISP/DISM)",
+      "停點", "時段", "客人電話\n(點擊致電)", "地址", "Google Map\n(一鍵定位)", "棄置/拆卸\n(DISP/DISM)",
       "單號", "服務指標", "貨品no.", "貨品名字", "送", "裝",
       "單件\n安裝時間", "本單總\n安裝時間", "備註",
     ];
@@ -2047,6 +2227,8 @@
       const fOrd2 = styles.addFont({ size: 10, bold: true, color: "FFB91C1C" });
       const fSumRed = styles.addFont({ size: 11, bold: true, color: "FFB91C1C" });
       const fDispYes = styles.addFont({ size: 10, bold: true, color: "FFB91C1C" });
+      const fPhoneLk = styles.addFont({ size: 10, bold: true, underline: true, color: "FF1D4ED8" });
+      const fMapBtn  = styles.addFont({ size: 10, bold: true, underline: true, color: "FF15803D" });
       const fGrand = styles.addFont({ size: 11, bold: true, color: "FFFFFFFF" });
       const fNote = styles.addFont({ size: 9, bold: false, color: "FF475569" });
 
@@ -2055,25 +2237,33 @@
       const flRose = styles.addFill("FFF1F2");
       const flRoseSum = styles.addFill("FFE4E6");
       const flDispYes = styles.addFill("FEE2E2");
+      const flMapBtn  = styles.addFill("DCFCE7");
 
       const sdHdrEdge = { style: "medium", color: "FF0F2C4C" };
       const sdRed = { style: "medium", color: "FFDC2626" };
       const sdItem = { style: "thin", color: "FFCBD5E1" };
+      const NUM_COLS = 15; // A:O (0..14)
 
       const rowsData = [];
       const merges = [];
+      const hyperlinks = []; // { ref, url, tooltip, rId }
       const setRow = (rn, ht) => { const obj = { rn, ht, cells: new Map() }; rowsData.push(obj); return obj; };
       const addGap = (rn, ht) => {
         const row = setRow(rn, ht);
         const sGap = styles.addXf({ fillId: flWhite, fontId: fBody, borderId: 0 });
-        for (let c = 0; c < 14; c++) row.cells.set(c, { s: sGap, type: "blank" });
+        for (let c = 0; c < NUM_COLS; c++) row.cells.set(c, { s: sGap, type: "blank" });
       };
       const mkBorder = (l, r, t, b) => styles.addBorder({ left: l, right: r, top: t, bottom: b });
+      const addLink = (ref, url, tooltip) => {
+        if (!url) return;
+        const rId = `rId${hyperlinks.length + 1}`;
+        hyperlinks.push({ ref, url, tooltip: tooltip || "", rId });
+      };
 
       // Header row
-      const hdrRow = setRow(1, 36);
-      for (let c = 0; c < 14; c++) {
-        const bId = mkBorder((c === 0 || c === 5) ? sdHdrEdge : sdItem, (c === 4 || c === 13) ? sdHdrEdge : sdItem, sdHdrEdge, sdHdrEdge);
+      const hdrRow = setRow(1, 38);
+      for (let c = 0; c < NUM_COLS; c++) {
+        const bId = mkBorder((c === 0 || c === 6) ? sdHdrEdge : sdItem, (c === 5 || c === 14) ? sdHdrEdge : sdItem, sdHdrEdge, sdHdrEdge);
         hdrRow.cells.set(c, { s: styles.addXf({ numFmtId: 49, fontId: fHdr, fillId: flNavy, borderId: bId, wrap: true }), type: "str", val: HEADERS[c] });
       }
 
@@ -2097,12 +2287,12 @@
         const bandR = curRow++;
         const bRow = setRow(bandR, 25);
         const bandText = `  ${pal.zh}時段 ${sg.slot}  ｜  ${sg.stopCount} 個停點（${sg.orderCount} 張單｜${sg.itemCount} 行貨品）  ｜  送 ${sg.delQtySum} 件 / 裝 ${sg.asmQtySum} 件  ｜  總安裝時間：${sg.asmTimeSum}`;
-        for (let c = 0; c < 14; c++) {
-          const bId = mkBorder(c === 0 ? sdCard : null, c === 13 ? sdCard : null, sdCard, sdCard);
+        for (let c = 0; c < NUM_COLS; c++) {
+          const bId = mkBorder(c === 0 ? sdCard : null, c === 14 ? sdCard : null, sdCard, sdCard);
           const xf = styles.addXf({ numFmtId: 49, fontId: fBand, fillId: flBand, borderId: bId, hAlign: "left" });
           bRow.cells.set(c, c === 0 ? { s: xf, type: "str", val: bandText } : { s: xf, type: "blank" });
         }
-        merges.push(`A${bandR}:N${bandR}`);
+        merges.push(`A${bandR}:O${bandR}`);
 
         addGap(curRow++, 5.5);
         const slotFirstDataRow = curRow;
@@ -2146,16 +2336,16 @@
               const rObj = stopRowObjs.get(rr);
               const tSide = rr === stopStartR ? sdCard : (rr === or1 ? sdRed : sdItem);
               const bSide = rr === stopEndR ? sdCard : (rr === or2 ? sdRed : sdItem);
-              for (let c = 5; c <= 13; c++) {
-                const bId = mkBorder(c === 5 ? sdCard : (c === 12 ? sdSumCol : sdItem), c === 13 ? sdCard : (c === 12 ? sdSumCol : sdItem), tSide, bSide);
-                const fillId = c === 12 ? mFillId : oFillId;
+              for (let c = 6; c <= 14; c++) {
+                const bId = mkBorder(c === 6 ? sdCard : (c === 13 ? sdSumCol : sdItem), c === 14 ? sdCard : (c === 13 ? sdSumCol : sdItem), tSide, bSide);
+                const fillId = c === 13 ? mFillId : oFillId;
                 let xf;
-                if (c === 5) xf = styles.addXf({ numFmtId: 49, fontId: oOrdFont, fillId, borderId: bId });
-                else if (c === 6) xf = styles.addXf({ numFmtId: 49, fontId: oOrdFont, fillId, borderId: bId, wrap: true });
-                else if (c === 7) xf = styles.addXf({ numFmtId: 49, fontId: fBody, fillId, borderId: bId });
-                else if (c === 8) xf = styles.addXf({ numFmtId: 0, fontId: fBody, fillId, borderId: bId, hAlign: "left", wrap: true });
-                else if (c >= 9 && c <= 11) xf = styles.addXf({ numFmtId: 0, fontId: fBody, fillId, borderId: bId });
-                else if (c === 12) xf = styles.addXf({ numFmtId: 0, fontId: oSumFont, fillId, borderId: bId });
+                if (c === 6) xf = styles.addXf({ numFmtId: 49, fontId: oOrdFont, fillId, borderId: bId });
+                else if (c === 7) xf = styles.addXf({ numFmtId: 49, fontId: oOrdFont, fillId, borderId: bId, wrap: true });
+                else if (c === 8) xf = styles.addXf({ numFmtId: 49, fontId: fBody, fillId, borderId: bId });
+                else if (c === 9) xf = styles.addXf({ numFmtId: 0, fontId: fBody, fillId, borderId: bId, hAlign: "left", wrap: true });
+                else if (c >= 10 && c <= 12) xf = styles.addXf({ numFmtId: 0, fontId: fBody, fillId, borderId: bId });
+                else if (c === 13) xf = styles.addXf({ numFmtId: 0, fontId: oSumFont, fillId, borderId: bId });
                 else xf = styles.addXf({ numFmtId: 0, fontId: fBody, fillId, borderId: bId, hAlign: "left", wrap: true });
                 rObj.cells.set(c, { s: xf, type: "blank" });
               }
@@ -2163,32 +2353,32 @@
 
             for (let k = 0; k < ord.items.length; k++) {
               const it = ord.items[k], rObj = stopRowObjs.get(or1 + k);
-              rObj.cells.get(7).type = "str"; rObj.cells.get(7).val = it.itemNo;
-              rObj.cells.get(8).type = "str"; rObj.cells.get(8).val = it.itemDesc;
-              rObj.cells.get(9).type = "num"; rObj.cells.get(9).val = it.delQty;
-              rObj.cells.get(10).type = "num"; rObj.cells.get(10).val = it.asmQty;
-              rObj.cells.get(11).type = "num"; rObj.cells.get(11).val = it.asmTime;
-              rObj.ht = Math.max(23, estimateLines(it.itemDesc, COL_WIDTHS[8]) * 15.5 + 7);
+              rObj.cells.get(8).type = "str"; rObj.cells.get(8).val = it.itemNo;
+              rObj.cells.get(9).type = "str"; rObj.cells.get(9).val = it.itemDesc;
+              rObj.cells.get(10).type = "num"; rObj.cells.get(10).val = it.delQty;
+              rObj.cells.get(11).type = "num"; rObj.cells.get(11).val = it.asmQty;
+              rObj.cells.get(12).type = "num"; rObj.cells.get(12).val = it.asmTime;
+              rObj.ht = Math.max(24, estimateLines(it.itemDesc, COL_WIDTHS[9]) * 15.5 + 7);
             }
 
             const topObj = stopRowObjs.get(or1);
-            topObj.cells.get(5).type = "str"; topObj.cells.get(5).val = ord.orderNo;
-            topObj.cells.get(12).type = "formula";
-            topObj.cells.get(12).formula = `SUM(L${or1}:L${or2})`;
-            topObj.cells.get(12).val = ord.asmTimeSum;
-            if (or2 > or1) { merges.push(`F${or1}:F${or2}`); merges.push(`M${or1}:M${or2}`); }
+            topObj.cells.get(6).type = "str"; topObj.cells.get(6).val = ord.orderNo;
+            topObj.cells.get(13).type = "formula";
+            topObj.cells.get(13).formula = `SUM(M${or1}:M${or2})`;
+            topObj.cells.get(13).val = ord.asmTimeSum;
+            if (or2 > or1) { merges.push(`G${or1}:G${or2}`); merges.push(`N${or1}:N${or2}`); }
 
             for (const sv of svcGroups) {
-              stopRowObjs.get(sv.r1).cells.get(6).type = "str";
-              stopRowObjs.get(sv.r1).cells.get(6).val = sv.val;
-              if (sv.r2 > sv.r1) merges.push(`G${sv.r1}:G${sv.r2}`);
+              stopRowObjs.get(sv.r1).cells.get(7).type = "str";
+              stopRowObjs.get(sv.r1).cells.get(7).val = sv.val;
+              if (sv.r2 > sv.r1) merges.push(`H${sv.r1}:H${sv.r2}`);
             }
 
             for (const rm of remGroups) {
-              stopRowObjs.get(rm.r1).cells.get(13).type = "str";
-              stopRowObjs.get(rm.r1).cells.get(13).val = rm.val || "—";
-              if (rm.r2 > rm.r1) merges.push(`N${rm.r1}:N${rm.r2}`);
-              const rl = estimateLines(rm.val, COL_WIDTHS[13]), gn = rm.r2 - rm.r1 + 1;
+              stopRowObjs.get(rm.r1).cells.get(14).type = "str";
+              stopRowObjs.get(rm.r1).cells.get(14).val = rm.val || "—";
+              if (rm.r2 > rm.r1) merges.push(`O${rm.r1}:O${rm.r2}`);
+              const rl = estimateLines(rm.val, COL_WIDTHS[14]), gn = rm.r2 - rm.r1 + 1;
               let curH = 0;
               for (let rr = rm.r1; rr <= rm.r2; rr++) curH += stopRowObjs.get(rr).ht;
               const needH = rl * 15.5 + 11;
@@ -2206,13 +2396,17 @@
             const rObj = stopRowObjs.get(rr);
             const tSide = rr === stopStartR ? sdCard : sdItem;
             const bSide = rr === stopEndR ? sdCard : sdItem;
-            for (let c = 0; c <= 4; c++) {
-              const bId = mkBorder(c === 0 ? sdCard : sdItem, c === 4 ? sdCard : sdItem, tSide, bSide);
-              const isAlert = c === 4 && stop.hasDispDism;
+            for (let c = 0; c <= 5; c++) {
+              const bId = mkBorder(c === 0 ? sdCard : sdItem, c === 5 ? sdCard : sdItem, tSide, bSide);
+              const isPhone = c === 2 && Boolean(stop.telUrl);
+              const isMap = c === 4 && Boolean(stop.mapUrl);
+              const isAlert = c === 5 && stop.hasDispDism;
+              const fontId = isAlert ? fDispYes : (isMap ? fMapBtn : (isPhone ? fPhoneLk : (c === 0 ? fStopLbl : fBody)));
+              const fillId = isAlert ? flDispYes : (isMap ? flMapBtn : cardFlId);
               const xf = styles.addXf({
                 numFmtId: 49,
-                fontId: isAlert ? fDispYes : (c === 0 ? fStopLbl : fBody),
-                fillId: isAlert ? flDispYes : cardFlId,
+                fontId,
+                fillId,
                 borderId: bId,
                 hAlign: c === 3 ? "left" : "center",
                 wrap: true,
@@ -2226,17 +2420,24 @@
           sTop.cells.get(1).type = "str"; sTop.cells.get(1).val = stop.slot;
           sTop.cells.get(2).type = "str"; sTop.cells.get(2).val = stop.phone;
           sTop.cells.get(3).type = "str"; sTop.cells.get(3).val = stop.addr;
-          sTop.cells.get(4).type = "str"; sTop.cells.get(4).val = stop.dispText;
+          sTop.cells.get(4).type = "str"; sTop.cells.get(4).val = stop.mapUrl ? "📍 Google Map" : "—";
+          sTop.cells.get(5).type = "str"; sTop.cells.get(5).val = stop.dispText;
           if (stopEndR > stopStartR) {
-            for (let c = 0; c <= 4; c++) merges.push(`${colIdxToLetter(c)}${stopStartR}:${colIdxToLetter(c)}${stopEndR}`);
+            for (let c = 0; c <= 5; c++) merges.push(`${colIdxToLetter(c)}${stopStartR}:${colIdxToLetter(c)}${stopEndR}`);
           }
+
+          // Native OOXML hyperlinks for one-tap Phone (C) & Google Maps precise pin (E)
+          const phoneRef = stopEndR > stopStartR ? `C${stopStartR}:C${stopEndR}` : `C${stopStartR}`;
+          const mapRef   = stopEndR > stopStartR ? `E${stopStartR}:E${stopEndR}` : `E${stopStartR}`;
+          if (stop.telUrl) addLink(phoneRef, stop.telUrl, "");
+          if (stop.mapUrl) addLink(mapRef, stop.mapUrl, "");
 
           let stopH = 0;
           for (let rr = stopStartR; rr <= stopEndR; rr++) stopH += stopRowObjs.get(rr).ht;
           const needMaxH = Math.max(
             estimateLines(stop.addr, COL_WIDTHS[3]) * 15.5 + 11,
             estimateLines(stopLabel, COL_WIDTHS[0]) * 15.5 + 11,
-            estimateLines(stop.dispText, COL_WIDTHS[4]) * 15.5 + 10
+            estimateLines(stop.dispText, COL_WIDTHS[5]) * 15.5 + 10
           );
           if (stopH < needMaxH) {
             const add = Math.ceil((needMaxH - stopH) / (stopEndR - stopStartR + 1));
@@ -2252,48 +2453,48 @@
         const subR = curRow++;
         slotSubtotalRows.push(subR);
         const subObj = setRow(subR, 26);
-        for (let c = 0; c < 14; c++) {
-          const bId = mkBorder((c === 0 || c === 5) ? sdCard : (c === 12 ? sdSumCol : sdItem), (c === 4 || c === 13) ? sdCard : (c === 12 ? sdSumCol : sdItem), sdCard, sdCard);
-          subObj.cells.set(c, { s: styles.addXf({ numFmtId: (c >= 9 && c <= 12) ? 0 : 49, fontId: fSumSlot, fillId: flSub, borderId: bId }), type: "blank" });
+        for (let c = 0; c < NUM_COLS; c++) {
+          const bId = mkBorder((c === 0 || c === 6) ? sdCard : (c === 13 ? sdSumCol : sdItem), (c === 5 || c === 14) ? sdCard : (c === 13 ? sdSumCol : sdItem), sdCard, sdCard);
+          subObj.cells.set(c, { s: styles.addXf({ numFmtId: (c >= 10 && c <= 13) ? 0 : 49, fontId: fSumSlot, fillId: flSub, borderId: bId }), type: "blank" });
         }
         subObj.cells.get(0).type = "str"; subObj.cells.get(0).val = `${pal.zh}小計`;
         subObj.cells.get(1).type = "str"; subObj.cells.get(1).val = sg.slot;
         subObj.cells.get(3).type = "str"; subObj.cells.get(3).val = `${sg.stopCount} 停點（${sg.orderCount} 張單）`;
-        subObj.cells.get(5).type = "str"; subObj.cells.get(5).val = `${sg.orderCount} 張單`;
-        subObj.cells.get(7).type = "str"; subObj.cells.get(7).val = `${sg.itemCount} 行貨品`;
-        subObj.cells.get(9).type = "formula"; subObj.cells.get(9).formula = `SUM(J${slotFirstDataRow}:J${slotLastDataRow})`; subObj.cells.get(9).val = sg.delQtySum;
-        subObj.cells.get(10).type = "formula"; subObj.cells.get(10).formula = `SUM(K${slotFirstDataRow}:K${slotLastDataRow})`; subObj.cells.get(10).val = sg.asmQtySum;
-        subObj.cells.get(11).type = "formula"; subObj.cells.get(11).formula = `SUM(L${slotFirstDataRow}:L${slotLastDataRow})`; subObj.cells.get(11).val = sg.asmTimeSum;
+        subObj.cells.get(6).type = "str"; subObj.cells.get(6).val = `${sg.orderCount} 張單`;
+        subObj.cells.get(8).type = "str"; subObj.cells.get(8).val = `${sg.itemCount} 行貨品`;
+        subObj.cells.get(10).type = "formula"; subObj.cells.get(10).formula = `SUM(K${slotFirstDataRow}:K${slotLastDataRow})`; subObj.cells.get(10).val = sg.delQtySum;
+        subObj.cells.get(11).type = "formula"; subObj.cells.get(11).formula = `SUM(L${slotFirstDataRow}:L${slotLastDataRow})`; subObj.cells.get(11).val = sg.asmQtySum;
         subObj.cells.get(12).type = "formula"; subObj.cells.get(12).formula = `SUM(M${slotFirstDataRow}:M${slotLastDataRow})`; subObj.cells.get(12).val = sg.asmTimeSum;
+        subObj.cells.get(13).type = "formula"; subObj.cells.get(13).formula = `SUM(N${slotFirstDataRow}:N${slotLastDataRow})`; subObj.cells.get(13).val = sg.asmTimeSum;
       }
 
       addGap(curRow++, 7.0);
       const gtR = curRow++;
       const gtObj = setRow(gtR, 28);
-      for (let c = 0; c < 14; c++) {
-        const bId = mkBorder((c === 0 || c === 5) ? sdHdrEdge : sdItem, (c === 4 || c === 13) ? sdHdrEdge : sdItem, sdHdrEdge, sdHdrEdge);
-        gtObj.cells.set(c, { s: styles.addXf({ numFmtId: (c >= 9 && c <= 12) ? 0 : 49, fontId: fGrand, fillId: flNavy, borderId: bId }), type: "blank" });
+      for (let c = 0; c < NUM_COLS; c++) {
+        const bId = mkBorder((c === 0 || c === 6) ? sdHdrEdge : sdItem, (c === 5 || c === 14) ? sdHdrEdge : sdItem, sdHdrEdge, sdHdrEdge);
+        gtObj.cells.set(c, { s: styles.addXf({ numFmtId: (c >= 10 && c <= 13) ? 0 : 49, fontId: fGrand, fillId: flNavy, borderId: bId }), type: "blank" });
       }
       const sumExpr = (colL) => slotSubtotalRows.map((rn) => `${colL}${rn}`).join("+") || "0";
       gtObj.cells.get(0).type = "str"; gtObj.cells.get(0).val = "全日總計";
       gtObj.cells.get(1).type = "str"; gtObj.cells.get(1).val = model.truck;
       gtObj.cells.get(3).type = "str"; gtObj.cells.get(3).val = `${model.totalStops} 個停點（${model.totalOrders} 張單）`;
-      gtObj.cells.get(5).type = "str"; gtObj.cells.get(5).val = `${model.totalOrders} 張單`;
-      gtObj.cells.get(7).type = "str"; gtObj.cells.get(7).val = `${model.totalItems} 行貨品`;
-      gtObj.cells.get(9).type = "formula"; gtObj.cells.get(9).formula = sumExpr("J"); gtObj.cells.get(9).val = model.totalDel;
-      gtObj.cells.get(10).type = "formula"; gtObj.cells.get(10).formula = sumExpr("K"); gtObj.cells.get(10).val = model.totalAsmQ;
-      gtObj.cells.get(11).type = "formula"; gtObj.cells.get(11).formula = sumExpr("L"); gtObj.cells.get(11).val = model.totalAsmT;
+      gtObj.cells.get(6).type = "str"; gtObj.cells.get(6).val = `${model.totalOrders} 張單`;
+      gtObj.cells.get(8).type = "str"; gtObj.cells.get(8).val = `${model.totalItems} 行貨品`;
+      gtObj.cells.get(10).type = "formula"; gtObj.cells.get(10).formula = sumExpr("K"); gtObj.cells.get(10).val = model.totalDel;
+      gtObj.cells.get(11).type = "formula"; gtObj.cells.get(11).formula = sumExpr("L"); gtObj.cells.get(11).val = model.totalAsmQ;
       gtObj.cells.get(12).type = "formula"; gtObj.cells.get(12).formula = sumExpr("M"); gtObj.cells.get(12).val = model.totalAsmT;
+      gtObj.cells.get(13).type = "formula"; gtObj.cells.get(13).formula = sumExpr("N"); gtObj.cells.get(13).val = model.totalAsmT;
 
       const noteR = curRow++;
-      const noteObj = setRow(noteR, Math.max(28, estimateLines(model.legendText, 225) * 14 + 10));
+      const noteObj = setRow(noteR, Math.max(28, estimateLines(model.legendText, 240) * 14 + 10));
       noteObj.cells.set(0, { s: styles.addXf({ numFmtId: 49, fontId: fNote, fillId: flWhite, borderId: 0, hAlign: "left", wrap: true }), type: "str", val: model.legendText });
-      merges.push(`A${noteR}:N${noteR}`);
+      merges.push(`A${noteR}:O${noteR}`);
 
       const colsXml = COL_WIDTHS.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
       const sheetDataParts = rowsData.map((rObj) => {
         const cellParts = [];
-        for (let c = 0; c < 14; c++) {
+        for (let c = 0; c < NUM_COLS; c++) {
           const cell = rObj.cells.get(c);
           if (!cell) continue;
           const ref = `${colIdxToLetter(c)}${rObj.rn}`;
@@ -2306,12 +2507,21 @@
       });
 
       const mergeXml = merges.length ? `<mergeCells count="${merges.length}">${merges.map((m) => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>` : "";
+      const linkXml = hyperlinks.length
+        ? `<hyperlinks>${hyperlinks.map((h) => `<hyperlink ref="${h.ref}" r:id="${h.rId}"${h.tooltip ? ` tooltip="${xmlEsc(h.tooltip)}"` : ""}/>`).join("")}</hyperlinks>`
+        : "";
+      const relsXml = hyperlinks.length
+        ? `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+          hyperlinks.map((h) => `<Relationship Id="${h.rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${xmlEsc(h.url)}" TargetMode="External"/>`).join("") +
+          `</Relationships>`
+        : null;
       const fitToHeight = noteR <= 48 ? 1 : 0;
 
-      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
-        `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+      const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
         `<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>` +
-        `<dimension ref="A1:N${noteR}"/>` +
+        `<dimension ref="A1:O${noteR}"/>` +
         `<sheetViews><sheetView${isFirstSheet ? ' tabSelected="1"' : ""} showGridLines="0" workbookViewId="0">` +
         `<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>` +
         `<selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>` +
@@ -2319,19 +2529,26 @@
         `<cols>${colsXml}</cols>` +
         `<sheetData>${sheetDataParts.join("")}</sheetData>` +
         mergeXml +
+        linkXml +
         `<pageMargins left="0.2" right="0.2" top="0.25" bottom="0.25" header="0.15" footer="0.15"/>` +
         `<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="${fitToHeight}"/>` +
         `</worksheet>`;
+
+      return { xml: sheetXml, relsXml };
     }
 
     async function buildXlsxBlob(models, fileName) {
       const styles = new StyleRegistry();
       const usedNames = new Set();
-      const sheets = models.map((m, i) => ({
-        name: sanitizeSheetName(m.truck, usedNames),
-        xml: buildWorksheetXml(m, styles, i === 0),
-        idx: i + 1,
-      }));
+      const sheets = models.map((m, i) => {
+        const built = buildWorksheetXml(m, styles, i === 0);
+        return {
+          name: sanitizeSheetName(m.truck, usedNames),
+          xml: built.xml,
+          relsXml: built.relsXml,
+          idx: i + 1,
+        };
+      });
 
       const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
         `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
@@ -2384,6 +2601,7 @@
         { name: "docProps/core.xml", data: coreXml },
         { name: "docProps/app.xml", data: appXml },
         ...sheets.map((s) => ({ name: `xl/worksheets/sheet${s.idx}.xml`, data: s.xml })),
+        ...sheets.filter((s) => s.relsXml).map((s) => ({ name: `xl/worksheets/_rels/sheet${s.idx}.xml.rels`, data: s.relsXml })),
       ]);
     }
 
@@ -2569,6 +2787,7 @@
       const lines = [
         `【${stop.slotZh}#${stop.stopIdx}】${stop.slot}｜電話：${stop.phone}`,
         `地址：${stop.addr}${stop.stair > 0 ? `（樓梯×${stop.stair}）` : ""}`,
+        `地圖：${stop.mapUrl}`,
         `棄置/拆卸：${stop.dispText.replace("\n", " ")}｜總安裝時間：${stop.asmTimeSum}`,
       ];
       for (const ord of stop.orders) {
@@ -2740,14 +2959,23 @@
               `</div>`;
           }).join("");
 
+          const phoneCellHtml = stop.telUrl
+            ? `<a class="tbl-phone-btn" href="${htmlEsc(stop.telUrl)}">📞 ${htmlEsc(stop.phone)}</a>${altHtml}`
+            : `${htmlEsc(stop.phone || "—")}${altHtml}`;
+          const mapCellHtml = stop.mapUrl
+            ? `<a class="tbl-map-btn" href="${htmlEsc(stop.mapUrl)}">📍 定位</a>` +
+              `<div class="map-query-hint" title="${htmlEsc(stop.mapQuery)}">${htmlEsc(stop.mapQuery.replace(/,\s*Hong Kong$/i, ""))}</div>`
+            : "—";
+
           bParts.push(
             `<div class="stop-card" style="border-color:#${pal.border};background:${cardBg};--card-accent:#${pal.border};">` +
               `<div class="sc-cell sc-stop-lbl" style="color:#${pal.sumText};">${lbl}` +
                 `<button type="button" class="copy-mini" data-copy-stop="${htmlEsc(stop.key)}">複製</button>` +
               `</div>` +
               `<div class="sc-cell">${htmlEsc(stop.slot)}</div>` +
-              `<div class="sc-cell sc-phone"><a href="tel:${htmlEsc(stop.phone)}">${htmlEsc(stop.phone)}</a></div>` +
-              `<div class="sc-cell left">${htmlEsc(stop.addr)}${altHtml}${stairHtml}</div>` +
+              `<div class="sc-cell">${phoneCellHtml}</div>` +
+              `<div class="sc-cell left">${htmlEsc(stop.addr)}${stairHtml}</div>` +
+              `<div class="sc-cell">${mapCellHtml}</div>` +
               `<div class="sc-cell sc-disp${stop.hasDispDism ? " is-yes" : ""}">${htmlEsc(stop.dispText)}</div>` +
               `<div class="orders-col">${ordersHtml}</div>` +
             `</div>`
@@ -2756,7 +2984,7 @@
         bParts.push(
           `<div class="subtotal-row" style="background:#${pal.subBg};color:#${pal.sumText};border-color:#${pal.border};">` +
           `<div>${htmlEsc(pal.zh)}小計</div><div>${htmlEsc(sg.slot)}</div><div></div>` +
-          `<div>${sg.stopCount} 停點（${sg.orderCount} 張單）</div><div></div>` +
+          `<div>${sg.stopCount} 停點（${sg.orderCount} 張單）</div><div></div><div></div>` +
           `<div>${sg.orderCount} 張單</div><div></div><div>${sg.itemCount} 行貨品</div><div></div>` +
           `<div>${sg.delQtySum}</div><div>${sg.asmQtySum}</div><div>${sg.asmTimeSum}</div><div>${sg.asmTimeSum}</div><div></div></div>`
         );
@@ -2765,7 +2993,7 @@
         bParts.push(
           `<div class="grand-row">` +
           `<div>全日總計</div><div>${htmlEsc(model.truck)}</div><div></div>` +
-          `<div>${model.totalStops} 個停點（${model.totalOrders} 張單）</div><div></div>` +
+          `<div>${model.totalStops} 個停點（${model.totalOrders} 張單）</div><div></div><div></div>` +
           `<div>${model.totalOrders} 張單</div><div></div><div>${model.totalItems} 行貨品</div><div></div>` +
           `<div>${model.totalDel}</div><div>${model.totalAsmQ}</div><div>${model.totalAsmT}</div><div>${model.totalAsmT}</div><div></div></div>`
         );
@@ -2824,10 +3052,11 @@
               `</div>` +
               `<div class="m-card-body">` +
                 `<div class="m-addr">${htmlEsc(stop.addr)} ${stairHtml}</div>` +
+                (stop.mapQuery ? `<div class="m-map-hint">📍 精準定位：${htmlEsc(stop.mapQuery.replace(/,\s*Hong Kong$/i, ""))}</div>` : "") +
                 `<div class="m-action-row">` +
-                  `<a class="m-pill-btn call" href="tel:${htmlEsc(stop.phone)}">📞 ${htmlEsc(stop.phone)}</a>` +
+                  (stop.telUrl ? `<a class="m-pill-btn call" href="${htmlEsc(stop.telUrl)}">📞 ${htmlEsc(stop.phone)}</a>` : "") +
                   altBtns +
-                  `<a class="m-pill-btn map" href="${htmlEsc(buildMapUrl(stop.addr))}" target="_blank" rel="noopener">📍 地圖</a>` +
+                  (stop.mapUrl ? `<a class="m-pill-btn map" href="${htmlEsc(stop.mapUrl)}">📍 Google Map</a>` : "") +
                   `<button type="button" class="m-pill-btn" data-copy-stop="${htmlEsc(stop.key)}">複製</button>` +
                   dispBadge +
                 `</div>` +
