@@ -1788,17 +1788,7 @@
           <span id="routeEtaCompare" class="eta-compare hidden"></span>
           <span class="eta-gmaps-note">按全路線順序估算（實際塞車以 Google Maps 為準）</span>
         </div>
-        <div id="nextLegBox" class="next-leg-box">
-          <div class="next-leg-main">
-            <span>📍 當前定位去 #1 需時：<span id="nextLegEtaVal" class="next-leg-badge">計算中…</span></span>
-            <span id="nextLegRouteDesc" class="next-leg-route"></span>
-          </div>
-          <div class="next-leg-controls">
-            <select id="curLocSelect" class="next-leg-select" aria-label="選擇當前出發位置"></select>
-            <button id="gpsLocBtn" type="button" class="btn btn-outline btn-sm">📡 定位</button>
-          </div>
-        </div>
-        <div id="customLegBox" class="custom-leg-box">
+                <div id="customLegBox" class="custom-leg-box">
           <div class="custom-leg-main">
             <span>🔀 自選單至單需時：<span id="customLegEtaVal" class="custom-leg-badge">計算中…</span></span>
             <span id="customLegRouteDesc" class="custom-leg-route"></span>
@@ -3739,16 +3729,11 @@
       routeEtaVal: document.getElementById("routeEtaVal"),
       routeEtaSub: document.getElementById("routeEtaSub"),
       routeEtaCompare: document.getElementById("routeEtaCompare"),
-      nextLegBox: document.getElementById("nextLegBox"),
-      nextLegEtaVal: document.getElementById("nextLegEtaVal"),
-      nextLegRouteDesc: document.getElementById("nextLegRouteDesc"),
       customLegEtaVal: document.getElementById("customLegEtaVal"),
       customLegRouteDesc: document.getElementById("customLegRouteDesc"),
       legFromSelect: document.getElementById("legFromSelect"),
       legToSelect: document.getElementById("legToSelect"),
       swapLegBtn: document.getElementById("swapLegBtn"),
-      curLocSelect: document.getElementById("curLocSelect"),
-      gpsLocBtn: document.getElementById("gpsLocBtn"),
       routeChain: document.getElementById("routeChain"),
       routeLinks: document.getElementById("routeLinks"),
       routeOmitNote: document.getElementById("routeOmitNote"),
@@ -4284,22 +4269,9 @@
       } else {
         el.routeEtaCompare.classList.add("hidden");
       }
-
-      // Populate current location selector & compute Next-Leg ETA
-      const locOpts = [
-        { val: "AUTO_NEXT", txt: "預設：ATL Block A → #1" },
-        { val: "ORIGIN", txt: "起點：葵涌 ATL Block A" },
-      ];
-      if (state.gpsCoords) locOpts.push({ val: "GPS", txt: `目前 GPS（${state.gpsCoords.lat.toFixed(3)}, ${state.gpsCoords.lng.toFixed(3)}）` });
-      for (const s of orderedStops) locOpts.push({ val: s.key, txt: `現位於 #${s.seqNo} ${s.geo.label}` });
-      el.curLocSelect.innerHTML = locOpts.map((o) => `<option value="${htmlEsc(o.val)}"${state.curLocMode === o.val ? " selected" : ""}>${htmlEsc(o.txt)}</option>`).join("");
-
       const legInfo = resolveCurrentAndNextStop(orderedStops, activeStops);
-      const legMetrics = estimateLegMetrics(legInfo.curPt, legInfo.nextPt);
-      const legMins = Math.max(1, Math.round(legMetrics.mins));
-      const legKm = Math.round(legMetrics.km * 10) / 10;
-      el.nextLegEtaVal.textContent = formatDurationZh(legMins);
-      el.nextLegRouteDesc.textContent = `${legInfo.curLabel} → ${legInfo.nextLabel}（約 ${legKm} 公里）`;
+      const legMins = Math.max(1, Math.round(estimateLegMetrics(legInfo.curPt, legInfo.nextPt).mins));
+
 
       if (orderedStops.length) {
         const stopOpts = orderedStops.map((s) => ({ val: s.key, txt: `#${s.seqNo} ${s.geo.label}` }));
@@ -4371,6 +4343,7 @@
       el.resetDoneBtn.classList.toggle("hidden", doneCnt === 0);
 
       const visibleStops = state.slotFilter === "ALL" ? displayStops : displayStops.filter((s) => s.slot === state.slotFilter);
+      visibleStops.forEach((s, i) => { s.seqNo = i + 1; });
       const visActiveCnt = visibleStops.filter((s) => !state.doneSet.has(s.key)).length;
       const visDoneCnt = visibleStops.length - visActiveCnt;
 
@@ -5041,38 +5014,7 @@
       renderResultPanel();
       showToast("已對調自選起終點");
     });
-    el.curLocSelect.addEventListener("change", () => {
-      state.curLocMode = el.curLocSelect.value;
-      renderResultPanel();
-    });
-    el.gpsLocBtn.addEventListener("click", () => {
-      if (!navigator.geolocation) {
-        showToast("此瀏覽器不支援 GPS 定位");
-        return;
-      }
-      el.gpsLocBtn.disabled = true;
-      showToast("正在取得目前 GPS 位置…");
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          state.gpsCoords = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            label: "目前 GPS",
-          };
-          state.curLocMode = "GPS";
-          el.gpsLocBtn.disabled = false;
-          renderResultPanel();
-          showToast("已更新目前 GPS 位置與去 #1 需時");
-        },
-        (_err) => {
-          el.gpsLocBtn.disabled = false;
-          showToast("未能取得 GPS，可改用上方下拉選單揀現站");
-        },
-        { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
-      );
-    });
-
-    el.viewCardsBtn.addEventListener("click", () => { state.viewMode = "cards"; applyViewMode(); });
+el.viewCardsBtn.addEventListener("click", () => { state.viewMode = "cards"; applyViewMode(); });
     el.viewTableBtn.addEventListener("click", () => { state.viewMode = "table"; applyViewMode(); });
 
     el.resetDoneBtn.addEventListener("click", () => {
