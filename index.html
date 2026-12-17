@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0f2c4c" />
     <link rel="apple-touch-icon" href="IMG_0128.webp">
     <link rel="apple-touch-icon" href="IMG_0128.webp">
-  <title>派車表獨立分卡工具（v11.7 完成按鈕強化・全程需時・上貨落貨・拖動排單版）</title>
+  <title>派車表獨立分卡工具（v11.8 當前定位去#1需時・全程需時・上貨落貨・拖動排單版）</title>
   <style>
     :root {
       --navy: #0f2c4c;
@@ -419,6 +419,69 @@
       color: #ffffff;
       border-color: #15803d;
     }
+    /* ========= v11.8 Current GPS -> #1 Travel Duration ========= */
+    .gps-first-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 9px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+    }
+    .gps-first-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #14532d;
+    }
+    .gps-first-badge {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #15803d;
+      background: #ffffff;
+      border: 1.5px solid #86efac;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .gps-first-badge.is-idle {
+      color: #64748b;
+      border-color: #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .gps-first-route {
+      font-size: 12px;
+      font-weight: 700;
+      color: #166534;
+    }
+    .gps-first-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-gps-soft {
+      background: #ffffff;
+      color: #15803d;
+      border: 1.5px solid #4ade80;
+    }
+    .btn-gps-soft:hover {
+      background: #dcfce7;
+    }
+    .btn-nav-first {
+      background: #16a34a;
+      color: #ffffff;
+      border: 1.5px solid #15803d;
+    }
+
     /* ========= Custom Leg ETA (自選單至單需時) ========= */
     .custom-leg-box {
       display: flex;
@@ -1621,8 +1684,8 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1>派車表獨立分卡工具（v11.7 完成按鈕強化・全程需時・上貨落貨・拖動排單版）</h1>
-        <p>@排單路線優化 → 全程路線需時 → 自選單至單需時 → 上貨／落貨點選 → 拖動排序 → 完成單自動置底</p>
+        <h1>派車表獨立分卡工具（v11.8 當前定位去#1需時・全程需時・上貨落貨・拖動排單版）</h1>
+        <p>@排單路線優化 → 全程路線需時 → 當前定位去 #1 路程需時 → 自選單至單需時 → 上貨／落貨點選 → 拖動排序</p>
       </div>
       <div class="badges-row">
         <span class="privacy-badge">本機離線處理・唔會上傳</span>
@@ -1724,6 +1787,16 @@
           <span id="routeEtaSub" class="eta-sub"></span>
           <span id="routeEtaCompare" class="eta-compare hidden"></span>
           <span class="eta-gmaps-note">按全路線順序估算（實際塞車以 Google Maps 為準）</span>
+        </div>
+        <div id="gpsFirstBox" class="gps-first-box">
+          <div class="gps-first-main">
+            <span>📍 當前定位去 #1 路程需時：<span id="gpsFirstEtaVal" class="gps-first-badge is-idle">待定位</span></span>
+            <span id="gpsFirstRouteDesc" class="gps-first-route"></span>
+          </div>
+          <div class="gps-first-controls">
+            <button id="gpsLocateBtn" type="button" class="btn btn-gps-soft btn-sm">📍 獲取定位</button>
+            <a id="gpsNavFirstBtn" class="btn btn-nav-first btn-sm hidden" href="#">🧭 導航去 #1</a>
+          </div>
         </div>
                 <div id="customLegBox" class="custom-leg-box">
           <div class="custom-leg-main">
@@ -2699,6 +2772,24 @@
       p.push("travelmode=driving");
       return "https://www.google.com/maps/dir/?" + p.join("&");
     }
+    function buildGpsToTargetDirUrl(gpsCoords, targetPt) {
+      const p = ["api=1"];
+      if (gpsCoords && Number.isFinite(gpsCoords.lat) && Number.isFinite(gpsCoords.lng)) {
+        p.push(`origin=${encodeURIComponent(`${gpsCoords.lat.toFixed(6)},${gpsCoords.lng.toFixed(6)}`)}`);
+      }
+      const destName = targetPt.place_id
+        ? targetPt.name
+        : (/香港|Hong Kong/i.test(targetPt.name) ? targetPt.name : `${targetPt.name} Hong Kong`);
+      p.push(`destination=${fmtPlus(destName)}`);
+      if (targetPt.place_id) p.push(`destination_place_id=${encodeURIComponent(targetPt.place_id)}`);
+      p.push("travelmode=driving");
+      return "https://www.google.com/maps/dir/?" + p.join("&");
+    }
+
+    function formatClockHHMM(ts) {
+      const d = new Date(ts || Date.now());
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
 
     function buildRouteLegs(orderedStops) {
       const pts = orderedStops.map((s) => ({
@@ -3590,6 +3681,8 @@
       autoReoptAfterDrag: safeStorageGet(STORAGE_AUTO_REOPT) === "1",
       legFromKey: "",
       legToKey: "",
+      gpsCoords: null, // { lat, lng, ts }
+      gpsLocating: false,
       slotFilter: "ALL",
       onlyDisp: false,
       viewMode: isLikelyMobile ? "cards" : "table",
@@ -3633,6 +3726,11 @@
       routeEtaVal: document.getElementById("routeEtaVal"),
       routeEtaSub: document.getElementById("routeEtaSub"),
       routeEtaCompare: document.getElementById("routeEtaCompare"),
+      gpsFirstBox: document.getElementById("gpsFirstBox"),
+      gpsFirstEtaVal: document.getElementById("gpsFirstEtaVal"),
+      gpsFirstRouteDesc: document.getElementById("gpsFirstRouteDesc"),
+      gpsLocateBtn: document.getElementById("gpsLocateBtn"),
+      gpsNavFirstBtn: document.getElementById("gpsNavFirstBtn"),
       customLegEtaVal: document.getElementById("customLegEtaVal"),
       customLegRouteDesc: document.getElementById("customLegRouteDesc"),
       legFromSelect: document.getElementById("legFromSelect"),
@@ -4173,6 +4271,50 @@
         el.routeEtaCompare.classList.add("hidden");
       }
 
+
+      // Current GPS -> #1 (topmost active stop) travel duration
+      const firstActiveStop = activeStops.length ? activeStops[0] : null;
+      const gpsTarget = firstActiveStop
+        ? {
+            name: firstActiveStop.geo.query || firstActiveStop.geo.label,
+            label: `#${firstActiveStop.seqNo} ${firstActiveStop.geo.label}`,
+            place_id: firstActiveStop.geo.place_id || "",
+            lat: firstActiveStop.geo.lat,
+            lng: firstActiveStop.geo.lng,
+            isDest: false,
+          }
+        : {
+            name: ROUTE_DEST.name,
+            label: `終點：${ROUTE_DEST.short}`,
+            place_id: ROUTE_DEST.place_id,
+            lat: ROUTE_DEST.lat,
+            lng: ROUTE_DEST.lng,
+            isDest: true,
+          };
+
+      el.gpsLocateBtn.disabled = Boolean(state.gpsLocating);
+      el.gpsLocateBtn.textContent = state.gpsLocating
+        ? "定位中…"
+        : (state.gpsCoords ? "🔄 更新定位" : "📍 獲取定位");
+
+      el.gpsNavFirstBtn.href = buildGpsToTargetDirUrl(state.gpsCoords, gpsTarget);
+      el.gpsNavFirstBtn.textContent = gpsTarget.isDest ? "🧭 導航返清河邨" : "🧭 導航去 #1";
+      el.gpsNavFirstBtn.classList.remove("hidden");
+
+      if (state.gpsCoords) {
+        const gMet = estimateLegMetrics(state.gpsCoords, gpsTarget);
+        const gMins = Math.max(1, Math.round(gMet.mins));
+        const gKm = Math.round(gMet.km * 10) / 10;
+        el.gpsFirstEtaVal.textContent = formatDurationZh(gMins);
+        el.gpsFirstEtaVal.classList.remove("is-idle");
+        el.gpsFirstRouteDesc.textContent = `目前定位（${formatClockHHMM(state.gpsCoords.ts)}）→ ${gpsTarget.label}（約 ${gKm} 公里）`;
+      } else {
+        el.gpsFirstEtaVal.textContent = state.gpsLocating ? "定位中…" : "待定位";
+        el.gpsFirstEtaVal.classList.add("is-idle");
+        el.gpsFirstRouteDesc.textContent = gpsTarget.isDest
+          ? "全部站已完成，點「📍 獲取定位」估算返清河邨需時"
+          : `目標 ${gpsTarget.label}｜點「📍 獲取定位」即時計算車程`;
+      }
 
       if (orderedStops.length) {
         const stopOpts = orderedStops.map((s) => ({ val: s.key, txt: `#${s.seqNo} ${s.geo.label}` }));
@@ -4891,6 +5033,47 @@
       renderResultPanel();
       showToast("已還原原表順序");
     });
+
+    function requestCurrentGps(silent = false) {
+      if (!navigator.geolocation) {
+        if (!silent) showToast("此瀏覽器唔支援 GPS 定位");
+        return;
+      }
+      if (state.gpsLocating) return;
+      state.gpsLocating = true;
+      if (state.baseModel) renderResultPanel();
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          state.gpsLocating = false;
+          state.gpsCoords = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            ts: Date.now(),
+          };
+          if (state.baseModel) renderResultPanel();
+          if (!silent) showToast("已更新當前定位，已計算去 #1 路程需時");
+        },
+        (err) => {
+          state.gpsLocating = false;
+          if (state.baseModel) renderResultPanel();
+          if (!silent) {
+            if (err && err.code === 1) showToast("請允許 Safari／網頁存取位置權限（需 HTTPS 網址開啟）");
+            else if (err && err.code === 3) showToast("定位逾時，請喺室外或收訊較好位置再試");
+            else showToast("暫時未能取得目前定位，請稍後再試");
+          }
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      );
+    }
+
+    el.gpsLocateBtn.addEventListener("click", () => requestCurrentGps(false));
+
+    // If geolocation permission was already granted earlier, fetch GPS silently on load
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: "geolocation" }).then((perm) => {
+        if (perm && perm.state === "granted") requestCurrentGps(true);
+      }).catch(() => {});
+    }
 
     el.legFromSelect.addEventListener("change", () => {
       state.legFromKey = el.legFromSelect.value;
