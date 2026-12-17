@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0f2c4c" />
     <link rel="apple-touch-icon" href="IMG_0128.webp">
     <link rel="apple-touch-icon" href="IMG_0128.webp">
-  <title>派車表獨立分卡工具（v11 完成按鈕強化・全程需時・下一單需時・上貨落貨・拖動排單版）</title>
+  <title>派車表獨立分卡工具（v11.7 完成按鈕強化・全程需時・上貨落貨・拖動排單版）</title>
   <style>
     :root {
       --navy: #0f2c4c;
@@ -419,50 +419,7 @@
       color: #ffffff;
       border-color: #15803d;
     }
-
-    /* ========= v9 Current -> Next Stop Leg ETA ========= */
-    .next-leg-box {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 0 0 9px;
-      padding: 8px 11px;
-      border-radius: 10px;
-      background: #f0fdf4;
-      border: 1.5px solid #86efac;
-    }
-    .next-leg-main {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 800;
-      color: #14532d;
-    }
-    .next-leg-badge {
-      font-size: 14.5px;
-      font-weight: 900;
-      color: #15803d;
-      background: #ffffff;
-      border: 1.5px solid #4ade80;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-variant-numeric: tabular-nums;
-    }
-    .next-leg-route {
-      font-size: 12px;
-      font-weight: 700;
-      color: #166534;
-    }
-    .next-leg-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
+    /* ========= Custom Leg ETA (自選單至單需時) ========= */
     .custom-leg-box {
       display: flex;
       flex-wrap: wrap;
@@ -512,32 +469,12 @@
       min-height: 34px;
       padding: 4px 26px 4px 9px;
       border-radius: 8px;
-      border: 1px solid #86efac;
+      border: 1px solid #93c5fd;
       background-color: #ffffff;
-      color: #14532d;
+      color: #1e3a8a;
       flex: 0 1 auto;
     }
-    .card-next-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 800;
-      color: #15803d;
-      background: #dcfce7;
-      border: 1px solid #86efac;
-      padding: 1px 7px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .card-leg-note {
-      margin-top: 4px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #15803d;
-    }
-
-    /* ========= v8 Route Options & ETA Bar ========= */
+/* ========= v8 Route Options & ETA Bar ========= */
     .route-eta-strip {
       display: flex;
       flex-wrap: wrap;
@@ -1684,8 +1621,8 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1>派車表獨立分卡工具（v11 完成按鈕強化・全程需時・下一單需時・上貨落貨・拖動排單版）</h1>
-        <p>@排單路線優化 → 全程路線需時 → 當前地點去下一單需時 → 上貨／落貨點選 → 拖動排序 → 完成單自動置底</p>
+        <h1>派車表獨立分卡工具（v11.7 完成按鈕強化・全程需時・上貨落貨・拖動排單版）</h1>
+        <p>@排單路線優化 → 全程路線需時 → 自選單至單需時 → 上貨／落貨點選 → 拖動排序 → 完成單自動置底</p>
       </div>
       <div class="badges-row">
         <span class="privacy-badge">本機離線處理・唔會上傳</span>
@@ -2728,37 +2665,6 @@
       return { totalMins: Math.max(1, Math.round(totalMins)), totalKm: Math.round(totalKm * 10) / 10 };
     }
 
-    function resolveCurrentAndNextStop(orderedStops, activeStops) {
-      // Always target #1 (topmost stop)
-      const targetStop = (orderedStops && orderedStops.length)
-        ? (orderedStops.find((s) => s.seqNo === 1) || orderedStops[0])
-        : null;
-      const nextLabel = targetStop ? `#1 ${targetStop.geo.label}` : ROUTE_DEST.short;
-      const nextPt = targetStop ? targetStop.geo : ROUTE_DEST;
-
-      let curPt = ROUTE_ORIGIN;
-      let curLabel = ROUTE_ORIGIN.short;
-
-      if (state.curLocMode === "GPS" && state.gpsCoords) {
-        curPt = { lat: state.gpsCoords.lat, lng: state.gpsCoords.lng };
-        curLabel = state.gpsCoords.label || "目前 GPS";
-      } else if (state.curLocMode && state.curLocMode !== "AUTO_NEXT" && state.curLocMode !== "ORIGIN") {
-        const selStop = orderedStops.find((s) => s.key === state.curLocMode);
-        if (selStop) {
-          curPt = selStop.geo;
-          curLabel = `#${selStop.seqNo} ${selStop.geo.label}`;
-        }
-      }
-
-      return {
-        curLabel,
-        curPt,
-        nextLabel,
-        nextPt,
-        nextStop: targetStop,
-      };
-    }
-
     function resolvePointByKey(key, orderedStops) {
       if (key === "ORIGIN") return { pt: ROUTE_ORIGIN, label: ROUTE_ORIGIN.short };
       if (key === "DEST") return { pt: ROUTE_DEST, label: ROUTE_DEST.short };
@@ -3254,7 +3160,6 @@
       for (const s of baseModel.allStops) {
         if (!seen.has(s.key)) result.push(s);
       }
-      result.forEach((s, i) => { s.seqNo = i + 1; });
       return result;
     }
 
@@ -3262,16 +3167,17 @@
     // completed stops auto-move to the bottom and continue numbering after active stops.
     // Unchecking a completed stop restores it immediately to its original slot and renumbers top-to-bottom.
     function getDisplayStops(baseModel, orderedKeys, doneSet) {
-      const ordered = getOrderedStops(baseModel, orderedKeys);
+      const canonical = getOrderedStops(baseModel, orderedKeys);
       const active = [];
       const done = [];
-      for (const s of ordered) {
+      for (const s of canonical) {
         if (doneSet.has(s.key)) done.push(s);
         else active.push(s);
       }
       const display = active.concat(done);
+      // Strictly number from top (#1) downward (#2, #3, ...)
       display.forEach((s, i) => { s.seqNo = i + 1; });
-      return { ordered: display, active, done, display };
+      return { canonical, ordered: display, active, done, display };
     }
 
     // ===================== Styled OOXML (.xlsx) Exporter (follows exact #1..#N order!) =====================
@@ -3682,10 +3588,8 @@
       orderedKeys: [],
       orderMode: "auto", // "auto" | "fastest" | "orig" | "custom"
       autoReoptAfterDrag: safeStorageGet(STORAGE_AUTO_REOPT) === "1",
-      curLocMode: "AUTO_NEXT", // "AUTO_NEXT" | "ORIGIN" | "GPS" | stop.key
       legFromKey: "",
       legToKey: "",
-      gpsCoords: null, // { lat, lng, label }
       slotFilter: "ALL",
       onlyDisp: false,
       viewMode: isLikelyMobile ? "cards" : "table",
@@ -4117,18 +4021,17 @@
           if (!fromKey || state.doneSet.has(fromKey)) return;
 
           e.preventDefault();
-          const { ordered } = getDisplayStops(state.baseModel, state.orderedKeys, state.doneSet);
+          getDisplayStops(state.baseModel, state.orderedKeys, state.doneSet);
           const stopObj = state.baseModel.stopMap.get(fromKey);
           if (!stopObj) return;
 
-          // Capture active visible cards & their canonical #seqNo array
+          // Capture active visible cards & strictly number top-to-bottom #1, #2, #3...
           const activeCards = Array.from(container.querySelectorAll('[data-stop-card="1"]:not(.is-done-card)'));
           const visibleActiveKeys = activeCards.map((c) => c.getAttribute("data-stop-key"));
           if (visibleActiveKeys.length <= 1) return; // Nothing to swap
-          const activeSeqNums = visibleActiveKeys.map((k) => {
-            const st = ordered.find((x) => x.key === k);
-            return st ? st.seqNo : 1;
-          });
+          const activeSeqNums = visibleActiveKeys.map((_, idx) => idx + 1);
+          const fromDisplaySeq = visibleActiveKeys.indexOf(fromKey) + 1;
+          stopObj.seqNo = fromDisplaySeq;
 
           // Create compact floating ghost card anchored comfortably to pointer
           const cRect = card.getBoundingClientRect();
@@ -4203,8 +4106,8 @@
       const validSetCheck = new Set(base.allStops.map((s) => s.key));
       for (const dk of Array.from(state.doneSet)) if (!validSetCheck.has(dk)) state.doneSet.delete(dk);
 
-      const { ordered: orderedStops, active: activeStops, done: doneStops, display: displayStops } = getDisplayStops(base, state.orderedKeys, state.doneSet);
-      state.orderedKeys = orderedStops.map((s) => s.key);
+      const { canonical, ordered: orderedStops, active: activeStops, done: doneStops, display: displayStops } = getDisplayStops(base, state.orderedKeys, state.doneSet);
+      state.orderedKeys = canonical.map((s) => s.key);
       const doneCnt = state.doneSet.size;
 
       // Item-level totals for 點貨 (red check) & 已落貨 (green check)
@@ -4269,8 +4172,6 @@
       } else {
         el.routeEtaCompare.classList.add("hidden");
       }
-      const legInfo = resolveCurrentAndNextStop(orderedStops, activeStops);
-      const legMins = Math.max(1, Math.round(estimateLegMetrics(legInfo.curPt, legInfo.nextPt).mins));
 
 
       if (orderedStops.length) {
@@ -4502,7 +4403,6 @@
                     `<span>#${stop.seqNo}</span>` +
                     `<span class="slot-pill-sm" style="background:#${pal.bandBg};">${htmlEsc(pal.zh)}</span>` +
                     `<span>${htmlEsc(stop.geo.label)}</span>` +
-                    (stop.seqNo === 1 && !isDone ? `<span class="card-next-tag">去 #1 · ${htmlEsc(formatDurationZh(legMins))}</span>` : "") +
                     (isDone ? "" : `<span class="open-focus-hint">專注 ›</span>`) +
                   `</div>` +
                   `<div class="m-sub-line">${htmlEsc(stop.slot)}｜總安裝 <strong>${stop.asmTimeSum}</strong>${stop.orders.length > 1 ? `｜同址${stop.orders.length}單` : ""}</div>` +
@@ -4549,12 +4449,13 @@
           e.stopPropagation();
           const key = btn.getAttribute("data-toggle-done");
           const st = base.stopMap.get(key);
+          const prevSeq = st ? st.seqNo : "";
           const nowDone = !state.doneSet.has(key);
           if (nowDone) state.doneSet.add(key);
           else state.doneSet.delete(key);
           saveDoneSet();
           renderResultPanel();
-          if (st) showToast(nowDone ? `已完成 #${st.seqNo}，已移至最下方` : `已取消剔除 #${st.seqNo}，已復位`);
+          if (st) showToast(nowDone ? `已完成 #${prevSeq}，已移至最下方（頂部重編 #1）` : `已取消完成，已復位至 #${st.seqNo}`);
         });
       });
 
@@ -4788,16 +4689,14 @@
         return;
       }
       el.stockOverlay.classList.remove("hidden");
-      const ordered = getOrderedStops(state.baseModel, state.orderedKeys);
+      const { display: stockDisplay } = getDisplayStops(state.baseModel, state.orderedKeys, state.doneSet);
       let loadedCnt = 0, totalCnt = 0;
-      for (const s of ordered) for (const it of s.items) { totalCnt++; if (state.loadedSet.has(it.itemKey)) loadedCnt++; }
+      for (const s of stockDisplay) for (const it of s.items) { totalCnt++; if (state.loadedSet.has(it.itemKey)) loadedCnt++; }
       el.stockModalProgress.textContent = `${loadedCnt}/${totalCnt}`;
 
       el.stockFilterTabs.querySelectorAll(".seg-btn").forEach((b) => {
         b.classList.toggle("active", b.getAttribute("data-sfilter") === state.stockFilter);
       });
-
-      const { display: stockDisplay } = getDisplayStops(state.baseModel, state.orderedKeys, state.doneSet);
       const parts = [];
       for (const stop of stockDisplay) {
         const filtered = stop.items.filter((it) => {
@@ -5036,12 +4935,13 @@ el.viewCardsBtn.addEventListener("click", () => { state.viewMode = "cards"; appl
     el.focusDoneBtn.addEventListener("click", () => {
       if (!state.focusStopKey || !state.baseModel) return;
       const st = state.baseModel.stopMap.get(state.focusStopKey);
+      const prevSeq = st ? st.seqNo : "";
       const nowDone = !state.doneSet.has(state.focusStopKey);
       if (nowDone) state.doneSet.add(state.focusStopKey);
       else state.doneSet.delete(state.focusStopKey);
       saveDoneSet();
       renderResultPanel();
-      if (st) showToast(nowDone ? `已完成 #${st.seqNo}，已移至最下方` : `已取消剔除 #${st.seqNo}，已復位`);
+      if (st) showToast(nowDone ? `已完成 #${prevSeq}，已移至最下方（頂部重編 #1）` : `已取消完成，已復位至 #${st.seqNo}`);
     });
     el.focusPrevBtn.addEventListener("click", () => {
       if (!state.baseModel || !state.focusStopKey) return;
