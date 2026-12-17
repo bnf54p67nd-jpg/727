@@ -1,0 +1,3059 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="派車分卡" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#0f2c4c" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%230f2c4c'/%3E%3Crect x='26' y='34' width='128' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='26' y='78' width='128' height='30' rx='8' fill='%23ffffff'/%3E%3Crect x='26' y='118' width='128' height='28' rx='8' fill='%23ea580c'/%3E%3Crect x='40' y='46' width='62' height='8' rx='4' fill='%23dbeafe'/%3E%3Crect x='40' y='89' width='88' height='8' rx='4' fill='%230f2c4c'/%3E%3Crect x='40' y='128' width='72' height='8' rx='4' fill='%23ffedd5'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2c4c'/%3E%3Crect x='10' y='13' width='44' height='11' rx='3' fill='%232563eb'/%3E%3Crect x='10' y='28' width='44' height='10' rx='3' fill='%23ffffff'/%3E%3Crect x='10' y='42' width='44' height='9' rx='3' fill='%23ea580c'/%3E%3C/svg%3E" />
+  <title>派車表獨立分卡工具（iPhone 版）</title>
+  <style>
+    :root {
+      --navy: #0f2c4c;
+      --navy-2: #163b64;
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --blue: #2563eb;
+      --blue-dark: #1e40af;
+      --blue-soft: #eff6ff;
+      --orange: #ea580c;
+      --orange-dark: #c2410c;
+      --orange-soft: #fff7ed;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --rose-bg: #fff1f2;
+      --shadow: 0 4px 16px rgba(15, 44, 76, 0.08);
+      --radius: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(28px + var(--safe-bottom));
+    }
+
+    body.has-sticky-bar {
+      padding-bottom: calc(96px + var(--safe-bottom));
+    }
+
+    /* Quick Look / No-JS warning */
+    .quicklook-warn {
+      margin: 14px 16px;
+      padding: 14px 16px;
+      background: #fef3c7;
+      border: 2px solid #d97706;
+      border-radius: 12px;
+      color: #78350f;
+      font-size: 14px;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: linear-gradient(135deg, #0f2c4c 0%, #1b4677 100%);
+      color: #fff;
+      padding: calc(14px + var(--safe-top)) calc(16px + var(--safe-right)) 14px calc(16px + var(--safe-left));
+      box-shadow: 0 2px 12px rgba(15, 44, 76, 0.2);
+    }
+    .topbar-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1480px;
+      margin: 14px auto 0;
+      padding: 0 calc(12px + var(--safe-right)) 0 calc(12px + var(--safe-left));
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* iPhone Help Accordion */
+    .ios-guide {
+      margin-top: 10px;
+      border: 1px solid #dbeafe;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 0;
+      overflow: hidden;
+    }
+    .ios-guide summary {
+      list-style: none;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    .ios-guide summary::-webkit-details-marker { display: none; }
+    .ios-guide summary::after {
+      content: "展開 ▾";
+      font-size: 11.5px;
+      color: var(--blue);
+      font-weight: 600;
+    }
+    .ios-guide[open] summary::after { content: "收起 ▴"; }
+    .ios-guide-body {
+      padding: 0 12px 12px;
+      font-size: 12.5px;
+      color: #334155;
+      line-height: 1.55;
+      border-top: 1px solid #e2e8f0;
+    }
+    .ios-guide-body ol {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+    .ios-guide-body li { margin-bottom: 4px; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--blue);
+      background: #eff6ff;
+    }
+    .dropzone.compact {
+      padding: 12px;
+      text-align: left;
+      border-style: solid;
+      border-color: #bfdbfe;
+      background: #f0f7ff;
+    }
+    .drop-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: #dbeafe;
+      color: var(--blue-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    .drop-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .drop-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .pick-file-cta {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: 11px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    }
+    .file-loaded-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .file-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      background: #fff;
+      border: 1px solid #bfdbfe;
+      padding: 5px 10px;
+      border-radius: 8px;
+      max-width: 100%;
+      word-break: break-all;
+    }
+    .meta-tag {
+      font-size: 11.5px;
+      color: #334155;
+      background: #e2e8f0;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .file-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    @media (min-width: 721px) {
+      .file-actions { width: auto; }
+    }
+
+    /* Inputs >= 16px to prevent iOS Safari auto-zoom on focus! */
+    select, input[type="text"], input[type="search"] {
+      font-family: inherit;
+      font-size: 16px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23475569' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 28px;
+      flex: 1 1 130px;
+    }
+    select:focus, input[type="text"]:focus, input[type="search"]:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+
+    /* Buttons (thumb-friendly >= 44px) */
+    .btn {
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: opacity 0.15s, background 0.15s;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:active:not(:disabled) { opacity: 0.82; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline {
+      background: #fff;
+      color: var(--navy);
+      border-color: #cbd5e1;
+    }
+    .btn-sm {
+      min-height: 38px;
+      padding: 6px 11px;
+      font-size: 13px;
+      border-radius: 9px;
+    }
+
+    /* Status banner */
+    .status-msg {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .status-msg.show { display: block; }
+    .status-msg.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .status-msg.info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .status-msg.success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+
+    /* Truck Picker */
+    .truck-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+    .truck-input-wrap {
+      flex: 1 1 200px;
+      min-width: 180px;
+      position: relative;
+    }
+    .truck-input-wrap input {
+      width: 100%;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .disp-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      touch-action: manipulation;
+    }
+    .disp-toggle input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--red);
+      margin: 0;
+    }
+    .chips-wrap {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      gap: 8px;
+      padding: 2px 1px 6px;
+      scrollbar-width: thin;
+    }
+    @media (min-width: 901px) {
+      .chips-wrap {
+        flex-wrap: wrap;
+        max-height: 138px;
+        overflow-y: auto;
+      }
+    }
+    .truck-chip {
+      font-family: inherit;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1e293b;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .truck-chip.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue-dark);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    .chip-sub {
+      font-weight: 500;
+      font-size: 11.5px;
+      opacity: 0.85;
+    }
+    .disp-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      flex-shrink: 0;
+    }
+    .truck-chip.active .disp-dot { background: #fecaca; }
+
+    /* Summary Bar */
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 12px;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+      gap: 7px;
+      width: 100%;
+    }
+    @media (min-width: 960px) {
+      .kpis { display: flex; flex-wrap: wrap; width: auto; }
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+    .kpi.alert { background: #fef2f2; border-color: #fca5a5; }
+    .kpi.highlight { background: #eff6ff; border-color: #bfdbfe; }
+    .kpi.done { background: #f0fdf4; border-color: #86efac; }
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .kpi.alert .kpi-label { color: #b91c1c; }
+    .kpi.highlight .kpi-label { color: #1e40af; }
+    .kpi.done .kpi-label { color: #15803d; }
+    .kpi-val { font-size: 15.5px; font-weight: 800; color: var(--navy); line-height: 1.25; }
+    .kpi.alert .kpi-val { color: #b91c1c; }
+    .kpi.highlight .kpi-val { color: #1e3a8a; }
+    .kpi.done .kpi-val { color: #15803d; }
+
+    .export-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+    }
+    .export-group .btn { flex: 1 1 140px; }
+    @media (min-width: 960px) {
+      .export-group { width: auto; }
+      .export-group .btn { flex: 0 0 auto; }
+    }
+
+    /* Slot & View Toolbar */
+    .view-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .seg-group {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      gap: 6px;
+      padding-bottom: 2px;
+      max-width: 100%;
+    }
+    @media (min-width: 721px) {
+      .seg-group { flex-wrap: wrap; }
+    }
+    .seg-btn {
+      font-family: inherit;
+      flex: 0 0 auto;
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .seg-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    .scroll-hint {
+      display: none;
+      font-size: 12px;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 5px 10px;
+      border-radius: 7px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    @media (max-width: 1100px) {
+      .mode-table .scroll-hint { display: block; }
+    }
+
+    /* ========= Desktop Excel Floating Card Preview ========= */
+    .sheet-scroll {
+      overflow-x: auto;
+      padding-bottom: 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .excel-board {
+      min-width: 1342px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .col-header-grid {
+      display: grid;
+      grid-template-columns: 84px 92px 78px 172px 82px 96px 66px 78px 216px 38px 38px 54px 64px minmax(184px, 1fr);
+      background: var(--navy);
+      color: #fff;
+      border: 2px solid var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      align-items: center;
+    }
+    .col-header-grid > div {
+      padding: 9px 5px;
+      border-right: 1px solid rgba(255,255,255,0.22);
+      line-height: 1.25;
+    }
+    .col-header-grid > div:nth-child(5) { border-right: 2px solid #091d33; }
+    .col-header-grid > div:last-child { border-right: none; }
+
+    .slot-banner {
+      margin-top: 10px;
+      margin-bottom: 6px;
+      padding: 7px 12px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      border-width: 2px;
+      border-style: solid;
+    }
+
+    .stop-card {
+      display: grid;
+      grid-template-columns: 84px 92px 78px 172px 82px 1fr;
+      margin-bottom: 7px;
+      border-width: 2px;
+      border-style: solid;
+      background: #fff;
+      overflow: hidden;
+    }
+    .sc-cell {
+      padding: 7px 6px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border-right: 1px solid #cbd5e1;
+      word-break: break-word;
+    }
+    .sc-cell.left { align-items: flex-start; text-align: left; }
+    .sc-stop-lbl { font-weight: 800; font-size: 12.5px; line-height: 1.3; }
+    .sc-phone a {
+      color: #1d4ed8;
+      text-decoration: none;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .sc-disp {
+      font-weight: 700;
+      font-size: 12px;
+      line-height: 1.25;
+      white-space: pre-line;
+      border-right: 2px solid var(--card-accent, #2563eb);
+    }
+    .sc-disp.is-yes { background: #fee2e2; color: #b91c1c; }
+
+    .orders-col { display: flex; flex-direction: column; min-width: 0; }
+    .order-block {
+      display: grid;
+      grid-template-columns: 96px 66px 424px 64px minmax(184px, 1fr);
+      border-top: 2px solid #dc2626;
+    }
+    .order-block:first-child { border-top: none; }
+    .order-block.alt-order { background: #fff1f2; }
+
+    .ob-cell {
+      padding: 7px 6px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border-right: 1px solid #cbd5e1;
+      word-break: break-word;
+    }
+    .ob-cell.left { align-items: flex-start; text-align: left; }
+    .ob-orderno { font-weight: 800; font-variant-numeric: tabular-nums; color: #0f172a; }
+    .order-block.alt-order .ob-orderno,
+    .order-block.alt-order .ob-svc { color: #b91c1c; }
+    .ob-svc { font-weight: 700; }
+    .ob-sum {
+      font-size: 14px;
+      font-weight: 800;
+      border-left: 1px solid var(--sum-border, #3b82f6);
+      border-right: 1px solid var(--sum-border, #3b82f6);
+    }
+    .ob-remark {
+      border-right: none;
+      font-size: 11.5px;
+      color: #334155;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+
+    .items-sublist { display: flex; flex-direction: column; }
+    .item-row {
+      display: grid;
+      grid-template-columns: 78px 216px 38px 38px 54px;
+      border-top: 1px solid #cbd5e1;
+      flex: 1;
+      align-items: stretch;
+    }
+    .item-row:first-child { border-top: none; }
+    .ir-cell {
+      padding: 6px 5px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-right: 1px solid #cbd5e1;
+    }
+    .ir-cell:last-child { border-right: none; }
+    .ir-cell.desc { justify-content: flex-start; text-align: left; word-break: break-word; }
+    .ir-cell.mono {
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.8px;
+    }
+
+    .subtotal-row, .grand-row {
+      display: grid;
+      grid-template-columns: 84px 92px 78px 172px 82px 96px 66px 78px 216px 38px 38px 54px 64px minmax(184px, 1fr);
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      align-items: center;
+      border-width: 2px;
+      border-style: solid;
+    }
+    .subtotal-row > div, .grand-row > div {
+      padding: 7px 5px;
+      border-right: 1px solid rgba(15, 23, 42, 0.12);
+    }
+    .subtotal-row > div:nth-child(5), .grand-row > div:nth-child(5) { border-right-width: 2px; }
+    .subtotal-row > div:last-child, .grand-row > div:last-child { border-right: none; }
+    .grand-row {
+      margin-top: 8px;
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .grand-row > div { border-right-color: rgba(255,255,255,0.18); }
+
+    /* Shared micro badges & action pills */
+    .stair-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .alt-phone-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1e40af;
+      background: #dbeafe;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-decoration: none;
+    }
+    .copy-mini {
+      margin-top: 5px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 3px 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* ========= iPhone-First Mobile Card View ========= */
+    .mobile-cards { display: none; flex-direction: column; gap: 11px; }
+    .m-slot-hdr {
+      padding: 9px 12px;
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 800;
+      border-radius: 10px;
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .m-card {
+      background: #fff;
+      border-radius: 12px;
+      border: 2px solid var(--card-accent, #2563eb);
+      overflow: hidden;
+      transition: opacity 0.15s;
+    }
+    .m-card.is-done {
+      opacity: 0.62;
+      border-color: #16a34a !important;
+    }
+    .m-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .m-stop-title {
+      font-weight: 800;
+      font-size: 15px;
+      line-height: 1.25;
+    }
+    .m-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .done-btn {
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #94a3b8;
+      background: #fff;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .done-btn.checked {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+    .m-card-body { padding: 10px 12px 12px; font-size: 14px; }
+    .m-addr {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 14.5px;
+      line-height: 1.4;
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+    .m-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .m-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 38px;
+      padding: 5px 11px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .m-pill-btn.call {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+    .m-pill-btn.map {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #15803d;
+    }
+    .badge-disp {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+    .badge-ok {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .m-order {
+      border-top: 2px solid #dc2626;
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+    .m-order:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+    .m-order.alt-order {
+      background: #fff1f2;
+      margin: 10px -12px 0;
+      padding: 10px 12px 8px;
+    }
+    .m-order.alt-order:last-child {
+      margin-bottom: -12px;
+      padding-bottom: 12px;
+    }
+    .m-order-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .m-item {
+      padding: 6px 0;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+    .m-item:first-child { border-top: none; }
+    .m-item-left { flex: 1; min-width: 0; }
+    .m-item-no {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .m-item-stat {
+      white-space: nowrap;
+      font-weight: 700;
+      color: #1e3a8a;
+      font-size: 12.5px;
+      text-align: right;
+      line-height: 1.35;
+    }
+    .m-rem {
+      margin-top: 7px;
+      font-size: 12.5px;
+      color: #334155;
+      background: rgba(15, 23, 42, 0.045);
+      padding: 7px 9px;
+      border-radius: 8px;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .legend-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.5;
+      padding: 4px 2px;
+    }
+
+    /* Reset done link */
+    .done-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #475569;
+      margin-top: 4px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--blue);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+      text-decoration: underline;
+    }
+
+    /* Sticky bottom bar on iPhone / mobile */
+    .sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 90;
+      background: rgba(255, 255, 255, 0.96);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid #cbd5e1;
+      padding: 9px calc(12px + var(--safe-right)) calc(9px + var(--safe-bottom)) calc(12px + var(--safe-left));
+      box-shadow: 0 -4px 16px rgba(15, 44, 76, 0.1);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .sticky-bar .btn { flex: 1 1 0; padding: 8px 10px; font-size: 13.5px; }
+    .sticky-bar .btn-share { flex: 1.5 1 0; }
+    @media (min-width: 960px) {
+      .sticky-bar { display: none !important; }
+      body.has-sticky-bar { padding-bottom: 28px; }
+    }
+
+    /* View mode toggling */
+    .mode-cards .sheet-scroll { display: none; }
+    .mode-cards .mobile-cards { display: flex; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(82px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 999;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+
+    .footer-hint {
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      margin: 12px 0 6px;
+    }
+  </style>
+</head>
+<body>
+  <noscript>
+    <div class="quicklook-warn">
+      提示：如果你見到呢段字或啲掣撳極無反應，代表你而家係用 iPhone「檔案」預覽模式（Quick Look）開咗呢個 HTML，該模式會停用程式運作。<br />
+      請改用免費 App「HTML Viewer Q」或「Documents」（內置瀏覽器）打開，或者放上免費靜態網址再用 Safari 開並「加入主畫面」。
+    </div>
+  </noscript>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>派車表獨立分卡工具（iPhone 版）</h1>
+        <p>揀派車 Excel → 揀車號 → 一鍵打電話、開地圖、勾選完成、分享或下載 Excel</p>
+      </div>
+      <div class="badges-row">
+        <span class="privacy-badge">本機離線處理・唔會上傳</span>
+        <span class="privacy-badge">iOS Safari 最佳化</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Step 1: Upload -->
+    <section class="panel">
+      <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="選擇或拖入派車表 Excel">
+        <input id="fileInput" type="file" class="hidden" />
+        <div id="dropEmpty">
+          <div class="drop-icon">📄</div>
+          <div class="drop-title">揀選每日派車表 Excel（.xlsx）</div>
+          <div class="drop-sub">自動略過樞紐表、自動讀隱藏完整電話／單號／地址欄、去除 852 保留 8 位</div>
+          <div class="pick-file-cta">從「檔案」揀選 Excel</div>
+        </div>
+        <div id="dropLoaded" class="hidden">
+          <div class="file-loaded-row">
+            <div class="file-meta">
+              <span class="file-pill">📊 <span id="fileNameLabel"></span></span>
+              <span id="serviceDateTag" class="meta-tag hidden"></span>
+              <span id="fleetMetaTag" class="meta-tag"></span>
+            </div>
+            <div class="file-actions" onclick="event.stopPropagation();">
+              <label for="sheetSelect" style="font-size:13px;color:#475569;font-weight:700;white-space:nowrap;">工作表：</label>
+              <select id="sheetSelect" aria-label="選擇工作表"></select>
+              <button id="reuploadBtn" type="button" class="btn btn-outline btn-sm">換檔案</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="statusMsg" class="status-msg"></div>
+
+      <details class="ios-guide">
+        <summary>📱 iPhone 點開先會正常運作？（防無反應教學）</summary>
+        <div class="ios-guide-body">
+          <ol>
+            <li><strong>切勿直接喺「檔案」App 撳開 HTML</strong>——iOS 內置預覽（Quick Look）會封鎖程式，啲掣會無反應。</li>
+            <li><strong>離線免上架方法</strong>：喺 App Store 下載免費 <strong>HTML Viewer Q</strong>、<strong>Koder</strong> 或 <strong>Documents</strong>，用佢打開呢個 <code>.html</code> 檔即可離線運行。</li>
+            <li><strong>最方便（似真 App）</strong>：將 <code>.html</code> 免費放上個人 <strong>GitHub Pages</strong> 或 <strong>Netlify Drop</strong> 私有連結，用 Safari 打開後撳「分享」→「<strong>加入主畫面</strong>」，以後喺桌面一撳就開。</li>
+            <li><strong>匯出檔案</strong>：撳底部「<strong>分享 / 儲存 Excel</strong>」可直接「儲存至檔案」、AirDrop 或經 WhatsApp 傳畀自己／同事。</li>
+          </ol>
+        </div>
+      </details>
+    </section>
+
+    <!-- Step 2: Truck Picker -->
+    <section id="truckPanel" class="panel hidden">
+      <div class="truck-bar">
+        <div class="truck-input-wrap">
+          <input id="truckSearch" type="search" inputmode="text" enterkeyhint="search" placeholder="輸入車號（例如 727）" autocomplete="off" autocorrect="off" autocapitalize="characters" />
+        </div>
+        <label class="disp-toggle">
+          <input id="onlyDispCheck" type="checkbox" />
+          只睇有 DISP/DISM（<span id="dispTruckCount">0</span>）
+        </label>
+      </div>
+      <div id="truckChips" class="chips-wrap"></div>
+    </section>
+
+    <!-- Step 3 & 4: Summary, Export, Preview -->
+    <section id="resultPanel" class="panel hidden">
+      <div class="summary-bar">
+        <div class="kpis" id="kpiStrip"></div>
+        <div class="export-group">
+          <button id="shareOneBtn" type="button" class="btn btn-green hidden">↗ 分享 / 儲存 Excel</button>
+          <button id="exportOneBtn" type="button" class="btn btn-primary">⬇ 下載本車 Excel</button>
+          <button id="exportAllBtn" type="button" class="btn btn-navy">📚 全車隊（每車一分頁）</button>
+          <button id="copyTextBtn" type="button" class="btn btn-outline">複製文字摘要</button>
+        </div>
+      </div>
+
+      <div class="view-toolbar">
+        <div class="seg-group" id="slotFilters"></div>
+        <div class="seg-group">
+          <button id="viewCardsBtn" type="button" class="seg-btn active">iPhone 卡片</button>
+          <button id="viewTableBtn" type="button" class="seg-btn">Excel 分卡表</button>
+        </div>
+      </div>
+
+      <div class="done-tools" id="doneTools">
+        <span id="doneProgressText"></span>
+        <button id="resetDoneBtn" type="button" class="link-btn hidden">重置本車勾選</button>
+      </div>
+
+      <div id="previewRoot" class="mode-cards">
+        <div class="scroll-hint">👈 可左右滑動檢視完整 Excel 分卡表格 👉</div>
+        <div class="sheet-scroll">
+          <div id="excelBoard" class="excel-board"></div>
+        </div>
+        <div id="mobileCards" class="mobile-cards"></div>
+      </div>
+      <div id="legendNote" class="legend-note"></div>
+    </section>
+
+    <p class="footer-hint">專為 iPhone（iOS Safari 16.4+）及電腦瀏覽器設計；所有 Excel 讀寫均於本機完成，支援獨立分卡、鮮紅線分單、公式快取值。</p>
+  </main>
+
+  <!-- iPhone Sticky Thumb Bar -->
+  <div id="stickyBar" class="sticky-bar hidden">
+    <button id="stickyShareBtn" type="button" class="btn btn-green btn-share hidden">↗ 分享 / 存檔</button>
+    <button id="stickyExportBtn" type="button" class="btn btn-primary">⬇ 下載 Excel</button>
+    <button id="stickyCopyBtn" type="button" class="btn btn-outline">複製摘要</button>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // ===================== Slot Color Palettes =====================
+    const SLOT_PALETTES = {
+      "10:00..14:00": { zh: "上午", bandBg: "1E40AF", border: "2563EB", subBg: "DBEAFE", evenBg: "F0F7FF", sumBg: "DBEAFE", sumText: "1E3A8A" },
+      "12:00..16:00": { zh: "中午", bandBg: "0F766E", border: "0D9488", subBg: "CCFBF1", evenBg: "F0FDFA", sumBg: "CCFBF1", sumText: "115E59" },
+      "14:00..18:00": { zh: "下午", bandBg: "C2410C", border: "EA580C", subBg: "FFEDD5", evenBg: "FFF7ED", sumBg: "FFEDD5", sumText: "9A3412" },
+      "16:00..20:00": { zh: "傍晚", bandBg: "6D28D9", border: "7C3AED", subBg: "EDE9FE", evenBg: "F5F3FF", sumBg: "EDE9FE", sumText: "5B21B6" },
+    };
+    const FALLBACK_PALETTES = [
+      SLOT_PALETTES["10:00..14:00"],
+      SLOT_PALETTES["14:00..18:00"],
+      SLOT_PALETTES["12:00..16:00"],
+      SLOT_PALETTES["16:00..20:00"],
+    ];
+
+    function getSlotPalette(slotStr, idx) {
+      const clean = (slotStr || "").trim();
+      if (SLOT_PALETTES[clean]) return SLOT_PALETTES[clean];
+      const base = FALLBACK_PALETTES[idx % FALLBACK_PALETTES.length];
+      const m = clean.match(/^(\d{1,2}):(\d{2})/);
+      let zh = "時段";
+      if (m) {
+        const h = parseInt(m[1], 10);
+        if (h < 12) zh = "上午";
+        else if (h < 14) zh = "中午";
+        else if (h < 17) zh = "下午";
+        else zh = "晚上";
+      }
+      return { ...base, zh };
+    }
+
+    function slotSortKey(slotStr) {
+      const m = String(slotStr || "").match(/(\d{1,2}):(\d{2})/);
+      return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : 99999;
+    }
+
+    // ===================== Utilities =====================
+    const UTF8_ENC = new TextEncoder();
+    const UTF8_DEC = new TextDecoder("utf-8");
+
+    const CRC_TABLE = (() => {
+      const tbl = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        tbl[i] = c >>> 0;
+      }
+      return tbl;
+    })();
+
+    function crc32(bytes) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function dosDateTime(date = new Date()) {
+      const year = Math.max(1980, date.getFullYear());
+      const dosTime = ((date.getHours() & 0x1F) << 11) |
+                      ((date.getMinutes() & 0x3F) << 5) |
+                      (Math.floor(date.getSeconds() / 2) & 0x1F);
+      const dosDate = (((year - 1980) & 0x7F) << 9) |
+                      (((date.getMonth() + 1) & 0x0F) << 5) |
+                      (date.getDate() & 0x1F);
+      return { dosTime, dosDate };
+    }
+
+    function xmlEsc(str) {
+      return String(str == null ? "" : str)
+        .replace(/\r\n?/g, "\n")
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+    }
+
+    function htmlEsc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function colIdxToLetter(idx) {
+      let n = idx + 1;
+      let out = "";
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        out = String.fromCharCode(65 + rem) + out;
+        n = Math.floor((n - 1) / 26);
+      }
+      return out;
+    }
+
+    function colRefToIdx(ref) {
+      let col = 0;
+      for (let i = 0; i < ref.length; i++) {
+        const code = ref.charCodeAt(i);
+        if (code >= 65 && code <= 90) col = col * 26 + (code - 64);
+        else if (code >= 97 && code <= 122) col = col * 26 + (code - 96);
+        else break;
+      }
+      return col - 1;
+    }
+
+    function normalizeZipPath(baseDir, target) {
+      const t = String(target || "").replace(/\\/g, "/");
+      if (t.startsWith("/")) return t.replace(/^\/+/, "");
+      const parts = (baseDir ? baseDir.split("/") : []).concat(t.split("/"));
+      const stack = [];
+      for (const p of parts) {
+        if (!p || p === ".") continue;
+        if (p === "..") stack.pop();
+        else stack.push(p);
+      }
+      return stack.join("/");
+    }
+
+    function sanitizeSheetName(name, usedSet) {
+      let s = String(name || "Sheet").replace(/[:\\/?*\[\]]/g, "_").trim();
+      if (!s) s = "Sheet";
+      if (s.length > 31) s = s.slice(0, 31);
+      let candidate = s;
+      let n = 2;
+      while (usedSet.has(candidate.toLowerCase())) {
+        const suffix = "_" + n;
+        candidate = s.slice(0, 31 - suffix.length) + suffix;
+        n++;
+      }
+      usedSet.add(candidate.toLowerCase());
+      return candidate;
+    }
+
+    function sanitizeFilename(name) {
+      return String(name || "export").replace(/[\\/:*?"<>|]/g, "_").trim();
+    }
+
+    function r2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+
+    function parseNum(raw) {
+      if (raw == null || raw === "") return 0;
+      const n = Number(String(raw).replace(/,/g, "").trim());
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function excelSerialToIsoDate(val) {
+      const s = String(val == null ? "" : val).trim();
+      if (!s) return "";
+      if (/^\d{4}[-/]\d{1,2}[-/]\d{1,2}/.test(s)) {
+        const m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+      }
+      const num = Number(s);
+      if (!Number.isFinite(num) || num < 30000 || num > 90000) return s;
+      const dt = new Date(Date.UTC(1899, 11, 30) + Math.round(num) * 86400000);
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+    }
+
+    function cleanPhone(raw) {
+      const s = String(raw == null ? "" : raw).trim().replace(/\.0+$/, "");
+      const digits = s.replace(/\D/g, "");
+      if (digits.startsWith("852") && digits.length === 11) return digits.slice(3);
+      return digits || s;
+    }
+
+    function findEmbedded852Phones(text) {
+      const found = [];
+      const seen = new Set();
+      const re = /(?:^|[^\d])(852[-\s]?([2-9]\d{3}[-\s]?\d{4}))(?=$|[^\d])/g;
+      let m;
+      while ((m = re.exec(String(text || ""))) !== null) {
+        const full = m[1].replace(/\D/g, "");
+        const short8 = m[2].replace(/\D/g, "");
+        if (!seen.has(full)) {
+          seen.add(full);
+          found.push({ full, short8 });
+        }
+      }
+      return found;
+    }
+
+    function buildMapUrl(addr) {
+      const q = String(addr || "").replace(/[,，]+/g, " ").replace(/852\d{8}/g, "").replace(/\s+/g, " ").trim();
+      const withRegion = /香港|九龍|新界|Hong Kong/i.test(q) ? q : `${q} Hong Kong`;
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(withRegion)}`;
+    }
+
+    function estimateLines(text, colWidthChars) {
+      if (!text) return 1;
+      let totalLines = 0;
+      const cap = Math.max(colWidthChars - 1.5, 6);
+      for (const ln of String(text).split("\n")) {
+        let w = 0;
+        for (let i = 0; i < ln.length; i++) w += ln.charCodeAt(i) > 127 ? 1.92 : 1.0;
+        totalLines += Math.max(1, Math.ceil(w / cap));
+      }
+      return Math.max(1, totalLines);
+    }
+
+    function safeStorageGet(key) {
+      try { return localStorage.getItem(key); } catch (_e) { return null; }
+    }
+    function safeStorageSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (_e) {}
+    }
+
+    // ===================== WebKit-Safe Stream & ZIP Engine =====================
+    async function readStreamBytes(stream) {
+      if (!stream || typeof stream.getReader !== "function") {
+        const ab = await new Response(stream).arrayBuffer();
+        return new Uint8Array(ab);
+      }
+      const reader = stream.getReader();
+      const chunks = [];
+      let total = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value && value.byteLength) {
+          chunks.push(value);
+          total += value.byteLength;
+        }
+      }
+      const merged = new Uint8Array(total);
+      let off = 0;
+      for (const ch of chunks) {
+        merged.set(ch, off);
+        off += ch.byteLength;
+      }
+      return merged;
+    }
+
+    async function inflateRawBytes(slice) {
+      if (typeof DecompressionStream === "undefined") {
+        throw new Error("NO_DECOMPRESSION_STREAM");
+      }
+      const ds = new DecompressionStream("deflate-raw");
+      const outStream = new Blob([slice]).stream().pipeThrough(ds);
+      return await readStreamBytes(outStream);
+    }
+
+    async function deflateRawBytes(bytes) {
+      if (typeof CompressionStream === "undefined" || bytes.length < 128) {
+        return { data: bytes, method: 0 };
+      }
+      try {
+        const cs = new CompressionStream("deflate-raw");
+        const outStream = new Blob([bytes]).stream().pipeThrough(cs);
+        const out = await readStreamBytes(outStream);
+        if (out.byteLength > 0 && out.byteLength < bytes.byteLength) {
+          return { data: out, method: 8 };
+        }
+        return { data: bytes, method: 0 };
+      } catch (_err) {
+        return { data: bytes, method: 0 };
+      }
+    }
+
+    function openZipReader(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      if (bytes.length < 22 || bytes[0] !== 0x50 || bytes[1] !== 0x4B) {
+        throw new Error("呢個檔案唔係有效嘅 .xlsx 檔案，請確認副檔名係 .xlsx。");
+      }
+      const view = new DataView(arrayBuffer);
+      const minOff = Math.max(0, bytes.length - 65557);
+      let eocd = -1;
+      for (let i = bytes.length - 22; i >= minOff; i--) {
+        if (view.getUint32(i, true) === 0x06054b50) {
+          const commentLen = view.getUint16(i + 20, true);
+          if (i + 22 + commentLen <= bytes.length) { eocd = i; break; }
+        }
+      }
+      if (eocd < 0) throw new Error("無法識別呢個 Excel 壓縮結構。");
+
+      const cdCount = view.getUint16(eocd + 10, true);
+      const cdOffset = view.getUint32(eocd + 16, true);
+      const entries = new Map();
+      let pos = cdOffset;
+      for (let i = 0; i < cdCount; i++) {
+        if (pos + 46 > bytes.length || view.getUint32(pos, true) !== 0x02014b50) {
+          throw new Error("Excel ZIP 目錄異常。");
+        }
+        const method = view.getUint16(pos + 10, true);
+        const compSize = view.getUint32(pos + 20, true);
+        const nameLen = view.getUint16(pos + 28, true);
+        const extraLen = view.getUint16(pos + 30, true);
+        const commentLen = view.getUint16(pos + 32, true);
+        const localOff = view.getUint32(pos + 42, true);
+        const name = UTF8_DEC.decode(bytes.subarray(pos + 46, pos + 46 + nameLen)).replace(/\\/g, "/");
+        entries.set(name, { method, compSize, localOff });
+        pos += 46 + nameLen + extraLen + commentLen;
+      }
+
+      return {
+        has(name) { return entries.has(name); },
+        async readBytes(name) {
+          const e = entries.get(name);
+          if (!e) return null;
+          if (view.getUint32(e.localOff, true) !== 0x04034b50) throw new Error("無法讀取 ZIP 項目：" + name);
+          const lhNameLen = view.getUint16(e.localOff + 26, true);
+          const lhExtraLen = view.getUint16(e.localOff + 28, true);
+          const start = e.localOff + 30 + lhNameLen + lhExtraLen;
+          const slice = bytes.subarray(start, start + e.compSize);
+          if (e.method === 0) return slice;
+          if (e.method === 8) return await inflateRawBytes(slice);
+          throw new Error("唔支援嘅壓縮方式 (" + e.method + ")：" + name);
+        },
+        async readText(name) {
+          const b = await this.readBytes(name);
+          return b ? UTF8_DEC.decode(b) : null;
+        },
+      };
+    }
+
+    async function buildZipBlob(fileEntries) {
+      const { dosTime, dosDate } = dosDateTime();
+      const localParts = [];
+      const cdParts = [];
+      let offset = 0;
+
+      for (const entry of fileEntries) {
+        const nameBytes = UTF8_ENC.encode(entry.name);
+        const rawBytes = entry.data instanceof Uint8Array ? entry.data : UTF8_ENC.encode(entry.data);
+        const crc = crc32(rawBytes);
+        const { data: compBytes, method } = await deflateRawBytes(rawBytes);
+
+        const lh = new ArrayBuffer(30);
+        const lhv = new DataView(lh);
+        lhv.setUint32(0, 0x04034b50, true);
+        lhv.setUint16(4, 20, true);
+        lhv.setUint16(6, 0x0800, true);
+        lhv.setUint16(8, method, true);
+        lhv.setUint16(10, dosTime, true);
+        lhv.setUint16(12, dosDate, true);
+        lhv.setUint32(14, crc, true);
+        lhv.setUint32(18, compBytes.length, true);
+        lhv.setUint32(22, rawBytes.length, true);
+        lhv.setUint16(26, nameBytes.length, true);
+        lhv.setUint16(28, 0, true);
+        localParts.push(new Uint8Array(lh), nameBytes, compBytes);
+
+        const cd = new ArrayBuffer(46);
+        const cdv = new DataView(cd);
+        cdv.setUint32(0, 0x02014b50, true);
+        cdv.setUint16(4, 20, true);
+        cdv.setUint16(6, 20, true);
+        cdv.setUint16(8, 0x0800, true);
+        cdv.setUint16(10, method, true);
+        cdv.setUint16(12, dosTime, true);
+        cdv.setUint16(14, dosDate, true);
+        cdv.setUint32(16, crc, true);
+        cdv.setUint32(20, compBytes.length, true);
+        cdv.setUint32(24, rawBytes.length, true);
+        cdv.setUint16(28, nameBytes.length, true);
+        cdv.setUint16(30, 0, true);
+        cdv.setUint16(32, 0, true);
+        cdv.setUint16(34, 0, true);
+        cdv.setUint16(36, 0, true);
+        cdv.setUint32(38, 0, true);
+        cdv.setUint32(42, offset, true);
+        cdParts.push(new Uint8Array(cd), nameBytes);
+
+        offset += 30 + nameBytes.length + compBytes.length;
+      }
+
+      let cdSize = 0;
+      for (const p of cdParts) cdSize += p.length;
+
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, fileEntries.length, true);
+      ev.setUint16(10, fileEntries.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...cdParts, new Uint8Array(eocd)], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+    }
+
+    // ===================== Pure-JS XLSX Reader =====================
+    function parseXmlDoc(xmlText) {
+      const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+      const err = doc.getElementsByTagName("parsererror");
+      if (err && err.length > 0) throw new Error("Excel XML 解析失敗");
+      return doc;
+    }
+
+    function extractRichText(containerEl) {
+      let out = "";
+      for (const ch of containerEl.children) {
+        if (ch.localName === "t") out += ch.textContent || "";
+        else if (ch.localName === "r") {
+          for (const rch of ch.children) {
+            if (rch.localName === "t") out += rch.textContent || "";
+          }
+        }
+      }
+      return out;
+    }
+
+    async function readXlsxWorkbook(arrayBuffer) {
+      const zip = openZipReader(arrayBuffer);
+      const wbXml = await zip.readText("xl/workbook.xml");
+      const relsXml = await zip.readText("xl/_rels/workbook.xml.rels");
+      if (!wbXml || !relsXml) throw new Error("搵唔到 Excel 工作簿資料（可能唔係標準 .xlsx）。");
+
+      const relMap = new Map();
+      const relDoc = parseXmlDoc(relsXml);
+      for (const el of relDoc.getElementsByTagName("*")) {
+        if (el.localName === "Relationship") {
+          const id = el.getAttribute("Id");
+          const target = el.getAttribute("Target");
+          if (id && target) relMap.set(id, normalizeZipPath("xl", target));
+        }
+      }
+
+      const sheets = [];
+      const wbDoc = parseXmlDoc(wbXml);
+      for (const el of wbDoc.getElementsByTagName("*")) {
+        if (el.localName === "sheet") {
+          const name = el.getAttribute("name");
+          const rid = el.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id") || el.getAttribute("r:id");
+          const path = relMap.get(rid);
+          if (name && path && zip.has(path)) sheets.push({ name, path });
+        }
+      }
+      if (!sheets.length) throw new Error("Excel 檔案入面無可讀取嘅工作表。");
+
+      const sharedStrings = [];
+      const ssXml = await zip.readText("xl/sharedStrings.xml");
+      if (ssXml) {
+        const ssDoc = parseXmlDoc(ssXml);
+        for (const el of ssDoc.getElementsByTagName("*")) {
+          if (el.localName === "si") sharedStrings.push(extractRichText(el));
+        }
+      }
+
+      async function loadSheetRows(sheetObj) {
+        const xml = await zip.readText(sheetObj.path);
+        if (!xml) return [];
+        const doc = parseXmlDoc(xml);
+        const rows = [];
+        for (const el of doc.getElementsByTagName("*")) {
+          if (el.localName !== "row") continue;
+          const rowArr = [];
+          const rowNum = parseInt(el.getAttribute("r") || "0", 10) || (rows.length + 1);
+          let nextCol = 0;
+          for (const cEl of el.children) {
+            if (cEl.localName !== "c") continue;
+            const ref = cEl.getAttribute("r") || "";
+            const colIdx = ref ? colRefToIdx(ref) : nextCol;
+            nextCol = colIdx + 1;
+            const type = cEl.getAttribute("t") || "";
+            let vEl = null, isEl = null;
+            for (const sub of cEl.children) {
+              if (sub.localName === "v") vEl = sub;
+              else if (sub.localName === "is") isEl = sub;
+            }
+            let val = "";
+            if (type === "s" && vEl) {
+              const sIdx = parseInt(vEl.textContent || "", 10);
+              val = Number.isFinite(sIdx) && sharedStrings[sIdx] !== undefined ? sharedStrings[sIdx] : "";
+            } else if (type === "inlineStr" && isEl) {
+              val = extractRichText(isEl);
+            } else if (type === "str" && vEl) {
+              val = vEl.textContent || "";
+            } else if (type === "b" && vEl) {
+              val = vEl.textContent === "1" ? "TRUE" : "FALSE";
+            } else if (type !== "e" && vEl) {
+              val = vEl.textContent || "";
+            }
+            rowArr[colIdx] = val;
+          }
+          rows.push({ excelRow: rowNum, cells: rowArr });
+        }
+        return rows;
+      }
+
+      return { sheets, loadSheetRows };
+    }
+
+    function loadScriptOnce(url) {
+      return new Promise((resolve, reject) => {
+        if (window.XLSX) return resolve(window.XLSX);
+        const s = document.createElement("script");
+        s.src = url;
+        s.async = true;
+        s.onload = () => resolve(window.XLSX);
+        s.onerror = () => reject(new Error("讀取舊版 .xls 或舊 iOS 需要連網一次，或者請先另存為 .xlsx（建議 iOS 16.4 或以上）。"));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function readWithSheetJsFallback(arrayBuffer) {
+      const XLSX = await loadScriptOnce("https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js");
+      const wb = XLSX.read(new Uint8Array(arrayBuffer), { type: "array", raw: true });
+      return {
+        sheets: wb.SheetNames.map((name) => ({ name, path: name })),
+        async loadSheetRows(sheetObj) {
+          const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sheetObj.name], { header: 1, raw: true, defval: "" });
+          return aoa.map((arr, idx) => ({ excelRow: idx + 1, cells: arr.map((v) => (v == null ? "" : String(v))) }));
+        },
+      };
+    }
+
+    // ===================== Header Mapping & Parsing =====================
+    const HEADER_ALIASES = {
+      no: ["no", "stop", "停點"],
+      truck: ["truck no.", "truck no", "truck", "vehicle", "車號"],
+      serviceDate: ["service date", "date", "送貨日期", "服務日期"],
+      timeSlot: ["time slot", "slot", "時段", "送貨時段"],
+      phone: ["phone no.", "phone no", "phone", "tel", "mobile", "客人電話", "聯絡電話", "電話"],
+      orderNo: ["order no.", "order no", "order", "單號", "訂單編號"],
+      address: ["address", "addr", "地址", "送貨地址"],
+      itemNo: ["item no.", "item no", "sku", "article", "貨品no.", "貨品no", "貨品編號"],
+      itemDesc: ["item description", "item desc", "description", "貨品名字", "貨品名稱", "貨品"],
+      svcInd: ["service indicator", "svc indicator", "服務指標"],
+      delQty: ["delivery qty.", "delivery qty", "del qty", "送貨件數"],
+      asmQty: ["assembly qty.", "assembly qty", "asm qty", "安裝件數"],
+      asmTime: ["assembly time", "asm time", "安裝時間"],
+      dispQty: ["disposal qty.", "disposal qty", "棄置數量"],
+      staircase: ["staircase", "樓梯"],
+      orderType: ["order type"],
+      zone: ["zone", "地區"],
+      serviceComment: ["service comment"],
+      orderRemark: ["order remark", "remark", "remarks", "備註"],
+      addtInfo: ["addt info", "additional info"],
+    };
+
+    function normHeader(str) {
+      return String(str == null ? "" : str).replace(/\s+/g, " ").trim().toLowerCase();
+    }
+
+    function detectHeaderRowAndMap(rows) {
+      let best = { headerRowIdx: -1, score: 0, colMap: {}, altMap: {} };
+      const limit = Math.min(rows.length, 10);
+      for (let i = 0; i < limit; i++) {
+        const cells = rows[i].cells || [];
+        const colMap = {};
+        const altMap = {};
+        let score = 0;
+        for (let c = 0; c < cells.length; c++) {
+          const h = normHeader(cells[c]);
+          if (!h) continue;
+          for (const [key, aliases] of Object.entries(HEADER_ALIASES)) {
+            if (aliases.includes(h)) {
+              if (colMap[key] === undefined) {
+                colMap[key] = c;
+                score++;
+              } else {
+                if (!altMap[key]) altMap[key] = [];
+                altMap[key].push(c);
+              }
+              break;
+            }
+          }
+        }
+        if (score > best.score) best = { headerRowIdx: i, score, colMap, altMap };
+      }
+      return best;
+    }
+
+    function getCell(cells, colMap, altMap, key) {
+      const idx = colMap[key];
+      if (idx !== undefined && cells[idx] != null && String(cells[idx]).trim() !== "") {
+        return String(cells[idx]).trim();
+      }
+      const alts = altMap[key] || [];
+      for (const aIdx of alts) {
+        if (cells[aIdx] != null && String(cells[aIdx]).trim() !== "") {
+          return String(cells[aIdx]).trim();
+        }
+      }
+      return "";
+    }
+
+    function buildParsedDataset(rows, sheetName) {
+      const info = detectHeaderRowAndMap(rows);
+      const { headerRowIdx, colMap, altMap } = info;
+      if (headerRowIdx < 0 || colMap.truck === undefined || colMap.orderNo === undefined) {
+        return { valid: false, sheetName, score: info.score, records: [], trucks: [], serviceDate: "" };
+      }
+
+      const records = [];
+      const truckMap = new Map();
+      const dateSet = new Set();
+
+      for (let i = headerRowIdx + 1; i < rows.length; i++) {
+        const rowObj = rows[i];
+        const cells = rowObj.cells || [];
+        const truck = getCell(cells, colMap, altMap, "truck");
+        if (!truck) continue;
+
+        const noRaw = getCell(cells, colMap, altMap, "no");
+        const isStopStart = noRaw !== "" && parseNum(noRaw) === 1;
+        const slot = getCell(cells, colMap, altMap, "timeSlot") || "未指定時段";
+        const serviceDate = excelSerialToIsoDate(getCell(cells, colMap, altMap, "serviceDate"));
+        if (serviceDate && /^\d{4}-\d{2}-\d{2}$/.test(serviceDate)) dateSet.add(serviceDate);
+
+        const phone = cleanPhone(getCell(cells, colMap, altMap, "phone"));
+        const orderNo = getCell(cells, colMap, altMap, "orderNo");
+        const addr = getCell(cells, colMap, altMap, "address");
+        const itemNo = getCell(cells, colMap, altMap, "itemNo");
+        const itemDesc = getCell(cells, colMap, altMap, "itemDesc");
+        const svcInd = getCell(cells, colMap, altMap, "svcInd");
+        const orderType = getCell(cells, colMap, altMap, "orderType");
+        const zone = getCell(cells, colMap, altMap, "zone");
+
+        const delQty = r2(parseNum(getCell(cells, colMap, altMap, "delQty")));
+        const asmQty = r2(parseNum(getCell(cells, colMap, altMap, "asmQty")));
+        const asmTime = r2(parseNum(getCell(cells, colMap, altMap, "asmTime")));
+        const dispQty = parseNum(getCell(cells, colMap, altMap, "dispQty"));
+        const stair = Math.round(parseNum(getCell(cells, colMap, altMap, "staircase")));
+
+        const sc = getCell(cells, colMap, altMap, "serviceComment");
+        const rem = getCell(cells, colMap, altMap, "orderRemark");
+        const addt = getCell(cells, colMap, altMap, "addtInfo");
+        let remark = sc && rem ? (sc.includes(rem) ? sc : `${sc} / ${rem}`) : (sc || rem || "");
+        if (addt && !remark.includes(addt)) remark = remark ? `${remark} / ${addt}` : addt;
+
+        const svcUpper = svcInd.toUpperCase();
+        const otUpper = orderType.toUpperCase();
+        const hasDISP = svcUpper.includes("DISP") || otUpper.includes("DISP") || dispQty !== 0;
+        const hasDISM = svcUpper.includes("DISM") || otUpper.includes("DISM");
+
+        records.push({
+          excelRow: rowObj.excelRow,
+          truck, isStopStart, serviceDate, slot, phone, orderNo, addr,
+          itemNo, itemDesc, svcInd, orderType, zone,
+          delQty, asmQty, asmTime, dispQty, stair, remark, hasDISP, hasDISM,
+        });
+
+        if (!truckMap.has(truck)) {
+          truckMap.set(truck, { truck, itemLines: 0, stopCount: 0, asmTimeSum: 0, hasDispDism: false });
+        }
+        const st = truckMap.get(truck);
+        st.itemLines++;
+        if (isStopStart) st.stopCount++;
+        st.asmTimeSum = r2(st.asmTimeSum + asmTime);
+        if (hasDISP || hasDISM) st.hasDispDism = true;
+      }
+
+      for (const st of truckMap.values()) {
+        if (st.stopCount === 0 && st.itemLines > 0) st.stopCount = 1;
+      }
+
+      const trucks = Array.from(truckMap.values()).sort((a, b) =>
+        a.truck.localeCompare(b.truck, undefined, { numeric: true, sensitivity: "base" })
+      );
+      const dates = Array.from(dateSet).sort();
+
+      return { valid: trucks.length > 0, sheetName, score: info.score, records, trucks, serviceDate: dates[0] || "" };
+    }
+
+    function buildTruckModel(dataset, truckName) {
+      const rows = dataset.records
+        .filter((r) => r.truck === truckName)
+        .slice()
+        .sort((a, b) => {
+          const sa = slotSortKey(a.slot), sb = slotSortKey(b.slot);
+          if (sa !== sb) return sa - sb;
+          if (a.slot !== b.slot) return a.slot.localeCompare(b.slot);
+          return a.excelRow - b.excelRow;
+        });
+
+      const slotsMap = new Map();
+      for (const r of rows) {
+        if (!slotsMap.has(r.slot)) slotsMap.set(r.slot, []);
+        slotsMap.get(r.slot).push(r);
+      }
+
+      const slotGroups = [];
+      let slotIdx = 0, totalStops = 0, totalItems = 0, totalDel = 0, totalAsmQ = 0, totalAsmT = 0, dispStopsCount = 0;
+      const allOrders = new Set();
+      const altPhonesNotes = [];
+
+      for (const [slotStr, slRows] of slotsMap.entries()) {
+        const pal = getSlotPalette(slotStr, slotIdx++);
+        const stops = [];
+        let curStop = null, stopNum = 0;
+
+        for (const item of slRows) {
+          if (item.isStopStart || !curStop) {
+            stopNum++;
+            curStop = {
+              slot: slotStr, stopIdx: stopNum, slotZh: pal.zh,
+              key: `${slotStr}#${stopNum}`,
+              phone: item.phone, addr: item.addr, stair: item.stair,
+              items: [], hasDISP: false, hasDISM: false, altPhones: [],
+            };
+            stops.push(curStop);
+          }
+          if (!curStop.phone && item.phone) curStop.phone = item.phone;
+          if (!curStop.addr && item.addr) curStop.addr = item.addr;
+          if (item.stair > curStop.stair) curStop.stair = item.stair;
+          if (item.hasDISP) curStop.hasDISP = true;
+          if (item.hasDISM) curStop.hasDISM = true;
+          curStop.items.push(item);
+        }
+
+        const slOrdersSet = new Set();
+        let slDel = 0, slAsmQ = 0, slAsmT = 0, slItems = 0;
+
+        for (const s of stops) {
+          const buckets = new Map();
+          for (const it of s.items) {
+            const k = it.orderNo || "(無單號)";
+            if (!buckets.has(k)) buckets.set(k, []);
+            buckets.get(k).push(it);
+          }
+          s.orders = Array.from(buckets.entries()).map(([orderNo, oItems]) => {
+            allOrders.add(orderNo);
+            slOrdersSet.add(orderNo);
+            return {
+              orderNo, items: oItems,
+              asmTimeSum: r2(oItems.reduce((a, x) => a + x.asmTime, 0)),
+              delQtySum: r2(oItems.reduce((a, x) => a + x.delQty, 0)),
+              asmQtySum: r2(oItems.reduce((a, x) => a + x.asmQty, 0)),
+            };
+          });
+          s.asmTimeSum = r2(s.items.reduce((a, x) => a + x.asmTime, 0));
+          s.delQtySum = r2(s.items.reduce((a, x) => a + x.delQty, 0));
+          s.asmQtySum = r2(s.items.reduce((a, x) => a + x.asmQty, 0));
+          s.dispText = (s.hasDISP && s.hasDISM) ? "是\n(DISP+DISM)" : s.hasDISP ? "是\n(DISP)" : s.hasDISM ? "是\n(DISM)" : "否";
+          s.hasDispDism = s.hasDISP || s.hasDISM;
+          if (s.hasDispDism) dispStopsCount++;
+
+          const emb = findEmbedded852Phones(s.addr);
+          s.altPhones = emb;
+          if (emb.length) {
+            altPhonesNotes.push(`${s.orders.map((o) => o.orderNo).join(" / ")} 地址尾段另附電話 ${emb.map((p) => `${p.full}（去 852 為 ${p.short8}）`).join("、")}`);
+          }
+
+          slDel = r2(slDel + s.delQtySum);
+          slAsmQ = r2(slAsmQ + s.asmQtySum);
+          slAsmT = r2(slAsmT + s.asmTimeSum);
+          slItems += s.items.length;
+        }
+
+        totalStops += stops.length;
+        totalItems += slItems;
+        totalDel = r2(totalDel + slDel);
+        totalAsmQ = r2(totalAsmQ + slAsmQ);
+        totalAsmT = r2(totalAsmT + slAsmT);
+
+        slotGroups.push({
+          slot: slotStr, palette: pal, stops,
+          stopCount: stops.length, orderCount: slOrdersSet.size, itemCount: slItems,
+          delQtySum: slDel, asmQtySum: slAsmQ, asmTimeSum: slAsmT,
+        });
+      }
+
+      const legendParts = [
+        "圖例：每個停點（#1、#2、#3…）以獨立幼白縫＋鮮彩框分隔",
+        "同址多單以紅色幼線（F–N 欄）＋淡粉底分隔",
+        "同單多件貨品以淺灰細線分隔",
+        "原表 Assembly Time 欄無標明單位（一般為分鐘）",
+      ];
+      if (altPhonesNotes.length) legendParts.push(altPhonesNotes.join("；"));
+      legendParts.push(dispStopsCount === 0 ? `全部 ${totalStops} 個停點均無 DISP/DISM 服務。` : `本車有 ${dispStopsCount} 個停點包含 DISP/DISM 服務（已標紅突顯）。`);
+
+      return {
+        truck: truckName,
+        serviceDate: rows.find((r) => r.serviceDate)?.serviceDate || dataset.serviceDate || "",
+        slotGroups, totalStops, totalOrders: allOrders.size, totalItems,
+        totalDel, totalAsmQ, totalAsmT, dispStopsCount,
+        legendText: legendParts.join("　｜　"),
+      };
+    }
+
+    // ===================== Styled OOXML (.xlsx) Builder =====================
+    class StyleRegistry {
+      constructor() {
+        this.fonts = [];
+        this.fontMap = new Map();
+        this.fills = [`<fill><patternFill patternType="none"/></fill>`, `<fill><patternFill patternType="gray125"/></fill>`];
+        this.fillMap = new Map();
+        this.borders = [`<border><left/><right/><top/><bottom/><diagonal/></border>`];
+        this.borderMap = new Map();
+        this.xfs = [`<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>`];
+        this.xfMap = new Map();
+        this.addFont({ name: "Microsoft JhengHei", size: 10, bold: false, color: "FF111827" });
+      }
+      addFont({ name = "Microsoft JhengHei", size = 10, bold = false, color = "FF111827" }) {
+        const key = `${name}|${size}|${bold ? 1 : 0}|${color}`;
+        if (this.fontMap.has(key)) return this.fontMap.get(key);
+        const idx = this.fonts.length;
+        this.fonts.push(`<font>${bold ? "<b/>" : ""}<sz val="${size}"/><color rgb="${color}"/><name val="${xmlEsc(name)}"/></font>`);
+        this.fontMap.set(key, idx);
+        return idx;
+      }
+      addFill(hex6) {
+        if (!hex6) return 0;
+        const argb = hex6.length === 8 ? hex6.toUpperCase() : "FF" + hex6.toUpperCase();
+        if (this.fillMap.has(argb)) return this.fillMap.get(argb);
+        const idx = this.fills.length;
+        this.fills.push(`<fill><patternFill patternType="solid"><fgColor rgb="${argb}"/><bgColor rgb="${argb}"/></patternFill></fill>`);
+        this.fillMap.set(argb, idx);
+        return idx;
+      }
+      addBorder(spec) {
+        const s = spec || {};
+        const sideXml = (tag, side) => {
+          if (!side || !side.style) return `<${tag}/>`;
+          const col = side.color ? (side.color.length === 8 ? side.color : "FF" + side.color) : "FF000000";
+          return `<${tag} style="${side.style}"><color rgb="${col.toUpperCase()}"/></${tag}>`;
+        };
+        const xml = `<border>${sideXml("left", s.left)}${sideXml("right", s.right)}${sideXml("top", s.top)}${sideXml("bottom", s.bottom)}<diagonal/></border>`;
+        if (this.borderMap.has(xml)) return this.borderMap.get(xml);
+        const idx = this.borders.length;
+        this.borders.push(xml);
+        this.borderMap.set(xml, idx);
+        return idx;
+      }
+      addXf({ numFmtId = 0, fontId = 0, fillId = 0, borderId = 0, hAlign = "center", vAlign = "center", wrap = false }) {
+        const key = `${numFmtId}|${fontId}|${fillId}|${borderId}|${hAlign}|${vAlign}|${wrap ? 1 : 0}`;
+        if (this.xfMap.has(key)) return this.xfMap.get(key);
+        const alignAttrs = [];
+        if (hAlign) alignAttrs.push(`horizontal="${hAlign}"`);
+        if (vAlign) alignAttrs.push(`vertical="${vAlign}"`);
+        if (wrap) alignAttrs.push(`wrapText="1"`);
+        const idx = this.xfs.length;
+        this.xfs.push(`<xf numFmtId="${numFmtId}" fontId="${fontId}" fillId="${fillId}" borderId="${borderId}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${alignAttrs.join(" ")}/></xf>`);
+        this.xfMap.set(key, idx);
+        return idx;
+      }
+      toXml() {
+        return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+          `<numFmts count="0"/>` +
+          `<fonts count="${this.fonts.length}">${this.fonts.join("")}</fonts>` +
+          `<fills count="${this.fills.length}">${this.fills.join("")}</fills>` +
+          `<borders count="${this.borders.length}">${this.borders.join("")}</borders>` +
+          `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
+          `<cellXfs count="${this.xfs.length}">${this.xfs.join("")}</cellXfs>` +
+          `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>` +
+          `<dxfs count="0"/>` +
+          `<tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/>` +
+          `</styleSheet>`;
+      }
+    }
+
+    const COL_WIDTHS = [12.2, 14.0, 11.5, 31.0, 12.5, 13.5, 10.0, 11.5, 44.0, 5.5, 5.5, 9.5, 10.5, 41.0];
+    const HEADERS = [
+      "停點", "時段", "客人電話", "地址", "棄置/拆卸\n(DISP/DISM)",
+      "單號", "服務指標", "貨品no.", "貨品名字", "送", "裝",
+      "單件\n安裝時間", "本單總\n安裝時間", "備註",
+    ];
+
+    function buildWorksheetXml(model, styles, isFirstSheet) {
+      const fHdr = styles.addFont({ size: 10.5, bold: true, color: "FFFFFFFF" });
+      const fBand = styles.addFont({ size: 10.5, bold: true, color: "FFFFFFFF" });
+      const fBody = styles.addFont({ size: 10, bold: false, color: "FF111827" });
+      const fBold = styles.addFont({ size: 10, bold: true, color: "FF0F172A" });
+      const fOrd2 = styles.addFont({ size: 10, bold: true, color: "FFB91C1C" });
+      const fSumRed = styles.addFont({ size: 11, bold: true, color: "FFB91C1C" });
+      const fDispYes = styles.addFont({ size: 10, bold: true, color: "FFB91C1C" });
+      const fGrand = styles.addFont({ size: 11, bold: true, color: "FFFFFFFF" });
+      const fNote = styles.addFont({ size: 9, bold: false, color: "FF475569" });
+
+      const flWhite = styles.addFill("FFFFFF");
+      const flNavy = styles.addFill("0F2C4C");
+      const flRose = styles.addFill("FFF1F2");
+      const flRoseSum = styles.addFill("FFE4E6");
+      const flDispYes = styles.addFill("FEE2E2");
+
+      const sdHdrEdge = { style: "medium", color: "FF0F2C4C" };
+      const sdRed = { style: "medium", color: "FFDC2626" };
+      const sdItem = { style: "thin", color: "FFCBD5E1" };
+
+      const rowsData = [];
+      const merges = [];
+      const setRow = (rn, ht) => { const obj = { rn, ht, cells: new Map() }; rowsData.push(obj); return obj; };
+      const addGap = (rn, ht) => {
+        const row = setRow(rn, ht);
+        const sGap = styles.addXf({ fillId: flWhite, fontId: fBody, borderId: 0 });
+        for (let c = 0; c < 14; c++) row.cells.set(c, { s: sGap, type: "blank" });
+      };
+      const mkBorder = (l, r, t, b) => styles.addBorder({ left: l, right: r, top: t, bottom: b });
+
+      // Header row
+      const hdrRow = setRow(1, 36);
+      for (let c = 0; c < 14; c++) {
+        const bId = mkBorder((c === 0 || c === 5) ? sdHdrEdge : sdItem, (c === 4 || c === 13) ? sdHdrEdge : sdItem, sdHdrEdge, sdHdrEdge);
+        hdrRow.cells.set(c, { s: styles.addXf({ numFmtId: 49, fontId: fHdr, fillId: flNavy, borderId: bId, wrap: true }), type: "str", val: HEADERS[c] });
+      }
+
+      addGap(2, 5.0);
+      let curRow = 3;
+      const slotSubtotalRows = [];
+
+      for (let sIdx = 0; sIdx < model.slotGroups.length; sIdx++) {
+        if (sIdx > 0) addGap(curRow++, 10.0);
+        const sg = model.slotGroups[sIdx];
+        const pal = sg.palette;
+        const flBand = styles.addFill(pal.bandBg);
+        const flSub = styles.addFill(pal.subBg);
+        const flEven = styles.addFill(pal.evenBg);
+        const flSum = styles.addFill(pal.sumBg);
+        const fStopLbl = styles.addFont({ size: 10, bold: true, color: "FF" + pal.sumText });
+        const fSumSlot = styles.addFont({ size: 11, bold: true, color: "FF" + pal.sumText });
+        const sdCard = { style: "medium", color: "FF" + pal.border };
+        const sdSumCol = { style: "thin", color: "FF" + pal.border };
+
+        const bandR = curRow++;
+        const bRow = setRow(bandR, 25);
+        const bandText = `  ${pal.zh}時段 ${sg.slot}  ｜  ${sg.stopCount} 個停點（${sg.orderCount} 張單｜${sg.itemCount} 行貨品）  ｜  送 ${sg.delQtySum} 件 / 裝 ${sg.asmQtySum} 件  ｜  總安裝時間：${sg.asmTimeSum}`;
+        for (let c = 0; c < 14; c++) {
+          const bId = mkBorder(c === 0 ? sdCard : null, c === 13 ? sdCard : null, sdCard, sdCard);
+          const xf = styles.addXf({ numFmtId: 49, fontId: fBand, fillId: flBand, borderId: bId, hAlign: "left" });
+          bRow.cells.set(c, c === 0 ? { s: xf, type: "str", val: bandText } : { s: xf, type: "blank" });
+        }
+        merges.push(`A${bandR}:N${bandR}`);
+
+        addGap(curRow++, 5.5);
+        const slotFirstDataRow = curRow;
+
+        for (let p = 0; p < sg.stops.length; p++) {
+          if (p > 0) addGap(curRow++, 6.5);
+          const stop = sg.stops[p];
+          const stopStartR = curRow;
+          const cardFlId = stop.stopIdx % 2 === 0 ? flEven : flWhite;
+
+          const orderLayouts = [];
+          let rCursor = stopStartR;
+          for (let oi = 0; oi < stop.orders.length; oi++) {
+            const ord = stop.orders[oi];
+            const or1 = rCursor, or2 = rCursor + ord.items.length - 1;
+            orderLayouts.push({ oi, ord, or1, or2 });
+            rCursor = or2 + 1;
+          }
+          const stopEndR = rCursor - 1;
+
+          const stopRowObjs = new Map();
+          for (let rr = stopStartR; rr <= stopEndR; rr++) stopRowObjs.set(rr, setRow(rr, 23));
+
+          for (const { oi, ord, or1, or2 } of orderLayouts) {
+            const isAlt = oi % 2 === 1;
+            const oFillId = isAlt ? flRose : cardFlId;
+            const mFillId = isAlt ? flRoseSum : flSum;
+            const oOrdFont = isAlt ? fOrd2 : fBold;
+            const oSumFont = isAlt ? fSumRed : fSumSlot;
+
+            const svcGroups = [], remGroups = [];
+            for (let k = 0; k < ord.items.length; k++) {
+              const it = ord.items[k], rr = or1 + k;
+              if (!svcGroups.length || svcGroups[svcGroups.length - 1].val !== it.svcInd) svcGroups.push({ val: it.svcInd, r1: rr, r2: rr });
+              else svcGroups[svcGroups.length - 1].r2 = rr;
+              if (!remGroups.length || remGroups[remGroups.length - 1].val !== it.remark) remGroups.push({ val: it.remark, r1: rr, r2: rr });
+              else remGroups[remGroups.length - 1].r2 = rr;
+            }
+
+            for (let rr = or1; rr <= or2; rr++) {
+              const rObj = stopRowObjs.get(rr);
+              const tSide = rr === stopStartR ? sdCard : (rr === or1 ? sdRed : sdItem);
+              const bSide = rr === stopEndR ? sdCard : (rr === or2 ? sdRed : sdItem);
+              for (let c = 5; c <= 13; c++) {
+                const bId = mkBorder(c === 5 ? sdCard : (c === 12 ? sdSumCol : sdItem), c === 13 ? sdCard : (c === 12 ? sdSumCol : sdItem), tSide, bSide);
+                const fillId = c === 12 ? mFillId : oFillId;
+                let xf;
+                if (c === 5) xf = styles.addXf({ numFmtId: 49, fontId: oOrdFont, fillId, borderId: bId });
+                else if (c === 6) xf = styles.addXf({ numFmtId: 49, fontId: oOrdFont, fillId, borderId: bId, wrap: true });
+                else if (c === 7) xf = styles.addXf({ numFmtId: 49, fontId: fBody, fillId, borderId: bId });
+                else if (c === 8) xf = styles.addXf({ numFmtId: 0, fontId: fBody, fillId, borderId: bId, hAlign: "left", wrap: true });
+                else if (c >= 9 && c <= 11) xf = styles.addXf({ numFmtId: 0, fontId: fBody, fillId, borderId: bId });
+                else if (c === 12) xf = styles.addXf({ numFmtId: 0, fontId: oSumFont, fillId, borderId: bId });
+                else xf = styles.addXf({ numFmtId: 0, fontId: fBody, fillId, borderId: bId, hAlign: "left", wrap: true });
+                rObj.cells.set(c, { s: xf, type: "blank" });
+              }
+            }
+
+            for (let k = 0; k < ord.items.length; k++) {
+              const it = ord.items[k], rObj = stopRowObjs.get(or1 + k);
+              rObj.cells.get(7).type = "str"; rObj.cells.get(7).val = it.itemNo;
+              rObj.cells.get(8).type = "str"; rObj.cells.get(8).val = it.itemDesc;
+              rObj.cells.get(9).type = "num"; rObj.cells.get(9).val = it.delQty;
+              rObj.cells.get(10).type = "num"; rObj.cells.get(10).val = it.asmQty;
+              rObj.cells.get(11).type = "num"; rObj.cells.get(11).val = it.asmTime;
+              rObj.ht = Math.max(23, estimateLines(it.itemDesc, COL_WIDTHS[8]) * 15.5 + 7);
+            }
+
+            const topObj = stopRowObjs.get(or1);
+            topObj.cells.get(5).type = "str"; topObj.cells.get(5).val = ord.orderNo;
+            topObj.cells.get(12).type = "formula";
+            topObj.cells.get(12).formula = `SUM(L${or1}:L${or2})`;
+            topObj.cells.get(12).val = ord.asmTimeSum;
+            if (or2 > or1) { merges.push(`F${or1}:F${or2}`); merges.push(`M${or1}:M${or2}`); }
+
+            for (const sv of svcGroups) {
+              stopRowObjs.get(sv.r1).cells.get(6).type = "str";
+              stopRowObjs.get(sv.r1).cells.get(6).val = sv.val;
+              if (sv.r2 > sv.r1) merges.push(`G${sv.r1}:G${sv.r2}`);
+            }
+
+            for (const rm of remGroups) {
+              stopRowObjs.get(rm.r1).cells.get(13).type = "str";
+              stopRowObjs.get(rm.r1).cells.get(13).val = rm.val || "—";
+              if (rm.r2 > rm.r1) merges.push(`N${rm.r1}:N${rm.r2}`);
+              const rl = estimateLines(rm.val, COL_WIDTHS[13]), gn = rm.r2 - rm.r1 + 1;
+              let curH = 0;
+              for (let rr = rm.r1; rr <= rm.r2; rr++) curH += stopRowObjs.get(rr).ht;
+              const needH = rl * 15.5 + 11;
+              if (curH < needH) {
+                const add = Math.ceil((needH - curH) / gn);
+                for (let rr = rm.r1; rr <= rm.r2; rr++) stopRowObjs.get(rr).ht += add;
+              }
+            }
+          }
+
+          const numOrders = stop.orders.length;
+          const stopLabel = numOrders > 1 ? `${pal.zh}#${stop.stopIdx}\n(同址${numOrders}單·共${stop.asmTimeSum})` : `${pal.zh}#${stop.stopIdx}`;
+
+          for (let rr = stopStartR; rr <= stopEndR; rr++) {
+            const rObj = stopRowObjs.get(rr);
+            const tSide = rr === stopStartR ? sdCard : sdItem;
+            const bSide = rr === stopEndR ? sdCard : sdItem;
+            for (let c = 0; c <= 4; c++) {
+              const bId = mkBorder(c === 0 ? sdCard : sdItem, c === 4 ? sdCard : sdItem, tSide, bSide);
+              const isAlert = c === 4 && stop.hasDispDism;
+              const xf = styles.addXf({
+                numFmtId: 49,
+                fontId: isAlert ? fDispYes : (c === 0 ? fStopLbl : fBody),
+                fillId: isAlert ? flDispYes : cardFlId,
+                borderId: bId,
+                hAlign: c === 3 ? "left" : "center",
+                wrap: true,
+              });
+              rObj.cells.set(c, { s: xf, type: "blank" });
+            }
+          }
+
+          const sTop = stopRowObjs.get(stopStartR);
+          sTop.cells.get(0).type = "str"; sTop.cells.get(0).val = stopLabel;
+          sTop.cells.get(1).type = "str"; sTop.cells.get(1).val = stop.slot;
+          sTop.cells.get(2).type = "str"; sTop.cells.get(2).val = stop.phone;
+          sTop.cells.get(3).type = "str"; sTop.cells.get(3).val = stop.addr;
+          sTop.cells.get(4).type = "str"; sTop.cells.get(4).val = stop.dispText;
+          if (stopEndR > stopStartR) {
+            for (let c = 0; c <= 4; c++) merges.push(`${colIdxToLetter(c)}${stopStartR}:${colIdxToLetter(c)}${stopEndR}`);
+          }
+
+          let stopH = 0;
+          for (let rr = stopStartR; rr <= stopEndR; rr++) stopH += stopRowObjs.get(rr).ht;
+          const needMaxH = Math.max(
+            estimateLines(stop.addr, COL_WIDTHS[3]) * 15.5 + 11,
+            estimateLines(stopLabel, COL_WIDTHS[0]) * 15.5 + 11,
+            estimateLines(stop.dispText, COL_WIDTHS[4]) * 15.5 + 10
+          );
+          if (stopH < needMaxH) {
+            const add = Math.ceil((needMaxH - stopH) / (stopEndR - stopStartR + 1));
+            for (let rr = stopStartR; rr <= stopEndR; rr++) stopRowObjs.get(rr).ht += add;
+          }
+
+          curRow = stopEndR + 1;
+        }
+
+        const slotLastDataRow = curRow - 1;
+        addGap(curRow++, 5.5);
+
+        const subR = curRow++;
+        slotSubtotalRows.push(subR);
+        const subObj = setRow(subR, 26);
+        for (let c = 0; c < 14; c++) {
+          const bId = mkBorder((c === 0 || c === 5) ? sdCard : (c === 12 ? sdSumCol : sdItem), (c === 4 || c === 13) ? sdCard : (c === 12 ? sdSumCol : sdItem), sdCard, sdCard);
+          subObj.cells.set(c, { s: styles.addXf({ numFmtId: (c >= 9 && c <= 12) ? 0 : 49, fontId: fSumSlot, fillId: flSub, borderId: bId }), type: "blank" });
+        }
+        subObj.cells.get(0).type = "str"; subObj.cells.get(0).val = `${pal.zh}小計`;
+        subObj.cells.get(1).type = "str"; subObj.cells.get(1).val = sg.slot;
+        subObj.cells.get(3).type = "str"; subObj.cells.get(3).val = `${sg.stopCount} 停點（${sg.orderCount} 張單）`;
+        subObj.cells.get(5).type = "str"; subObj.cells.get(5).val = `${sg.orderCount} 張單`;
+        subObj.cells.get(7).type = "str"; subObj.cells.get(7).val = `${sg.itemCount} 行貨品`;
+        subObj.cells.get(9).type = "formula"; subObj.cells.get(9).formula = `SUM(J${slotFirstDataRow}:J${slotLastDataRow})`; subObj.cells.get(9).val = sg.delQtySum;
+        subObj.cells.get(10).type = "formula"; subObj.cells.get(10).formula = `SUM(K${slotFirstDataRow}:K${slotLastDataRow})`; subObj.cells.get(10).val = sg.asmQtySum;
+        subObj.cells.get(11).type = "formula"; subObj.cells.get(11).formula = `SUM(L${slotFirstDataRow}:L${slotLastDataRow})`; subObj.cells.get(11).val = sg.asmTimeSum;
+        subObj.cells.get(12).type = "formula"; subObj.cells.get(12).formula = `SUM(M${slotFirstDataRow}:M${slotLastDataRow})`; subObj.cells.get(12).val = sg.asmTimeSum;
+      }
+
+      addGap(curRow++, 7.0);
+      const gtR = curRow++;
+      const gtObj = setRow(gtR, 28);
+      for (let c = 0; c < 14; c++) {
+        const bId = mkBorder((c === 0 || c === 5) ? sdHdrEdge : sdItem, (c === 4 || c === 13) ? sdHdrEdge : sdItem, sdHdrEdge, sdHdrEdge);
+        gtObj.cells.set(c, { s: styles.addXf({ numFmtId: (c >= 9 && c <= 12) ? 0 : 49, fontId: fGrand, fillId: flNavy, borderId: bId }), type: "blank" });
+      }
+      const sumExpr = (colL) => slotSubtotalRows.map((rn) => `${colL}${rn}`).join("+") || "0";
+      gtObj.cells.get(0).type = "str"; gtObj.cells.get(0).val = "全日總計";
+      gtObj.cells.get(1).type = "str"; gtObj.cells.get(1).val = model.truck;
+      gtObj.cells.get(3).type = "str"; gtObj.cells.get(3).val = `${model.totalStops} 個停點（${model.totalOrders} 張單）`;
+      gtObj.cells.get(5).type = "str"; gtObj.cells.get(5).val = `${model.totalOrders} 張單`;
+      gtObj.cells.get(7).type = "str"; gtObj.cells.get(7).val = `${model.totalItems} 行貨品`;
+      gtObj.cells.get(9).type = "formula"; gtObj.cells.get(9).formula = sumExpr("J"); gtObj.cells.get(9).val = model.totalDel;
+      gtObj.cells.get(10).type = "formula"; gtObj.cells.get(10).formula = sumExpr("K"); gtObj.cells.get(10).val = model.totalAsmQ;
+      gtObj.cells.get(11).type = "formula"; gtObj.cells.get(11).formula = sumExpr("L"); gtObj.cells.get(11).val = model.totalAsmT;
+      gtObj.cells.get(12).type = "formula"; gtObj.cells.get(12).formula = sumExpr("M"); gtObj.cells.get(12).val = model.totalAsmT;
+
+      const noteR = curRow++;
+      const noteObj = setRow(noteR, Math.max(28, estimateLines(model.legendText, 225) * 14 + 10));
+      noteObj.cells.set(0, { s: styles.addXf({ numFmtId: 49, fontId: fNote, fillId: flWhite, borderId: 0, hAlign: "left", wrap: true }), type: "str", val: model.legendText });
+      merges.push(`A${noteR}:N${noteR}`);
+
+      const colsXml = COL_WIDTHS.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
+      const sheetDataParts = rowsData.map((rObj) => {
+        const cellParts = [];
+        for (let c = 0; c < 14; c++) {
+          const cell = rObj.cells.get(c);
+          if (!cell) continue;
+          const ref = `${colIdxToLetter(c)}${rObj.rn}`;
+          if (cell.type === "blank") cellParts.push(`<c r="${ref}" s="${cell.s}"/>`);
+          else if (cell.type === "str") cellParts.push(`<c r="${ref}" s="${cell.s}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(cell.val)}</t></is></c>`);
+          else if (cell.type === "num") cellParts.push(`<c r="${ref}" s="${cell.s}"><v>${Number(cell.val) || 0}</v></c>`);
+          else if (cell.type === "formula") cellParts.push(`<c r="${ref}" s="${cell.s}"><f>${xmlEsc(cell.formula)}</f><v>${Number(cell.val) || 0}</v></c>`);
+        }
+        return `<row r="${rObj.rn}" ht="${rObj.ht}" customHeight="1">${cellParts.join("")}</row>`;
+      });
+
+      const mergeXml = merges.length ? `<mergeCells count="${merges.length}">${merges.map((m) => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>` : "";
+      const fitToHeight = noteR <= 48 ? 1 : 0;
+
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+        `<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>` +
+        `<dimension ref="A1:N${noteR}"/>` +
+        `<sheetViews><sheetView${isFirstSheet ? ' tabSelected="1"' : ""} showGridLines="0" workbookViewId="0">` +
+        `<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>` +
+        `<selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>` +
+        `<sheetFormatPr defaultRowHeight="15"/>` +
+        `<cols>${colsXml}</cols>` +
+        `<sheetData>${sheetDataParts.join("")}</sheetData>` +
+        mergeXml +
+        `<pageMargins left="0.2" right="0.2" top="0.25" bottom="0.25" header="0.15" footer="0.15"/>` +
+        `<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="${fitToHeight}"/>` +
+        `</worksheet>`;
+    }
+
+    async function buildXlsxBlob(models, fileName) {
+      const styles = new StyleRegistry();
+      const usedNames = new Set();
+      const sheets = models.map((m, i) => ({
+        name: sanitizeSheetName(m.truck, usedNames),
+        xml: buildWorksheetXml(m, styles, i === 0),
+        idx: i + 1,
+      }));
+
+      const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+        `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+        `<Default Extension="xml" ContentType="application/xml"/>` +
+        `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
+        `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
+        sheets.map((s) => `<Override PartName="/xl/worksheets/sheet${s.idx}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("") +
+        `<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>` +
+        `<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>` +
+        `</Types>`;
+
+      const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+        `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
+        `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>` +
+        `<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>` +
+        `</Relationships>`;
+
+      const wbRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+        sheets.map((s) => `<Relationship Id="rId${s.idx}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${s.idx}.xml"/>`).join("") +
+        `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+        `</Relationships>`;
+
+      const wbXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+        `<bookViews><workbookView activeTab="0"/></bookViews>` +
+        `<sheets>${sheets.map((s) => `<sheet name="${xmlEsc(s.name)}" sheetId="${s.idx}" r:id="rId${s.idx}"/>`).join("")}</sheets>` +
+        `<calcPr calcId="191029" fullCalcOnLoad="1"/>` +
+        `</workbook>`;
+
+      const nowIso = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+      const coreXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">` +
+        `<dc:title>${xmlEsc(fileName)}</dc:title>` +
+        `<dcterms:created xsi:type="dcterms:W3CDTF">${nowIso}</dcterms:created>` +
+        `<dcterms:modified xsi:type="dcterms:W3CDTF">${nowIso}</dcterms:modified>` +
+        `</cp:coreProperties>`;
+
+      const appXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>DispatchCardExtractor-iOS</Application></Properties>`;
+
+      return await buildZipBlob([
+        { name: "[Content_Types].xml", data: contentTypesXml },
+        { name: "_rels/.rels", data: rootRelsXml },
+        { name: "xl/workbook.xml", data: wbXml },
+        { name: "xl/_rels/workbook.xml.rels", data: wbRelsXml },
+        { name: "xl/styles.xml", data: styles.toXml() },
+        { name: "docProps/core.xml", data: coreXml },
+        { name: "docProps/app.xml", data: appXml },
+        ...sheets.map((s) => ({ name: `xl/worksheets/sheet${s.idx}.xml`, data: s.xml })),
+      ]);
+    }
+
+    function canNativeShareFile() {
+      try {
+        if (!navigator.share || !navigator.canShare || typeof File === "undefined") return false;
+        const dummy = new File([new Uint8Array([0])], "t.xlsx", {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+        return navigator.canShare({ files: [dummy] });
+      } catch (_e) {
+        return false;
+      }
+    }
+
+    function triggerBlobDownload(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      // Extended timeout for iOS Safari download confirmation sheet
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
+    async function shareOrDownloadXlsx(models, fileName, preferShare) {
+      const blob = await buildXlsxBlob(models, fileName);
+      if (preferShare && canNativeShareFile()) {
+        try {
+          const file = new File([blob], fileName, {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          });
+          await navigator.share({ files: [file], title: fileName });
+          showToast(`已開啟分享：${fileName}`);
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return; // User dismissed share sheet
+          // Fall through to standard download if share failed
+        }
+      }
+      triggerBlobDownload(blob, fileName);
+      showToast(`已下載 ${fileName}`);
+    }
+
+    // ===================== App State & UI Wiring =====================
+    const STORAGE_KEY_TRUCK = "dispatch_extractor_last_truck_v2";
+    const STORAGE_KEY_DONE_PREFIX = "dispatch_done_v2_";
+    const isLikelyMobile = window.innerWidth <= 900 || /iPhone|iPod|Android/i.test(navigator.userAgent || "");
+    const SUPPORTS_FILE_SHARE = canNativeShareFile();
+
+    const state = {
+      wb: null,
+      fileName: "",
+      dataset: null,
+      selectedTruck: "",
+      selectedModel: null,
+      slotFilter: "ALL",
+      onlyDisp: false,
+      viewMode: isLikelyMobile ? "cards" : "table",
+      doneSet: new Set(),
+    };
+
+    const el = {
+      dropzone: document.getElementById("dropzone"),
+      fileInput: document.getElementById("fileInput"),
+      dropEmpty: document.getElementById("dropEmpty"),
+      dropLoaded: document.getElementById("dropLoaded"),
+      fileNameLabel: document.getElementById("fileNameLabel"),
+      serviceDateTag: document.getElementById("serviceDateTag"),
+      fleetMetaTag: document.getElementById("fleetMetaTag"),
+      sheetSelect: document.getElementById("sheetSelect"),
+      reuploadBtn: document.getElementById("reuploadBtn"),
+      statusMsg: document.getElementById("statusMsg"),
+      truckPanel: document.getElementById("truckPanel"),
+      truckSearch: document.getElementById("truckSearch"),
+      onlyDispCheck: document.getElementById("onlyDispCheck"),
+      dispTruckCount: document.getElementById("dispTruckCount"),
+      truckChips: document.getElementById("truckChips"),
+      resultPanel: document.getElementById("resultPanel"),
+      kpiStrip: document.getElementById("kpiStrip"),
+      shareOneBtn: document.getElementById("shareOneBtn"),
+      exportOneBtn: document.getElementById("exportOneBtn"),
+      exportAllBtn: document.getElementById("exportAllBtn"),
+      copyTextBtn: document.getElementById("copyTextBtn"),
+      slotFilters: document.getElementById("slotFilters"),
+      viewCardsBtn: document.getElementById("viewCardsBtn"),
+      viewTableBtn: document.getElementById("viewTableBtn"),
+      doneTools: document.getElementById("doneTools"),
+      doneProgressText: document.getElementById("doneProgressText"),
+      resetDoneBtn: document.getElementById("resetDoneBtn"),
+      previewRoot: document.getElementById("previewRoot"),
+      excelBoard: document.getElementById("excelBoard"),
+      mobileCards: document.getElementById("mobileCards"),
+      legendNote: document.getElementById("legendNote"),
+      stickyBar: document.getElementById("stickyBar"),
+      stickyShareBtn: document.getElementById("stickyShareBtn"),
+      stickyExportBtn: document.getElementById("stickyExportBtn"),
+      stickyCopyBtn: document.getElementById("stickyCopyBtn"),
+      toast: document.getElementById("toast"),
+    };
+
+    if (SUPPORTS_FILE_SHARE) {
+      el.shareOneBtn.classList.remove("hidden");
+      el.stickyShareBtn.classList.remove("hidden");
+    }
+
+    function doneStorageKey(model) {
+      return `${STORAGE_KEY_DONE_PREFIX}${model.serviceDate || "nodate"}_${model.truck}`;
+    }
+
+    function loadDoneSet(model) {
+      const raw = safeStorageGet(doneStorageKey(model));
+      try {
+        const arr = raw ? JSON.parse(raw) : [];
+        state.doneSet = new Set(Array.isArray(arr) ? arr : []);
+      } catch (_e) {
+        state.doneSet = new Set();
+      }
+    }
+
+    function saveDoneSet(model) {
+      safeStorageSet(doneStorageKey(model), JSON.stringify(Array.from(state.doneSet)));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2200);
+    }
+
+    function setStatus(msg, kind = "info") {
+      if (!msg) {
+        el.statusMsg.className = "status-msg";
+        el.statusMsg.textContent = "";
+        return;
+      }
+      el.statusMsg.className = `status-msg show ${kind}`;
+      el.statusMsg.textContent = msg;
+    }
+
+    function applyViewMode() {
+      if (state.viewMode === "cards") {
+        el.previewRoot.classList.add("mode-cards");
+        el.previewRoot.classList.remove("mode-table");
+        el.viewCardsBtn.classList.add("active");
+        el.viewTableBtn.classList.remove("active");
+      } else {
+        el.previewRoot.classList.remove("mode-cards");
+        el.previewRoot.classList.add("mode-table");
+        el.viewTableBtn.classList.add("active");
+        el.viewCardsBtn.classList.remove("active");
+      }
+    }
+
+    async function copyText(str, doneMsg = "已複製") {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(str);
+          showToast(doneMsg);
+          return;
+        } catch (_e) {}
+      }
+      // iOS-safe fallback (readonly prevents keyboard popup!)
+      const ta = document.createElement("textarea");
+      ta.value = str;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:-9999px;font-size:16px;opacity:0;";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.setSelectionRange(0, str.length);
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (_e) {}
+      document.body.removeChild(ta);
+      showToast(ok ? doneMsg : "複製失敗，請長按文字手動複製");
+    }
+
+    function buildStopCopyText(stop) {
+      const lines = [
+        `【${stop.slotZh}#${stop.stopIdx}】${stop.slot}｜電話：${stop.phone}`,
+        `地址：${stop.addr}${stop.stair > 0 ? `（樓梯×${stop.stair}）` : ""}`,
+        `棄置/拆卸：${stop.dispText.replace("\n", " ")}｜總安裝時間：${stop.asmTimeSum}`,
+      ];
+      for (const ord of stop.orders) {
+        lines.push(`單號 ${ord.orderNo}（安裝時間：${ord.asmTimeSum}）`);
+        for (const it of ord.items) {
+          lines.push(`  - ${it.itemNo} ${it.itemDesc} (送${it.delQty}/裝${it.asmQty}/時${it.asmTime})`);
+        }
+        const remList = Array.from(new Set(ord.items.map((x) => x.remark).filter(Boolean))).join(" / ");
+        if (remList) lines.push(`  備註：${remList}`);
+      }
+      return lines.join("\n");
+    }
+
+    function buildTruckCopyText(model) {
+      const out = [`${model.truck}${model.serviceDate ? " (" + model.serviceDate + ")" : ""}｜${model.totalStops}停點 / ${model.totalOrders}單 / ${model.totalItems}行 / 總安裝時間:${model.totalAsmT}`];
+      if (model.dispStopsCount > 0) out.push(`⚠ 本車有 ${model.dispStopsCount} 個停點需要 DISP/DISM`);
+      for (const sg of model.slotGroups) {
+        out.push(`\n=== ${sg.palette.zh} ${sg.slot} (${sg.stopCount}停點｜安裝:${sg.asmTimeSum}) ===`);
+        for (const stop of sg.stops) {
+          out.push(buildStopCopyText(stop));
+          out.push("");
+        }
+      }
+      return out.join("\n").trim();
+    }
+
+    function findBestTruckMatch(query, trucks) {
+      const q = String(query || "").trim().toLowerCase();
+      if (!q || !trucks.length) return "";
+      const exact = trucks.find((t) => t.truck.toLowerCase() === q);
+      if (exact) return exact.truck;
+      const digits = q.replace(/\D/g, "");
+      if (digits) {
+        const numMatch = trucks.find((t) => t.truck.replace(/\D/g, "") === digits);
+        if (numMatch) return numMatch.truck;
+      }
+      const sub = trucks.find((t) => t.truck.toLowerCase().includes(q));
+      return sub ? sub.truck : "";
+    }
+
+    function renderTruckChips() {
+      if (!state.dataset) return;
+      const q = el.truckSearch.value.trim().toLowerCase();
+      el.dispTruckCount.textContent = String(state.dataset.trucks.filter((t) => t.hasDispDism).length);
+
+      const list = state.dataset.trucks.filter((t) => {
+        if (state.onlyDisp && !t.hasDispDism) return false;
+        return !q || t.truck.toLowerCase().includes(q);
+      });
+
+      if (!list.length) {
+        el.truckChips.innerHTML = `<span style="font-size:13px;color:#64748b;padding:8px 0;">搵唔到符合「${htmlEsc(el.truckSearch.value)}」嘅車號</span>`;
+        return;
+      }
+
+      el.truckChips.innerHTML = list.map((t) => {
+        const active = t.truck === state.selectedTruck ? " active" : "";
+        const dot = t.hasDispDism ? `<span class="disp-dot" title="有 DISP/DISM"></span>` : "";
+        return `<button type="button" class="truck-chip${active}" data-truck="${htmlEsc(t.truck)}">${dot}${htmlEsc(t.truck)} <span class="chip-sub">${t.stopCount}站·${t.asmTimeSum}</span></button>`;
+      }).join("");
+
+      el.truckChips.querySelectorAll(".truck-chip").forEach((btn) => {
+        btn.addEventListener("click", () => selectTruck(btn.getAttribute("data-truck")));
+      });
+
+      // Scroll active chip into view on iPhone horizontal ribbon
+      const activeChip = el.truckChips.querySelector(".truck-chip.active");
+      if (activeChip && activeChip.scrollIntoView) {
+        activeChip.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      }
+    }
+
+    function selectTruck(truckName) {
+      if (!state.dataset || !truckName) return;
+      state.selectedTruck = truckName;
+      state.slotFilter = "ALL";
+      state.selectedModel = buildTruckModel(state.dataset, truckName);
+      loadDoneSet(state.selectedModel);
+      safeStorageSet(STORAGE_KEY_TRUCK, truckName);
+      renderTruckChips();
+      renderResultPanel();
+    }
+
+    function updateDoneIndicators(model) {
+      const doneCnt = state.doneSet.size;
+      const tot = model.totalStops;
+      el.doneProgressText.textContent = doneCnt > 0
+        ? `已完成 ${doneCnt} / ${tot} 個停點（會自動記低喺呢部手機）`
+        : `可喺 iPhone 卡片右上角撳「完成」逐個停點打剔`;
+      el.resetDoneBtn.classList.toggle("hidden", doneCnt === 0);
+    }
+
+    function renderResultPanel() {
+      const model = state.selectedModel;
+      if (!model) {
+        el.resultPanel.classList.add("hidden");
+        el.stickyBar.classList.add("hidden");
+        document.body.classList.remove("has-sticky-bar");
+        return;
+      }
+      el.resultPanel.classList.remove("hidden");
+      el.stickyBar.classList.remove("hidden");
+      document.body.classList.add("has-sticky-bar");
+
+      const doneCnt = state.doneSet.size;
+      el.kpiStrip.innerHTML = [
+        { lbl: "車號", val: model.truck, cls: "highlight" },
+        { lbl: "停點", val: doneCnt > 0 ? `${doneCnt}/${model.totalStops}` : model.totalStops, cls: doneCnt === model.totalStops && model.totalStops > 0 ? "done" : "" },
+        { lbl: "單號", val: model.totalOrders },
+        { lbl: "貨品行", val: model.totalItems },
+        { lbl: "送 / 裝", val: `${model.totalDel}/${model.totalAsmQ}` },
+        { lbl: "總安裝時間", val: model.totalAsmT, cls: "highlight" },
+        { lbl: "DISP/DISM", val: model.dispStopsCount > 0 ? `${model.dispStopsCount}站` : "無", cls: model.dispStopsCount > 0 ? "alert" : "" },
+      ].map((k) => `<div class="kpi ${k.cls || ""}"><div class="kpi-label">${htmlEsc(k.lbl)}</div><div class="kpi-val">${htmlEsc(k.val)}</div></div>`).join("");
+
+      const fBtns = [{ key: "ALL", label: `全部 (${model.totalStops})` }]
+        .concat(model.slotGroups.map((sg) => ({ key: sg.slot, label: `${sg.palette.zh} ${sg.slot} (${sg.stopCount})` })));
+      el.slotFilters.innerHTML = fBtns.map((b) =>
+        `<button type="button" class="seg-btn${state.slotFilter === b.key ? " active" : ""}" data-slot="${htmlEsc(b.key)}">${htmlEsc(b.label)}</button>`
+      ).join("");
+      el.slotFilters.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => { state.slotFilter = btn.getAttribute("data-slot"); renderResultPanel(); });
+      });
+
+      const visibleSlots = state.slotFilter === "ALL"
+        ? model.slotGroups
+        : model.slotGroups.filter((sg) => sg.slot === state.slotFilter);
+
+      updateDoneIndicators(model);
+
+      // 1) Desktop Excel Floating Card View
+      const bParts = [`<div class="col-header-grid">${HEADERS.map((h) => `<div>${htmlEsc(h).replace(/\n/g, "<br>")}</div>`).join("")}</div>`];
+      for (const sg of visibleSlots) {
+        const pal = sg.palette;
+        bParts.push(
+          `<div class="slot-banner" style="background:#${pal.bandBg};border-color:#${pal.border};">` +
+          `${htmlEsc(pal.zh)}時段 ${htmlEsc(sg.slot)}　｜　${sg.stopCount} 個停點（${sg.orderCount} 張單｜${sg.itemCount} 行貨品）　｜　送 ${sg.delQtySum} 件 / 裝 ${sg.asmQtySum} 件　｜　總安裝時間：${sg.asmTimeSum}</div>`
+        );
+        for (const stop of sg.stops) {
+          const cardBg = stop.stopIdx % 2 === 0 ? `#${pal.evenBg}` : "#ffffff";
+          const lbl = stop.orders.length > 1
+            ? `${pal.zh}#${stop.stopIdx}<br><span style="font-size:10.5px;">(同址${stop.orders.length}單·共${stop.asmTimeSum})</span>`
+            : `${pal.zh}#${stop.stopIdx}`;
+          const altHtml = stop.altPhones.map((p) => `<a class="alt-phone-badge" href="tel:${htmlEsc(p.short8)}">另附 ${htmlEsc(p.short8)}</a>`).join("");
+          const stairHtml = stop.stair > 0 ? `<span class="stair-badge">樓梯×${stop.stair}</span>` : "";
+
+          const ordersHtml = stop.orders.map((ord, oi) => {
+            const isAlt = oi % 2 === 1;
+            const sumBg = isAlt ? "#ffe4e6" : `#${pal.sumBg}`;
+            const sumColor = isAlt ? "#b91c1c" : `#${pal.sumText}`;
+            const sumBorder = isAlt ? "#fca5a5" : `#${pal.border}`;
+            const itemsHtml = ord.items.map((it) =>
+              `<div class="item-row">` +
+              `<div class="ir-cell mono">${htmlEsc(it.itemNo)}</div>` +
+              `<div class="ir-cell desc">${htmlEsc(it.itemDesc)}</div>` +
+              `<div class="ir-cell">${it.delQty}</div>` +
+              `<div class="ir-cell">${it.asmQty}</div>` +
+              `<div class="ir-cell">${it.asmTime}</div>` +
+              `</div>`
+            ).join("");
+            const svcList = Array.from(new Set(ord.items.map((x) => x.svcInd).filter(Boolean))).join(" / ");
+            const remList = Array.from(new Set(ord.items.map((x) => x.remark).filter(Boolean))).join("\n");
+            return `<div class="order-block${isAlt ? " alt-order" : ""}" style="--sum-border:${sumBorder};">` +
+              `<div class="ob-cell ob-orderno">${htmlEsc(ord.orderNo)}</div>` +
+              `<div class="ob-cell ob-svc">${htmlEsc(svcList || "—")}</div>` +
+              `<div class="items-sublist">${itemsHtml}</div>` +
+              `<div class="ob-cell ob-sum" style="background:${sumBg};color:${sumColor};">${ord.asmTimeSum}</div>` +
+              `<div class="ob-cell left ob-remark">${htmlEsc(remList || "—")}</div>` +
+              `</div>`;
+          }).join("");
+
+          bParts.push(
+            `<div class="stop-card" style="border-color:#${pal.border};background:${cardBg};--card-accent:#${pal.border};">` +
+              `<div class="sc-cell sc-stop-lbl" style="color:#${pal.sumText};">${lbl}` +
+                `<button type="button" class="copy-mini" data-copy-stop="${htmlEsc(stop.key)}">複製</button>` +
+              `</div>` +
+              `<div class="sc-cell">${htmlEsc(stop.slot)}</div>` +
+              `<div class="sc-cell sc-phone"><a href="tel:${htmlEsc(stop.phone)}">${htmlEsc(stop.phone)}</a></div>` +
+              `<div class="sc-cell left">${htmlEsc(stop.addr)}${altHtml}${stairHtml}</div>` +
+              `<div class="sc-cell sc-disp${stop.hasDispDism ? " is-yes" : ""}">${htmlEsc(stop.dispText)}</div>` +
+              `<div class="orders-col">${ordersHtml}</div>` +
+            `</div>`
+          );
+        }
+        bParts.push(
+          `<div class="subtotal-row" style="background:#${pal.subBg};color:#${pal.sumText};border-color:#${pal.border};">` +
+          `<div>${htmlEsc(pal.zh)}小計</div><div>${htmlEsc(sg.slot)}</div><div></div>` +
+          `<div>${sg.stopCount} 停點（${sg.orderCount} 張單）</div><div></div>` +
+          `<div>${sg.orderCount} 張單</div><div></div><div>${sg.itemCount} 行貨品</div><div></div>` +
+          `<div>${sg.delQtySum}</div><div>${sg.asmQtySum}</div><div>${sg.asmTimeSum}</div><div>${sg.asmTimeSum}</div><div></div></div>`
+        );
+      }
+      if (state.slotFilter === "ALL") {
+        bParts.push(
+          `<div class="grand-row">` +
+          `<div>全日總計</div><div>${htmlEsc(model.truck)}</div><div></div>` +
+          `<div>${model.totalStops} 個停點（${model.totalOrders} 張單）</div><div></div>` +
+          `<div>${model.totalOrders} 張單</div><div></div><div>${model.totalItems} 行貨品</div><div></div>` +
+          `<div>${model.totalDel}</div><div>${model.totalAsmQ}</div><div>${model.totalAsmT}</div><div>${model.totalAsmT}</div><div></div></div>`
+        );
+      }
+      el.excelBoard.innerHTML = bParts.join("");
+
+      // 2) iPhone-First Card View
+      const mParts = [];
+      for (const sg of visibleSlots) {
+        const pal = sg.palette;
+        mParts.push(
+          `<div class="m-slot-hdr" style="background:#${pal.bandBg};">` +
+          `<span>${htmlEsc(pal.zh)} ${htmlEsc(sg.slot)}</span>` +
+          `<span style="font-size:12px;font-weight:700;opacity:0.95;">${sg.stopCount}站・安裝 ${sg.asmTimeSum}</span></div>`
+        );
+        for (const stop of sg.stops) {
+          const isDone = state.doneSet.has(stop.key);
+          const dispBadge = stop.hasDispDism
+            ? `<span class="badge-disp">⚠ ${htmlEsc(stop.dispText.replace("\n", " "))}</span>`
+            : `<span class="badge-ok">無棄置/拆卸</span>`;
+          const stairHtml = stop.stair > 0 ? `<span class="stair-badge">樓梯×${stop.stair}</span>` : "";
+          const altBtns = stop.altPhones.map((p) =>
+            `<a class="m-pill-btn call" href="tel:${htmlEsc(p.short8)}">📞 另附 ${htmlEsc(p.short8)}</a>`
+          ).join("");
+
+          const ordHtml = stop.orders.map((ord, oi) => {
+            const isAlt = oi % 2 === 1;
+            const svcList = Array.from(new Set(ord.items.map((x) => x.svcInd).filter(Boolean))).join(" / ");
+            const remList = Array.from(new Set(ord.items.map((x) => x.remark).filter(Boolean))).join("\n");
+            const itemsHtml = ord.items.map((it) =>
+              `<div class="m-item">` +
+                `<div class="m-item-left"><div class="m-item-no">${htmlEsc(it.itemNo)}</div><div>${htmlEsc(it.itemDesc)}</div></div>` +
+                `<div class="m-item-stat">送${it.delQty}／裝${it.asmQty}<br>時${it.asmTime}</div>` +
+              `</div>`
+            ).join("");
+            return `<div class="m-order${isAlt ? " alt-order" : ""}">` +
+              `<div class="m-order-top">` +
+                `<strong style="color:${isAlt ? "#b91c1c" : "#0f172a"};font-size:14px;">${htmlEsc(ord.orderNo)} · ${htmlEsc(svcList)}</strong>` +
+                `<span style="font-weight:800;font-size:12.5px;padding:3px 9px;border-radius:7px;background:${isAlt ? "#ffe4e6" : "#" + pal.sumBg};color:${isAlt ? "#b91c1c" : "#" + pal.sumText};">本單安裝 ${ord.asmTimeSum}</span>` +
+              `</div>` +
+              itemsHtml +
+              (remList ? `<div class="m-rem">${htmlEsc(remList)}</div>` : "") +
+              `</div>`;
+          }).join("");
+
+          mParts.push(
+            `<div class="m-card${isDone ? " is-done" : ""}" style="--card-accent:#${pal.border};">` +
+              `<div class="m-card-head" style="background:#${pal.evenBg};">` +
+                `<div>` +
+                  `<div class="m-stop-title" style="color:#${pal.sumText};">${htmlEsc(pal.zh)}#${stop.stopIdx}${stop.orders.length > 1 ? `（同址${stop.orders.length}單）` : ""}</div>` +
+                  `<div style="font-size:12px;color:#475569;">${htmlEsc(stop.slot)}｜總安裝 <strong>${stop.asmTimeSum}</strong></div>` +
+                `</div>` +
+                `<div class="m-head-actions">` +
+                  `<button type="button" class="done-btn${isDone ? " checked" : ""}" data-toggle-done="${htmlEsc(stop.key)}">${isDone ? "✓ 已完成" : "完成"}</button>` +
+                `</div>` +
+              `</div>` +
+              `<div class="m-card-body">` +
+                `<div class="m-addr">${htmlEsc(stop.addr)} ${stairHtml}</div>` +
+                `<div class="m-action-row">` +
+                  `<a class="m-pill-btn call" href="tel:${htmlEsc(stop.phone)}">📞 ${htmlEsc(stop.phone)}</a>` +
+                  altBtns +
+                  `<a class="m-pill-btn map" href="${htmlEsc(buildMapUrl(stop.addr))}" target="_blank" rel="noopener">📍 地圖</a>` +
+                  `<button type="button" class="m-pill-btn" data-copy-stop="${htmlEsc(stop.key)}">複製</button>` +
+                  dispBadge +
+                `</div>` +
+                ordHtml +
+              `</div>` +
+            `</div>`
+          );
+        }
+      }
+      el.mobileCards.innerHTML = mParts.join("");
+
+      // Bind copy & done buttons
+      el.previewRoot.querySelectorAll("[data-copy-stop]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-copy-stop");
+          for (const sg of model.slotGroups) {
+            const st = sg.stops.find((s) => s.key === key);
+            if (st) return copyText(buildStopCopyText(st), `已複製 ${st.slotZh}#${st.stopIdx}`);
+          }
+        });
+      });
+      el.previewRoot.querySelectorAll("[data-toggle-done]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-toggle-done");
+          if (state.doneSet.has(key)) state.doneSet.delete(key);
+          else state.doneSet.add(key);
+          saveDoneSet(model);
+          renderResultPanel();
+        });
+      });
+
+      el.legendNote.textContent = model.legendText;
+      applyViewMode();
+    }
+
+    async function loadSelectedSheet(sheetIdx) {
+      if (!state.wb) return;
+      const sheetObj = state.wb.sheets[sheetIdx];
+      if (!sheetObj) return;
+      setStatus(`正在讀取「${sheetObj.name}」…`, "info");
+      try {
+        const rows = await state.wb.loadSheetRows(sheetObj);
+        const ds = buildParsedDataset(rows, sheetObj.name);
+        if (!ds.valid) {
+          state.dataset = null;
+          el.truckPanel.classList.add("hidden");
+          el.resultPanel.classList.add("hidden");
+          el.stickyBar.classList.add("hidden");
+          document.body.classList.remove("has-sticky-bar");
+          setStatus(`工作表「${sheetObj.name}」搵唔到派車明細欄（例如 Truck No. / Order No.），請切換「工作表」。`, "error");
+          return;
+        }
+        state.dataset = ds;
+        el.serviceDateTag.textContent = ds.serviceDate ? `日期 ${ds.serviceDate}` : "";
+        el.serviceDateTag.classList.toggle("hidden", !ds.serviceDate);
+        el.fleetMetaTag.textContent = `${ds.trucks.length}架車・${ds.records.length}行`;
+        el.truckPanel.classList.remove("hidden");
+
+        const saved = safeStorageGet(STORAGE_KEY_TRUCK) || "";
+        const initTruck = findBestTruckMatch(saved, ds.trucks) || findBestTruckMatch("727", ds.trucks) || ds.trucks[0].truck;
+        el.truckSearch.value = "";
+        selectTruck(initTruck);
+        setStatus("", "");
+      } catch (err) {
+        console.error(err);
+        setStatus("讀取失敗：" + (err.message || err), "error");
+      }
+    }
+
+    async function handleFile(file) {
+      if (!file) return;
+      state.fileName = file.name;
+      el.fileNameLabel.textContent = file.name;
+      el.dropzone.classList.add("compact");
+      el.dropEmpty.classList.add("hidden");
+      el.dropLoaded.classList.remove("hidden");
+      setStatus(`正在讀取 ${file.name}…`, "info");
+
+      try {
+        const ab = await file.arrayBuffer();
+        const isLegacyXls = /\.xls$/i.test(file.name) && !/\.xlsx$/i.test(file.name);
+        if (isLegacyXls) {
+          state.wb = await readWithSheetJsFallback(ab);
+        } else {
+          try {
+            state.wb = await readXlsxWorkbook(ab);
+          } catch (err) {
+            if (err && err.message === "NO_DECOMPRESSION_STREAM") {
+              state.wb = await readWithSheetJsFallback(ab);
+            } else {
+              throw err;
+            }
+          }
+        }
+
+        el.sheetSelect.innerHTML = state.wb.sheets.map((s, i) => `<option value="${i}">${htmlEsc(s.name)}</option>`).join("");
+
+        let bestIdx = 0, bestScore = -1;
+        for (let i = 0; i < state.wb.sheets.length; i++) {
+          const rows = await state.wb.loadSheetRows(state.wb.sheets[i]);
+          const det = detectHeaderRowAndMap(rows);
+          if (det.colMap.truck !== undefined && det.colMap.orderNo !== undefined && det.score > bestScore) {
+            bestScore = det.score;
+            bestIdx = i;
+          }
+        }
+        el.sheetSelect.value = String(bestIdx);
+        await loadSelectedSheet(bestIdx);
+      } catch (err) {
+        console.error(err);
+        state.wb = null;
+        state.dataset = null;
+        el.truckPanel.classList.add("hidden");
+        el.resultPanel.classList.add("hidden");
+        el.stickyBar.classList.add("hidden");
+        document.body.classList.remove("has-sticky-bar");
+        setStatus(err.message || String(err), "error");
+      }
+    }
+
+    async function doExportOne(preferShare) {
+      if (!state.selectedModel) return;
+      const m = state.selectedModel;
+      const datePart = m.serviceDate ? "_" + m.serviceDate.replace(/-/g, "") : "";
+      const fname = sanitizeFilename(`${m.truck}${datePart}_獨立分卡版.xlsx`);
+      try {
+        el.exportOneBtn.disabled = el.shareOneBtn.disabled = el.stickyExportBtn.disabled = el.stickyShareBtn.disabled = true;
+        await shareOrDownloadXlsx([m], fname, preferShare);
+      } catch (err) {
+        console.error(err);
+        setStatus("匯出失敗：" + (err.message || err), "error");
+      } finally {
+        el.exportOneBtn.disabled = el.shareOneBtn.disabled = el.stickyExportBtn.disabled = el.stickyShareBtn.disabled = false;
+      }
+    }
+
+    async function doExportAll() {
+      if (!state.dataset || !state.dataset.trucks.length) return;
+      const origTxt = el.exportAllBtn.textContent;
+      try {
+        el.exportAllBtn.disabled = true;
+        el.exportAllBtn.textContent = `匯出中（${state.dataset.trucks.length}架）…`;
+        const models = state.dataset.trucks.map((t) => buildTruckModel(state.dataset, t.truck));
+        const datePart = state.dataset.serviceDate ? state.dataset.serviceDate.replace(/-/g, "") + "_" : "";
+        const fname = sanitizeFilename(`${datePart}全車隊_獨立分卡版.xlsx`);
+        await shareOrDownloadXlsx(models, fname, isLikelyMobile && SUPPORTS_FILE_SHARE);
+      } catch (err) {
+        console.error(err);
+        setStatus("全車隊匯出失敗：" + (err.message || err), "error");
+      } finally {
+        el.exportAllBtn.disabled = false;
+        el.exportAllBtn.textContent = origTxt;
+      }
+    }
+
+    // Event bindings
+    el.dropzone.addEventListener("click", (e) => {
+      if (e.target.closest(".file-actions")) return;
+      el.fileInput.click();
+    });
+    el.reuploadBtn.addEventListener("click", () => el.fileInput.click());
+    el.dropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.fileInput.click(); }
+    });
+    el.fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleFile(e.target.files[0]);
+        e.target.value = "";
+      }
+    });
+    ["dragenter", "dragover"].forEach((evt) => {
+      el.dropzone.addEventListener(evt, (e) => { e.preventDefault(); el.dropzone.classList.add("dragover"); });
+    });
+    ["dragleave", "drop"].forEach((evt) => {
+      el.dropzone.addEventListener(evt, (e) => { e.preventDefault(); el.dropzone.classList.remove("dragover"); });
+    });
+    el.dropzone.addEventListener("drop", (e) => {
+      const f = e.dataTransfer?.files?.[0];
+      if (f) handleFile(f);
+    });
+
+    el.sheetSelect.addEventListener("change", () => loadSelectedSheet(parseInt(el.sheetSelect.value, 10)));
+
+    el.truckSearch.addEventListener("input", () => {
+      renderTruckChips();
+      if (!state.dataset) return;
+      const q = el.truckSearch.value.trim();
+      if (q) {
+        const m = findBestTruckMatch(q, state.dataset.trucks);
+        if (m && m !== state.selectedTruck) selectTruck(m);
+      }
+    });
+    el.truckSearch.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") el.truckSearch.blur(); // Dismiss iPhone keyboard
+    });
+
+    el.onlyDispCheck.addEventListener("change", () => {
+      state.onlyDisp = el.onlyDispCheck.checked;
+      renderTruckChips();
+    });
+
+    el.viewCardsBtn.addEventListener("click", () => { state.viewMode = "cards"; applyViewMode(); });
+    el.viewTableBtn.addEventListener("click", () => { state.viewMode = "table"; applyViewMode(); });
+
+    el.resetDoneBtn.addEventListener("click", () => {
+      if (!state.selectedModel) return;
+      state.doneSet.clear();
+      saveDoneSet(state.selectedModel);
+      renderResultPanel();
+      showToast("已重置本車勾選");
+    });
+
+    el.shareOneBtn.addEventListener("click", () => doExportOne(true));
+    el.stickyShareBtn.addEventListener("click", () => doExportOne(true));
+    el.exportOneBtn.addEventListener("click", () => doExportOne(false));
+    el.stickyExportBtn.addEventListener("click", () => doExportOne(false));
+    el.exportAllBtn.addEventListener("click", doExportAll);
+    el.copyTextBtn.addEventListener("click", () => {
+      if (state.selectedModel) copyText(buildTruckCopyText(state.selectedModel), `已複製 ${state.selectedModel.truck} 文字摘要`);
+    });
+    el.stickyCopyBtn.addEventListener("click", () => {
+      if (state.selectedModel) copyText(buildTruckCopyText(state.selectedModel), `已複製 ${state.selectedModel.truck} 文字摘要`);
+    });
+
+    applyViewMode();
+  })();
+  </script>
+</body>
+</html>
