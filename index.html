@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0f2c4c" />
   <link rel="apple-touch-icon" href="IMG_0128.webp">
   <link rel="apple-touch-icon" href="IMG_0128.webp">
-  <title>派車表獨立分卡工具（v9 下一單需時・最快捷排單版）</title>
+  <title>派車表獨立分卡工具（v7 排單置底優化版）</title>
   <style>
     :root {
       --navy: #0f2c4c;
@@ -381,189 +381,6 @@
       touch-action: manipulation;
     }
     .route-link-btn:active { opacity: 0.85; }
-
-
-    /* ========= v9 Current -> Next Stop Leg ETA ========= */
-    .next-leg-box {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 0 0 9px;
-      padding: 8px 11px;
-      border-radius: 10px;
-      background: #f0fdf4;
-      border: 1.5px solid #86efac;
-    }
-    .next-leg-main {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 800;
-      color: #14532d;
-    }
-    .next-leg-badge {
-      font-size: 14.5px;
-      font-weight: 900;
-      color: #15803d;
-      background: #ffffff;
-      border: 1.5px solid #4ade80;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-variant-numeric: tabular-nums;
-    }
-    .next-leg-route {
-      font-size: 12px;
-      font-weight: 700;
-      color: #166534;
-    }
-    .next-leg-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-    .next-leg-select {
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 700;
-      min-height: 34px;
-      padding: 4px 26px 4px 9px;
-      border-radius: 8px;
-      border: 1px solid #86efac;
-      background-color: #ffffff;
-      color: #14532d;
-      flex: 0 1 auto;
-    }
-    .card-next-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 800;
-      color: #15803d;
-      background: #dcfce7;
-      border: 1px solid #86efac;
-      padding: 1px 7px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .card-leg-note {
-      margin-top: 4px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #15803d;
-    }
-
-    /* ========= v8 Route Options & ETA Bar ========= */
-    .route-eta-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 7px;
-      margin: 0 0 9px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: #ffffff;
-      border: 1.5px solid #bfdbfe;
-      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.08);
-    }
-    .eta-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--navy);
-    }
-    .eta-val {
-      font-size: 15px;
-      font-weight: 900;
-      color: #1d4ed8;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-variant-numeric: tabular-nums;
-    }
-    .eta-sub {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #475569;
-    }
-    .eta-compare {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #dcfce7;
-      color: #15803d;
-      border: 1px solid #86efac;
-    }
-    .eta-compare.longer {
-      background: #fef3c7;
-      color: #92400e;
-      border-color: #fcd34d;
-    }
-    .eta-gmaps-note {
-      font-size: 11px;
-      color: #64748b;
-      margin-left: auto;
-    }
-    .route-opts-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 7px;
-      margin-bottom: 8px;
-    }
-    .route-opt-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 36px;
-      padding: 4px 11px;
-      border-radius: 9px;
-      border: 1.5px solid #cbd5e1;
-      background: #fff;
-      color: #1e293b;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      user-select: none;
-      touch-action: manipulation;
-      transition: background 0.12s, border-color 0.12s, color 0.12s;
-    }
-    .route-opt-toggle input {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--orange);
-      margin: 0;
-    }
-    .route-opt-toggle.is-on {
-      background: #fff7ed;
-      border-color: #fb923c;
-      color: #9a3412;
-    }
-    .btn-orange-soft {
-      background: #fff7ed;
-      color: #c2410c;
-      border-color: #fdba74;
-    }
-    .btn-orange-soft.active {
-      background: var(--orange);
-      color: #fff;
-      border-color: var(--orange-dark);
-    }
-    .route-badge.fastest {
-      background: #ffedd5;
-      color: #9a3412;
-      border: 1px solid #fdba74;
-    }
-
     .route-omit-note {
       font-size: 11.5px;
       color: #475569;
@@ -1587,8 +1404,8 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1>派車表獨立分卡工具（v9 下一單需時・最快捷排單版）</h1>
-        <p>當前地點去下一單需時 → 按時段／不限時段排單 → 拖動後自動重排 → 全路線總需時 → 完成單自動置底</p>
+        <h1>派車表獨立分卡工具（v7 排單置底優化版）</h1>
+        <p>自動 @排單 → 浮動拖動 ≡ 改排序 → 完成單自動置底（取消即復位）→ 點貨/落貨核對 → 新地圖圖標直跳定位</p>
       </div>
       <div class="badges-row">
         <span class="privacy-badge">本機離線處理・唔會上傳</span>
@@ -1674,31 +1491,8 @@
           </div>
           <div class="route-actions">
             <button id="openStockBtn" type="button" class="btn btn-red-outline btn-sm">📦 點貨 <span id="stockBtnCount">0/0</span></button>
-            <button id="autoSortBtn" type="button" class="btn btn-primary btn-sm">按時段排單</button>
-            <button id="fastestSortBtn" type="button" class="btn btn-orange-soft btn-sm">⚡ 最快捷(不限時段)</button>
+            <button id="autoSortBtn" type="button" class="btn btn-primary btn-sm">自動排單</button>
             <button id="origSortBtn" type="button" class="btn btn-outline btn-sm">原表順序</button>
-          </div>
-        </div>
-        <div class="route-opts-row">
-          <label id="autoReoptLabel" class="route-opt-toggle">
-            <input id="autoReoptCheck" type="checkbox" />
-            🔄 拖動單後自動按最快捷路線調整後續站點
-          </label>
-        </div>
-        <div id="routeEtaStrip" class="route-eta-strip">
-          <span class="eta-pill">⏱ 當前路線總需時：<span id="routeEtaVal" class="eta-val">計算中…</span></span>
-          <span id="routeEtaSub" class="eta-sub"></span>
-          <span id="routeEtaCompare" class="eta-compare hidden"></span>
-          <span class="eta-gmaps-note">按全路線順序估算（實際塞車以 Google Maps 為準）</span>
-        </div>
-        <div id="nextLegBox" class="next-leg-box">
-          <div class="next-leg-main">
-            <span>📍 當前去下一單需時：<span id="nextLegEtaVal" class="next-leg-badge">計算中…</span></span>
-            <span id="nextLegRouteDesc" class="next-leg-route"></span>
-          </div>
-          <div class="next-leg-controls">
-            <select id="curLocSelect" class="next-leg-select" aria-label="選擇當前出發位置"></select>
-            <button id="gpsLocBtn" type="button" class="btn btn-outline btn-sm">📡 定位</button>
           </div>
         </div>
         <div id="routeChain" class="route-chain"></div>
@@ -2581,109 +2375,6 @@
       return out.map((s) => s.key);
     }
 
-    // Ignore time slots completely and find the fastest full route: ATL Block A -> all stops -> Ching Ho Estate
-    function autoArrangeFastestNoSlot(stops, startPt = ROUTE_ORIGIN, endPt = ROUTE_DEST) {
-      if (!stops || stops.length <= 1) return (stops || []).map((s) => s.key);
-      const opt = optimizeOpenSegment(stops, startPt, endPt);
-      return opt.map((s) => s.key);
-    }
-
-    // Estimate realistic HK driving minutes & km for one leg between two lat/lng points
-    function estimateLegMetrics(a, b) {
-      const straightKm = haversineKm(a, b);
-      // HK road detour factor ~1.35 + base urban overhead
-      const roadKm = straightKm < 0.15 ? 0.2 : (straightKm * 1.35 + 0.35);
-      // Approximate HK speed profile: short intra-district ~24 km/h, medium ~36 km/h, highway ~52 km/h
-      const avgKmh = roadKm < 3 ? 24 : (roadKm < 10 ? 36 : 52);
-      let mins = (roadKm / avgKmh) * 60 + (straightKm < 0.15 ? 1 : 2);
-      // Cross-harbour tunnel / Lantau bridge extra time
-      if ((a.lat < 22.295) !== (b.lat < 22.295)) mins += 12;
-      if ((a.lng < 114.03 && a.lat < 22.32) !== (b.lng < 114.03 && b.lat < 22.32)) mins += 16;
-      return { km: roadKm, mins };
-    }
-
-    // Total full-route driving duration & distance following exact Google Maps order (ATL -> stops -> Ching Ho)
-    function estimateFullRouteMetrics(stops) {
-      if (!stops || !stops.length) {
-        const direct = estimateLegMetrics(ROUTE_ORIGIN, ROUTE_DEST);
-        return { totalMins: Math.round(direct.mins), totalKm: r2(direct.km) };
-      }
-      let totalKm = 0, totalMins = 0;
-      let prev = ROUTE_ORIGIN;
-      for (const s of stops) {
-        const leg = estimateLegMetrics(prev, s.geo);
-        totalKm += leg.km;
-        totalMins += leg.mins;
-        prev = s.geo;
-      }
-      const back = estimateLegMetrics(prev, ROUTE_DEST);
-      totalKm += back.km;
-      totalMins += back.mins;
-      return { totalMins: Math.max(1, Math.round(totalMins)), totalKm: Math.round(totalKm * 10) / 10 };
-    }
-
-    function resolveCurrentAndNextStop(orderedStops, activeStops) {
-      const pool = activeStops.length ? activeStops : orderedStops;
-      if (!pool.length) {
-        return {
-          curLabel: ROUTE_ORIGIN.short,
-          curPt: ROUTE_ORIGIN,
-          nextLabel: ROUTE_DEST.short,
-          nextPt: ROUTE_DEST,
-          nextStop: null,
-        };
-      }
-
-      let curPt = ROUTE_ORIGIN;
-      let curLabel = ROUTE_ORIGIN.short;
-      let nextStop = pool[0];
-
-      if (state.curLocMode === "GPS" && state.gpsCoords) {
-        curPt = { lat: state.gpsCoords.lat, lng: state.gpsCoords.lng };
-        curLabel = state.gpsCoords.label || "目前 GPS";
-        // Find nearest uncompleted stop to current GPS
-        let bestIdx = 0, bestD = Infinity;
-        for (let i = 0; i < pool.length; i++) {
-          const d = roadCost(curPt, pool[i].geo);
-          if (d < bestD) { bestD = d; bestIdx = i; }
-        }
-        nextStop = pool[bestIdx];
-      } else if (state.curLocMode && state.curLocMode !== "AUTO_NEXT" && state.curLocMode !== "ORIGIN") {
-        const idxInAll = orderedStops.findIndex((s) => s.key === state.curLocMode);
-        if (idxInAll >= 0) {
-          const selStop = orderedStops[idxInAll];
-          curPt = selStop.geo;
-          curLabel = `#${selStop.seqNo} ${selStop.geo.label}`;
-          nextStop = orderedStops.slice(idxInAll + 1).find((s) => !state.doneSet.has(s.key)) || null;
-        }
-      }
-
-      if (!nextStop) {
-        return {
-          curLabel,
-          curPt,
-          nextLabel: `${ROUTE_DEST.short}（收工）`,
-          nextPt: ROUTE_DEST,
-          nextStop: null,
-        };
-      }
-      return {
-        curLabel,
-        curPt,
-        nextLabel: `#${nextStop.seqNo} ${nextStop.geo.label}`,
-        nextPt: nextStop.geo,
-        nextStop,
-      };
-    }
-
-    function formatDurationZh(mins) {
-      const m = Math.max(0, Math.round(mins));
-      if (m < 60) return `${m} 分鐘`;
-      const h = Math.floor(m / 60);
-      const rem = m % 60;
-      return rem === 0 ? `${h} 小時` : `${h} 小時 ${rem} 分鐘`;
-    }
-
     function fmtPlus(str) {
       return encodeURIComponent(String(str || "").trim()).replace(/%20/g, "+");
     }
@@ -3127,7 +2818,6 @@
 
       const origKeys = allStops.map((s) => s.key);
       const autoKeys = autoArrangeByPaiDan(allStops);
-      const fastestKeys = autoArrangeFastestNoSlot(allStops);
       const stopMap = new Map(allStops.map((s) => [s.key, s]));
 
       const legendParts = [
@@ -3143,7 +2833,7 @@
         truck: truckName,
         serviceDate: rows.find((r) => r.serviceDate)?.serviceDate || dataset.serviceDate || "",
         slotOrder, slotPalMap,
-        stopMap, allStops, origKeys, autoKeys, fastestKeys,
+        stopMap, allStops, origKeys, autoKeys,
         totalStops: allStops.length,
         totalOrders: allOrders.size,
         totalItems, totalDel, totalAsmQ, totalAsmT, dispStopsCount,
@@ -3573,7 +3263,6 @@
     const STORAGE_ORD_PFX   = "dispatch_v6_order_";
     const STORAGE_UNLD_PFX  = "dispatch_v6_unloaded_";
     const STORAGE_LOAD_PFX  = "dispatch_v6_loaded_";
-    const STORAGE_AUTO_REOPT = "dispatch_v8_auto_reopt";
     const isLikelyMobile = window.innerWidth <= 900 || /iPhone|iPod|Android/i.test(navigator.userAgent || "");
     const SUPPORTS_FILE_SHARE = canNativeShareFile();
 
@@ -3586,10 +3275,7 @@
       selectedTruck: "",
       baseModel: null,
       orderedKeys: [],
-      orderMode: "auto", // "auto" | "fastest" | "orig" | "custom"
-      autoReoptAfterDrag: safeStorageGet(STORAGE_AUTO_REOPT) === "1",
-      curLocMode: "AUTO_NEXT", // "AUTO_NEXT" | "ORIGIN" | "GPS" | stop.key
-      gpsCoords: null, // { lat, lng, label }
+      orderMode: "auto", // "auto" | "orig" | "custom"
       slotFilter: "ALL",
       onlyDisp: false,
       viewMode: isLikelyMobile ? "cards" : "table",
@@ -3626,18 +3312,7 @@
       routeBox: document.getElementById("routeBox"),
       routeModeBadge: document.getElementById("routeModeBadge"),
       autoSortBtn: document.getElementById("autoSortBtn"),
-      fastestSortBtn: document.getElementById("fastestSortBtn"),
       origSortBtn: document.getElementById("origSortBtn"),
-      autoReoptLabel: document.getElementById("autoReoptLabel"),
-      autoReoptCheck: document.getElementById("autoReoptCheck"),
-      routeEtaVal: document.getElementById("routeEtaVal"),
-      routeEtaSub: document.getElementById("routeEtaSub"),
-      routeEtaCompare: document.getElementById("routeEtaCompare"),
-      nextLegBox: document.getElementById("nextLegBox"),
-      nextLegEtaVal: document.getElementById("nextLegEtaVal"),
-      nextLegRouteDesc: document.getElementById("nextLegRouteDesc"),
-      curLocSelect: document.getElementById("curLocSelect"),
-      gpsLocBtn: document.getElementById("gpsLocBtn"),
       routeChain: document.getElementById("routeChain"),
       routeLinks: document.getElementById("routeLinks"),
       routeOmitNote: document.getElementById("routeOmitNote"),
@@ -3769,7 +3444,6 @@
       const out = [
         `${state.baseModel.truck}${state.baseModel.serviceDate ? " (" + state.baseModel.serviceDate + ")" : ""}｜${state.baseModel.totalStops}站 / ${state.baseModel.totalOrders}單 / 總安裝:${state.baseModel.totalAsmT}`,
         `路線：ATL Block A → ${ordered.map((s) => `#${s.seqNo} ${s.geo.label}`).join(" → ")} → 清河邨`,
-        `預計全路線總需時：${formatDurationZh(estimateFullRouteMetrics(routeTargets).totalMins)}（約 ${estimateFullRouteMetrics(routeTargets).totalKm} 公里）`,
       ];
       legs.forEach((lg) => out.push(`${lg.label}：${lg.url}`));
       out.push("");
@@ -3978,21 +3652,6 @@
       if (!ds.placeBefore) insIdx += 1;
       reorderedVis.splice(insIdx, 0, ds.fromKey);
 
-      let toastMsg = `已更新順序（重編 #1–#${state.baseModel.totalStops}）`;
-      if (state.autoReoptAfterDrag) {
-        // Lock prefix up to and including the dragged stop; auto-optimize the remaining stops by fastest route
-        const movedPos = reorderedVis.indexOf(ds.fromKey);
-        if (movedPos >= 0 && movedPos < reorderedVis.length - 1) {
-          const lockedPrefix = reorderedVis.slice(0, movedPos + 1);
-          const tailKeys = reorderedVis.slice(movedPos + 1);
-          const tailStops = tailKeys.map((k) => state.baseModel.stopMap.get(k)).filter(Boolean);
-          const anchorStop = state.baseModel.stopMap.get(ds.fromKey);
-          const optTailKeys = autoArrangeFastestNoSlot(tailStops, anchorStop ? anchorStop.geo : ROUTE_ORIGIN, ROUTE_DEST);
-          reorderedVis.splice(0, reorderedVis.length, ...lockedPrefix, ...optTailKeys);
-          toastMsg = `已移動並自動重排後續 ${optTailKeys.length} 站（最快捷路線）`;
-        }
-      }
-
       const visSet = new Set(visKeys);
       let vi = 0;
       const nextOrdered = state.orderedKeys.map((k) => visSet.has(k) ? reorderedVis[vi++] : k);
@@ -4001,7 +3660,7 @@
       state.orderMode = "custom";
       saveOrder();
       renderResultPanel();
-      showToast(toastMsg);
+      showToast(`已更新順序（重編 #1–#${state.baseModel.totalStops}）`);
     }
 
     function onDragUp(e) { if (dragState && e.pointerId === dragState.pointerId) finishDrag(true); }
@@ -4139,54 +3798,10 @@
       ].map((k) => `<div class="kpi ${k.cls || ""}"><div class="kpi-label">${htmlEsc(k.lbl)}</div><div class="kpi-val">${htmlEsc(k.val)}</div></div>`).join("");
 
       // @排單 Route Overview Box
-      const modeLblMap = { auto: "按時段排單", fastest: "⚡ 最快捷(不限時段)", orig: "原表順序", custom: "手動拖動順序" };
-      el.routeModeBadge.textContent = modeLblMap[state.orderMode] || "自動 @排單";
-      el.routeModeBadge.className = "route-badge" + (state.orderMode === "custom" ? " manual" : (state.orderMode === "fastest" ? " fastest" : ""));
+      el.routeModeBadge.textContent = state.orderMode === "auto" ? "自動 @排單" : (state.orderMode === "orig" ? "原表順序" : "手動拖動順序");
+      el.routeModeBadge.className = "route-badge" + (state.orderMode === "custom" ? " manual" : "");
       el.autoSortBtn.className = state.orderMode === "auto" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
-      el.fastestSortBtn.className = state.orderMode === "fastest" ? "btn btn-orange-soft btn-sm active" : "btn btn-orange-soft btn-sm";
       el.origSortBtn.className = state.orderMode === "orig" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
-      el.autoReoptCheck.checked = Boolean(state.autoReoptAfterDrag);
-      el.autoReoptLabel.classList.toggle("is-on", Boolean(state.autoReoptAfterDrag));
-
-      // Compute & display full-route estimated driving time (ATL -> ordered stops -> Ching Ho)
-      const etaStops = activeStops.length ? activeStops : orderedStops;
-      const curEta = estimateFullRouteMetrics(etaStops);
-      const autoEta = estimateFullRouteMetrics(getOrderedStops(base, base.autoKeys));
-      const fastEta = estimateFullRouteMetrics(getOrderedStops(base, base.fastestKeys));
-      el.routeEtaVal.textContent = formatDurationZh(curEta.totalMins);
-      el.routeEtaSub.textContent = `約 ${curEta.totalKm} 公里（共 ${etaStops.length} 站，ATL → 清河邨）`;
-      const diffFromAuto = curEta.totalMins - autoEta.totalMins;
-      if (state.orderMode === "fastest" && diffFromAuto < 0) {
-        el.routeEtaCompare.textContent = `比跟時段快 ${Math.abs(diffFromAuto)} 分鐘`;
-        el.routeEtaCompare.className = "eta-compare";
-        el.routeEtaCompare.classList.remove("hidden");
-      } else if (state.orderMode === "auto" && fastEta.totalMins < curEta.totalMins) {
-        el.routeEtaCompare.textContent = `若不限時段可省約 ${curEta.totalMins - fastEta.totalMins} 分鐘`;
-        el.routeEtaCompare.className = "eta-compare longer";
-        el.routeEtaCompare.classList.remove("hidden");
-      } else if (diffFromAuto !== 0 && state.orderMode === "custom") {
-        el.routeEtaCompare.textContent = diffFromAuto < 0 ? `比跟時段快 ${Math.abs(diffFromAuto)} 分鐘` : `比跟時段多 ${diffFromAuto} 分鐘`;
-        el.routeEtaCompare.className = diffFromAuto < 0 ? "eta-compare" : "eta-compare longer";
-        el.routeEtaCompare.classList.remove("hidden");
-      } else {
-        el.routeEtaCompare.classList.add("hidden");
-      }
-
-      // Populate current location selector & compute Next-Leg ETA
-      const locOpts = [
-        { val: "AUTO_NEXT", txt: "預設：起點/上一站 → 下一單" },
-        { val: "ORIGIN", txt: "起點：葵涌 ATL Block A" },
-      ];
-      if (state.gpsCoords) locOpts.push({ val: "GPS", txt: `目前 GPS（${state.gpsCoords.lat.toFixed(3)}, ${state.gpsCoords.lng.toFixed(3)}）` });
-      for (const s of orderedStops) locOpts.push({ val: s.key, txt: `現位於 #${s.seqNo} ${s.geo.label}` });
-      el.curLocSelect.innerHTML = locOpts.map((o) => `<option value="${htmlEsc(o.val)}"${state.curLocMode === o.val ? " selected" : ""}>${htmlEsc(o.txt)}</option>`).join("");
-
-      const legInfo = resolveCurrentAndNextStop(orderedStops, activeStops);
-      const legMetrics = estimateLegMetrics(legInfo.curPt, legInfo.nextPt);
-      const legMins = Math.max(1, Math.round(legMetrics.mins));
-      const legKm = Math.round(legMetrics.km * 10) / 10;
-      el.nextLegEtaVal.textContent = formatDurationZh(legMins);
-      el.nextLegRouteDesc.textContent = `${legInfo.curLabel} → ${legInfo.nextLabel}（約 ${legKm} 公里）`;
 
       const chainHtml = [
         `<span class="rc-node anchor">ATL</span>`,
@@ -4380,7 +3995,6 @@
                     `<span>#${stop.seqNo}</span>` +
                     `<span class="slot-pill-sm" style="background:#${pal.bandBg};">${htmlEsc(pal.zh)}</span>` +
                     `<span>${htmlEsc(stop.geo.label)}</span>` +
-                    (legInfo.nextStop && legInfo.nextStop.key === stop.key && !isDone ? `<span class="card-next-tag">下一單 · ${htmlEsc(formatDurationZh(legMins))}</span>` : "") +
                     (isDone ? "" : `<span class="open-focus-hint">專注 ›</span>`) +
                   `</div>` +
                   `<div class="m-sub-line">${htmlEsc(stop.slot)}｜總安裝 <strong>${stop.asmTimeSum}</strong>${stop.orders.length > 1 ? `｜同址${stop.orders.length}單` : ""}</div>` +
@@ -4810,21 +4424,7 @@
       state.orderMode = "auto";
       saveOrder();
       renderResultPanel();
-      showToast("已按送貨時段重新排序");
-    });
-    el.fastestSortBtn.addEventListener("click", () => {
-      if (!state.baseModel) return;
-      state.orderedKeys = state.baseModel.fastestKeys.slice();
-      state.orderMode = "fastest";
-      saveOrder();
-      renderResultPanel();
-      showToast("已按最快捷路線排序（不限時段，方便衡量插單）");
-    });
-    el.autoReoptCheck.addEventListener("change", () => {
-      state.autoReoptAfterDrag = el.autoReoptCheck.checked;
-      safeStorageSet(STORAGE_AUTO_REOPT, state.autoReoptAfterDrag ? "1" : "0");
-      el.autoReoptLabel.classList.toggle("is-on", state.autoReoptAfterDrag);
-      showToast(state.autoReoptAfterDrag ? "已開啟：拖動單後自動按最快捷路線調整後續站點" : "已關閉：拖動後保留手動順序");
+      showToast("已重新按 @排單 邏輯排序");
     });
     el.origSortBtn.addEventListener("click", () => {
       if (!state.baseModel) return;
@@ -4833,37 +4433,6 @@
       saveOrder();
       renderResultPanel();
       showToast("已還原原表順序");
-    });
-
-    el.curLocSelect.addEventListener("change", () => {
-      state.curLocMode = el.curLocSelect.value;
-      renderResultPanel();
-    });
-    el.gpsLocBtn.addEventListener("click", () => {
-      if (!navigator.geolocation) {
-        showToast("此瀏覽器不支援 GPS 定位");
-        return;
-      }
-      el.gpsLocBtn.disabled = true;
-      showToast("正在取得目前 GPS 位置…");
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          state.gpsCoords = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            label: "目前 GPS",
-          };
-          state.curLocMode = "GPS";
-          el.gpsLocBtn.disabled = false;
-          renderResultPanel();
-          showToast("已更新目前 GPS 位置與下一單需時");
-        },
-        (_err) => {
-          el.gpsLocBtn.disabled = false;
-          showToast("未能取得 GPS，可改用上方下拉選單揀現站");
-        },
-        { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
-      );
     });
 
     el.viewCardsBtn.addEventListener("click", () => { state.viewMode = "cards"; applyViewMode(); });
