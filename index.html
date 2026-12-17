@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-title" content="派車分卡" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="theme-color" content="#0f2c4c" />
-  <link rel="apple-touch-icon" href="IMG_0128.webp">
-  <link rel="apple-touch-icon" href="IMG_0128.webp">
-  <title>派車表獨立分卡工具（v7 排單置底優化版）</title>
+    <link rel="apple-touch-icon" href="IMG_0128.webp">
+    <link rel="apple-touch-icon" href="IMG_0128.webp">
+  <title>派車表獨立分卡工具（v10 全程需時・下一單需時・上貨落貨・拖動排單版）</title>
   <style>
     :root {
       --navy: #0f2c4c;
@@ -381,6 +381,226 @@
       touch-action: manipulation;
     }
     .route-link-btn:active { opacity: 0.85; }
+
+
+
+    /* ========= v10 Stop-Level 上貨 / 落貨 Quick Toggle ========= */
+    .hl-pill-btn {
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .hl-pill-btn.load {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1.5px solid #f87171;
+    }
+    .hl-pill-btn.load.all-done {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #b91c1c;
+    }
+    .hl-pill-btn.unload {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1.5px solid #4ade80;
+    }
+    .hl-pill-btn.unload.all-done {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #15803d;
+    }
+
+    /* ========= v9 Current -> Next Stop Leg ETA ========= */
+    .next-leg-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 9px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+    }
+    .next-leg-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #14532d;
+    }
+    .next-leg-badge {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #15803d;
+      background: #ffffff;
+      border: 1.5px solid #4ade80;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .next-leg-route {
+      font-size: 12px;
+      font-weight: 700;
+      color: #166534;
+    }
+    .next-leg-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .next-leg-select {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      min-height: 34px;
+      padding: 4px 26px 4px 9px;
+      border-radius: 8px;
+      border: 1px solid #86efac;
+      background-color: #ffffff;
+      color: #14532d;
+      flex: 0 1 auto;
+    }
+    .card-next-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #15803d;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .card-leg-note {
+      margin-top: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #15803d;
+    }
+
+    /* ========= v8 Route Options & ETA Bar ========= */
+    .route-eta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1.5px solid #bfdbfe;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.08);
+    }
+    .eta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .eta-val {
+      font-size: 15px;
+      font-weight: 900;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .eta-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+    }
+    .eta-compare {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+    .eta-compare.longer {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    .eta-gmaps-note {
+      font-size: 11px;
+      color: #64748b;
+      margin-left: auto;
+    }
+    .route-opts-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .route-opt-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 4px 11px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #1e293b;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+    .route-opt-toggle input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--orange);
+      margin: 0;
+    }
+    .route-opt-toggle.is-on {
+      background: #fff7ed;
+      border-color: #fb923c;
+      color: #9a3412;
+    }
+    .btn-orange-soft {
+      background: #fff7ed;
+      color: #c2410c;
+      border-color: #fdba74;
+    }
+    .btn-orange-soft.active {
+      background: var(--orange);
+      color: #fff;
+      border-color: var(--orange-dark);
+    }
+    .route-badge.fastest {
+      background: #ffedd5;
+      color: #9a3412;
+      border: 1px solid #fdba74;
+    }
+
     .route-omit-note {
       font-size: 11.5px;
       color: #475569;
@@ -1404,8 +1624,8 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1>派車表獨立分卡工具（v7 排單置底優化版）</h1>
-        <p>自動 @排單 → 浮動拖動 ≡ 改排序 → 完成單自動置底（取消即復位）→ 點貨/落貨核對 → 新地圖圖標直跳定位</p>
+        <h1>派車表獨立分卡工具（v10 全程需時・下一單需時・上貨落貨・拖動排單版）</h1>
+        <p>@排單路線優化 → 全程路線需時 → 當前地點去下一單需時 → 上貨／落貨點選 → 拖動排序 → 完成單自動置底</p>
       </div>
       <div class="badges-row">
         <span class="privacy-badge">本機離線處理・唔會上傳</span>
@@ -1491,8 +1711,31 @@
           </div>
           <div class="route-actions">
             <button id="openStockBtn" type="button" class="btn btn-red-outline btn-sm">📦 點貨 <span id="stockBtnCount">0/0</span></button>
-            <button id="autoSortBtn" type="button" class="btn btn-primary btn-sm">自動排單</button>
+            <button id="autoSortBtn" type="button" class="btn btn-primary btn-sm">按時段排單</button>
+            <button id="fastestSortBtn" type="button" class="btn btn-orange-soft btn-sm">⚡ 最快捷(不限時段)</button>
             <button id="origSortBtn" type="button" class="btn btn-outline btn-sm">原表順序</button>
+          </div>
+        </div>
+        <div class="route-opts-row">
+          <label id="autoReoptLabel" class="route-opt-toggle">
+            <input id="autoReoptCheck" type="checkbox" />
+            🔄 拖動單後自動按最快捷路線調整後續站點
+          </label>
+        </div>
+        <div id="routeEtaStrip" class="route-eta-strip">
+          <span class="eta-pill">⏱ 當前路線總需時：<span id="routeEtaVal" class="eta-val">計算中…</span></span>
+          <span id="routeEtaSub" class="eta-sub"></span>
+          <span id="routeEtaCompare" class="eta-compare hidden"></span>
+          <span class="eta-gmaps-note">按全路線順序估算（實際塞車以 Google Maps 為準）</span>
+        </div>
+        <div id="nextLegBox" class="next-leg-box">
+          <div class="next-leg-main">
+            <span>📍 當前去下一單需時：<span id="nextLegEtaVal" class="next-leg-badge">計算中…</span></span>
+            <span id="nextLegRouteDesc" class="next-leg-route"></span>
+          </div>
+          <div class="next-leg-controls">
+            <select id="curLocSelect" class="next-leg-select" aria-label="選擇當前出發位置"></select>
+            <button id="gpsLocBtn" type="button" class="btn btn-outline btn-sm">📡 定位</button>
           </div>
         </div>
         <div id="routeChain" class="route-chain"></div>
@@ -1579,7 +1822,7 @@
 
     // ===================== Inline Crisp Icons =====================
     const SVG_DRAG = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-    const MAP_ICON_DATA_URL = "data:image/jpeg;base64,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";
+    const MAP_ICON_DATA_URL = "data:image/png;base64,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";
     const MAP_ICON_HTML = `<img class="map-icon-img" src="${MAP_ICON_DATA_URL}" alt="定位" decoding="async" />`;
     const SVG_CHECK = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.6l4.4 4.4L19 7.4" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
@@ -2375,6 +2618,109 @@
       return out.map((s) => s.key);
     }
 
+    // Ignore time slots completely and find the fastest full route: ATL Block A -> all stops -> Ching Ho Estate
+    function autoArrangeFastestNoSlot(stops, startPt = ROUTE_ORIGIN, endPt = ROUTE_DEST) {
+      if (!stops || stops.length <= 1) return (stops || []).map((s) => s.key);
+      const opt = optimizeOpenSegment(stops, startPt, endPt);
+      return opt.map((s) => s.key);
+    }
+
+    // Estimate realistic HK driving minutes & km for one leg between two lat/lng points
+    function estimateLegMetrics(a, b) {
+      const straightKm = haversineKm(a, b);
+      // HK road detour factor ~1.35 + base urban overhead
+      const roadKm = straightKm < 0.15 ? 0.2 : (straightKm * 1.35 + 0.35);
+      // Approximate HK speed profile: short intra-district ~24 km/h, medium ~36 km/h, highway ~52 km/h
+      const avgKmh = roadKm < 3 ? 24 : (roadKm < 10 ? 36 : 52);
+      let mins = (roadKm / avgKmh) * 60 + (straightKm < 0.15 ? 1 : 2);
+      // Cross-harbour tunnel / Lantau bridge extra time
+      if ((a.lat < 22.295) !== (b.lat < 22.295)) mins += 12;
+      if ((a.lng < 114.03 && a.lat < 22.32) !== (b.lng < 114.03 && b.lat < 22.32)) mins += 16;
+      return { km: roadKm, mins };
+    }
+
+    // Total full-route driving duration & distance following exact Google Maps order (ATL -> stops -> Ching Ho)
+    function estimateFullRouteMetrics(stops) {
+      if (!stops || !stops.length) {
+        const direct = estimateLegMetrics(ROUTE_ORIGIN, ROUTE_DEST);
+        return { totalMins: Math.round(direct.mins), totalKm: r2(direct.km) };
+      }
+      let totalKm = 0, totalMins = 0;
+      let prev = ROUTE_ORIGIN;
+      for (const s of stops) {
+        const leg = estimateLegMetrics(prev, s.geo);
+        totalKm += leg.km;
+        totalMins += leg.mins;
+        prev = s.geo;
+      }
+      const back = estimateLegMetrics(prev, ROUTE_DEST);
+      totalKm += back.km;
+      totalMins += back.mins;
+      return { totalMins: Math.max(1, Math.round(totalMins)), totalKm: Math.round(totalKm * 10) / 10 };
+    }
+
+    function resolveCurrentAndNextStop(orderedStops, activeStops) {
+      const pool = activeStops.length ? activeStops : orderedStops;
+      if (!pool.length) {
+        return {
+          curLabel: ROUTE_ORIGIN.short,
+          curPt: ROUTE_ORIGIN,
+          nextLabel: ROUTE_DEST.short,
+          nextPt: ROUTE_DEST,
+          nextStop: null,
+        };
+      }
+
+      let curPt = ROUTE_ORIGIN;
+      let curLabel = ROUTE_ORIGIN.short;
+      let nextStop = pool[0];
+
+      if (state.curLocMode === "GPS" && state.gpsCoords) {
+        curPt = { lat: state.gpsCoords.lat, lng: state.gpsCoords.lng };
+        curLabel = state.gpsCoords.label || "目前 GPS";
+        // Find nearest uncompleted stop to current GPS
+        let bestIdx = 0, bestD = Infinity;
+        for (let i = 0; i < pool.length; i++) {
+          const d = roadCost(curPt, pool[i].geo);
+          if (d < bestD) { bestD = d; bestIdx = i; }
+        }
+        nextStop = pool[bestIdx];
+      } else if (state.curLocMode && state.curLocMode !== "AUTO_NEXT" && state.curLocMode !== "ORIGIN") {
+        const idxInAll = orderedStops.findIndex((s) => s.key === state.curLocMode);
+        if (idxInAll >= 0) {
+          const selStop = orderedStops[idxInAll];
+          curPt = selStop.geo;
+          curLabel = `#${selStop.seqNo} ${selStop.geo.label}`;
+          nextStop = orderedStops.slice(idxInAll + 1).find((s) => !state.doneSet.has(s.key)) || null;
+        }
+      }
+
+      if (!nextStop) {
+        return {
+          curLabel,
+          curPt,
+          nextLabel: `${ROUTE_DEST.short}（收工）`,
+          nextPt: ROUTE_DEST,
+          nextStop: null,
+        };
+      }
+      return {
+        curLabel,
+        curPt,
+        nextLabel: `#${nextStop.seqNo} ${nextStop.geo.label}`,
+        nextPt: nextStop.geo,
+        nextStop,
+      };
+    }
+
+    function formatDurationZh(mins) {
+      const m = Math.max(0, Math.round(mins));
+      if (m < 60) return `${m} 分鐘`;
+      const h = Math.floor(m / 60);
+      const rem = m % 60;
+      return rem === 0 ? `${h} 小時` : `${h} 小時 ${rem} 分鐘`;
+    }
+
     function fmtPlus(str) {
       return encodeURIComponent(String(str || "").trim()).replace(/%20/g, "+");
     }
@@ -2818,6 +3164,7 @@
 
       const origKeys = allStops.map((s) => s.key);
       const autoKeys = autoArrangeByPaiDan(allStops);
+      const fastestKeys = autoArrangeFastestNoSlot(allStops);
       const stopMap = new Map(allStops.map((s) => [s.key, s]));
 
       const legendParts = [
@@ -2833,7 +3180,7 @@
         truck: truckName,
         serviceDate: rows.find((r) => r.serviceDate)?.serviceDate || dataset.serviceDate || "",
         slotOrder, slotPalMap,
-        stopMap, allStops, origKeys, autoKeys,
+        stopMap, allStops, origKeys, autoKeys, fastestKeys,
         totalStops: allStops.length,
         totalOrders: allOrders.size,
         totalItems, totalDel, totalAsmQ, totalAsmT, dispStopsCount,
@@ -3263,6 +3610,7 @@
     const STORAGE_ORD_PFX   = "dispatch_v6_order_";
     const STORAGE_UNLD_PFX  = "dispatch_v6_unloaded_";
     const STORAGE_LOAD_PFX  = "dispatch_v6_loaded_";
+    const STORAGE_AUTO_REOPT = "dispatch_v8_auto_reopt";
     const isLikelyMobile = window.innerWidth <= 900 || /iPhone|iPod|Android/i.test(navigator.userAgent || "");
     const SUPPORTS_FILE_SHARE = canNativeShareFile();
 
@@ -3275,7 +3623,10 @@
       selectedTruck: "",
       baseModel: null,
       orderedKeys: [],
-      orderMode: "auto", // "auto" | "orig" | "custom"
+      orderMode: "auto", // "auto" | "fastest" | "orig" | "custom"
+      autoReoptAfterDrag: safeStorageGet(STORAGE_AUTO_REOPT) === "1",
+      curLocMode: "AUTO_NEXT", // "AUTO_NEXT" | "ORIGIN" | "GPS" | stop.key
+      gpsCoords: null, // { lat, lng, label }
       slotFilter: "ALL",
       onlyDisp: false,
       viewMode: isLikelyMobile ? "cards" : "table",
@@ -3312,7 +3663,18 @@
       routeBox: document.getElementById("routeBox"),
       routeModeBadge: document.getElementById("routeModeBadge"),
       autoSortBtn: document.getElementById("autoSortBtn"),
+      fastestSortBtn: document.getElementById("fastestSortBtn"),
       origSortBtn: document.getElementById("origSortBtn"),
+      autoReoptLabel: document.getElementById("autoReoptLabel"),
+      autoReoptCheck: document.getElementById("autoReoptCheck"),
+      routeEtaVal: document.getElementById("routeEtaVal"),
+      routeEtaSub: document.getElementById("routeEtaSub"),
+      routeEtaCompare: document.getElementById("routeEtaCompare"),
+      nextLegBox: document.getElementById("nextLegBox"),
+      nextLegEtaVal: document.getElementById("nextLegEtaVal"),
+      nextLegRouteDesc: document.getElementById("nextLegRouteDesc"),
+      curLocSelect: document.getElementById("curLocSelect"),
+      gpsLocBtn: document.getElementById("gpsLocBtn"),
       routeChain: document.getElementById("routeChain"),
       routeLinks: document.getElementById("routeLinks"),
       routeOmitNote: document.getElementById("routeOmitNote"),
@@ -3444,6 +3806,7 @@
       const out = [
         `${state.baseModel.truck}${state.baseModel.serviceDate ? " (" + state.baseModel.serviceDate + ")" : ""}｜${state.baseModel.totalStops}站 / ${state.baseModel.totalOrders}單 / 總安裝:${state.baseModel.totalAsmT}`,
         `路線：ATL Block A → ${ordered.map((s) => `#${s.seqNo} ${s.geo.label}`).join(" → ")} → 清河邨`,
+        `預計全路線總需時：${formatDurationZh(estimateFullRouteMetrics(routeTargets).totalMins)}（約 ${estimateFullRouteMetrics(routeTargets).totalKm} 公里）`,
       ];
       legs.forEach((lg) => out.push(`${lg.label}：${lg.url}`));
       out.push("");
@@ -3652,6 +4015,21 @@
       if (!ds.placeBefore) insIdx += 1;
       reorderedVis.splice(insIdx, 0, ds.fromKey);
 
+      let toastMsg = `已更新順序（重編 #1–#${state.baseModel.totalStops}）`;
+      if (state.autoReoptAfterDrag) {
+        // Lock prefix up to and including the dragged stop; auto-optimize the remaining stops by fastest route
+        const movedPos = reorderedVis.indexOf(ds.fromKey);
+        if (movedPos >= 0 && movedPos < reorderedVis.length - 1) {
+          const lockedPrefix = reorderedVis.slice(0, movedPos + 1);
+          const tailKeys = reorderedVis.slice(movedPos + 1);
+          const tailStops = tailKeys.map((k) => state.baseModel.stopMap.get(k)).filter(Boolean);
+          const anchorStop = state.baseModel.stopMap.get(ds.fromKey);
+          const optTailKeys = autoArrangeFastestNoSlot(tailStops, anchorStop ? anchorStop.geo : ROUTE_ORIGIN, ROUTE_DEST);
+          reorderedVis.splice(0, reorderedVis.length, ...lockedPrefix, ...optTailKeys);
+          toastMsg = `已移動並自動重排後續 ${optTailKeys.length} 站（最快捷路線）`;
+        }
+      }
+
       const visSet = new Set(visKeys);
       let vi = 0;
       const nextOrdered = state.orderedKeys.map((k) => visSet.has(k) ? reorderedVis[vi++] : k);
@@ -3660,7 +4038,7 @@
       state.orderMode = "custom";
       saveOrder();
       renderResultPanel();
-      showToast(`已更新順序（重編 #1–#${state.baseModel.totalStops}）`);
+      showToast(toastMsg);
     }
 
     function onDragUp(e) { if (dragState && e.pointerId === dragState.pointerId) finishDrag(true); }
@@ -3798,10 +4176,54 @@
       ].map((k) => `<div class="kpi ${k.cls || ""}"><div class="kpi-label">${htmlEsc(k.lbl)}</div><div class="kpi-val">${htmlEsc(k.val)}</div></div>`).join("");
 
       // @排單 Route Overview Box
-      el.routeModeBadge.textContent = state.orderMode === "auto" ? "自動 @排單" : (state.orderMode === "orig" ? "原表順序" : "手動拖動順序");
-      el.routeModeBadge.className = "route-badge" + (state.orderMode === "custom" ? " manual" : "");
+      const modeLblMap = { auto: "按時段排單", fastest: "⚡ 最快捷(不限時段)", orig: "原表順序", custom: "手動拖動順序" };
+      el.routeModeBadge.textContent = modeLblMap[state.orderMode] || "自動 @排單";
+      el.routeModeBadge.className = "route-badge" + (state.orderMode === "custom" ? " manual" : (state.orderMode === "fastest" ? " fastest" : ""));
       el.autoSortBtn.className = state.orderMode === "auto" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+      el.fastestSortBtn.className = state.orderMode === "fastest" ? "btn btn-orange-soft btn-sm active" : "btn btn-orange-soft btn-sm";
       el.origSortBtn.className = state.orderMode === "orig" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+      el.autoReoptCheck.checked = Boolean(state.autoReoptAfterDrag);
+      el.autoReoptLabel.classList.toggle("is-on", Boolean(state.autoReoptAfterDrag));
+
+      // Compute & display full-route estimated driving time (ATL -> ordered stops -> Ching Ho)
+      const etaStops = activeStops.length ? activeStops : orderedStops;
+      const curEta = estimateFullRouteMetrics(etaStops);
+      const autoEta = estimateFullRouteMetrics(getOrderedStops(base, base.autoKeys));
+      const fastEta = estimateFullRouteMetrics(getOrderedStops(base, base.fastestKeys));
+      el.routeEtaVal.textContent = formatDurationZh(curEta.totalMins);
+      el.routeEtaSub.textContent = `約 ${curEta.totalKm} 公里（共 ${etaStops.length} 站，ATL → 清河邨）`;
+      const diffFromAuto = curEta.totalMins - autoEta.totalMins;
+      if (state.orderMode === "fastest" && diffFromAuto < 0) {
+        el.routeEtaCompare.textContent = `比跟時段快 ${Math.abs(diffFromAuto)} 分鐘`;
+        el.routeEtaCompare.className = "eta-compare";
+        el.routeEtaCompare.classList.remove("hidden");
+      } else if (state.orderMode === "auto" && fastEta.totalMins < curEta.totalMins) {
+        el.routeEtaCompare.textContent = `若不限時段可省約 ${curEta.totalMins - fastEta.totalMins} 分鐘`;
+        el.routeEtaCompare.className = "eta-compare longer";
+        el.routeEtaCompare.classList.remove("hidden");
+      } else if (diffFromAuto !== 0 && state.orderMode === "custom") {
+        el.routeEtaCompare.textContent = diffFromAuto < 0 ? `比跟時段快 ${Math.abs(diffFromAuto)} 分鐘` : `比跟時段多 ${diffFromAuto} 分鐘`;
+        el.routeEtaCompare.className = diffFromAuto < 0 ? "eta-compare" : "eta-compare longer";
+        el.routeEtaCompare.classList.remove("hidden");
+      } else {
+        el.routeEtaCompare.classList.add("hidden");
+      }
+
+      // Populate current location selector & compute Next-Leg ETA
+      const locOpts = [
+        { val: "AUTO_NEXT", txt: "預設：起點/上一站 → 下一單" },
+        { val: "ORIGIN", txt: "起點：葵涌 ATL Block A" },
+      ];
+      if (state.gpsCoords) locOpts.push({ val: "GPS", txt: `目前 GPS（${state.gpsCoords.lat.toFixed(3)}, ${state.gpsCoords.lng.toFixed(3)}）` });
+      for (const s of orderedStops) locOpts.push({ val: s.key, txt: `現位於 #${s.seqNo} ${s.geo.label}` });
+      el.curLocSelect.innerHTML = locOpts.map((o) => `<option value="${htmlEsc(o.val)}"${state.curLocMode === o.val ? " selected" : ""}>${htmlEsc(o.txt)}</option>`).join("");
+
+      const legInfo = resolveCurrentAndNextStop(orderedStops, activeStops);
+      const legMetrics = estimateLegMetrics(legInfo.curPt, legInfo.nextPt);
+      const legMins = Math.max(1, Math.round(legMetrics.mins));
+      const legKm = Math.round(legMetrics.km * 10) / 10;
+      el.nextLegEtaVal.textContent = formatDurationZh(legMins);
+      el.nextLegRouteDesc.textContent = `${legInfo.curLabel} → ${legInfo.nextLabel}（約 ${legKm} 公里）`;
 
       const chainHtml = [
         `<span class="rc-node anchor">ATL</span>`,
@@ -3995,6 +4417,7 @@
                     `<span>#${stop.seqNo}</span>` +
                     `<span class="slot-pill-sm" style="background:#${pal.bandBg};">${htmlEsc(pal.zh)}</span>` +
                     `<span>${htmlEsc(stop.geo.label)}</span>` +
+                    (legInfo.nextStop && legInfo.nextStop.key === stop.key && !isDone ? `<span class="card-next-tag">下一單 · ${htmlEsc(formatDurationZh(legMins))}</span>` : "") +
                     (isDone ? "" : `<span class="open-focus-hint">專注 ›</span>`) +
                   `</div>` +
                   `<div class="m-sub-line">${htmlEsc(stop.slot)}｜總安裝 <strong>${stop.asmTimeSum}</strong>${stop.orders.length > 1 ? `｜同址${stop.orders.length}單` : ""}</div>` +
@@ -4013,6 +4436,8 @@
                 (stop.telUrl ? `<a class="m-pill-btn call" href="${htmlEsc(stop.telUrl)}"${disAttr}>📞 ${htmlEsc(stop.phone)}</a>` : "") +
                 altBtns +
                 (stop.mapUrl ? `<a class="pin-btn" href="${htmlEsc(stop.mapUrl)}" aria-label="${htmlEsc(stop.geo.label)}"${disAttr}>${MAP_ICON_HTML}</a>` : "") +
+                `<button type="button" class="hl-pill-btn load${stop.items.filter(x => state.loadedSet.has(x.itemKey)).length === stop.items.length ? " all-done" : ""}" data-stop-loadall="${htmlEsc(stop.key)}"${disAttr}>上貨 ${stop.items.filter(x => state.loadedSet.has(x.itemKey)).length}/${stop.items.length}</button>` +
+                `<button type="button" class="hl-pill-btn unload${stop.items.filter(x => state.unloadedSet.has(x.itemKey)).length === stop.items.length ? " all-done" : ""}" data-stop-unloadall="${htmlEsc(stop.key)}"${disAttr}>落貨 ${stop.items.filter(x => state.unloadedSet.has(x.itemKey)).length}/${stop.items.length}</button>` +
                 `<button type="button" class="m-pill-btn" data-copy-stop="${htmlEsc(stop.key)}"${disAttr}>複製</button>` +
                 dispBadge +
               `</div>` +
@@ -4045,6 +4470,38 @@
           saveDoneSet();
           renderResultPanel();
           if (st) showToast(nowDone ? `已完成 #${st.seqNo}，已移至最下方` : `已取消剔除 #${st.seqNo}，已復位`);
+        });
+      });
+
+      // Bind per-stop 上貨 / 落貨 quick bulk buttons
+      el.previewRoot.querySelectorAll("[data-stop-loadall]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const key = btn.getAttribute("data-stop-loadall");
+          if (state.doneSet.has(key)) return;
+          const st = base.stopMap.get(key);
+          if (!st || !st.items.length) return;
+          const curL = st.items.filter((x) => state.loadedSet.has(x.itemKey)).length;
+          const turnOn = curL < st.items.length;
+          for (const it of st.items) { if (turnOn) state.loadedSet.add(it.itemKey); else state.loadedSet.delete(it.itemKey); }
+          saveLoadedSet();
+          renderResultPanel();
+          showToast(turnOn ? `已點齊 #${st.seqNo} 全部上貨` : `已取消 #${st.seqNo} 上貨`);
+        });
+      });
+      el.previewRoot.querySelectorAll("[data-stop-unloadall]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const key = btn.getAttribute("data-stop-unloadall");
+          if (state.doneSet.has(key)) return;
+          const st = base.stopMap.get(key);
+          if (!st || !st.items.length) return;
+          const curU = st.items.filter((x) => state.unloadedSet.has(x.itemKey)).length;
+          const turnOn = curU < st.items.length;
+          for (const it of st.items) { if (turnOn) state.unloadedSet.add(it.itemKey); else state.unloadedSet.delete(it.itemKey); }
+          saveUnloadedSet();
+          renderResultPanel();
+          showToast(turnOn ? `已完成 #${st.seqNo} 全部落貨` : `已取消 #${st.seqNo} 落貨`);
         });
       });
 
@@ -4424,7 +4881,21 @@
       state.orderMode = "auto";
       saveOrder();
       renderResultPanel();
-      showToast("已重新按 @排單 邏輯排序");
+      showToast("已按送貨時段重新排序");
+    });
+    el.fastestSortBtn.addEventListener("click", () => {
+      if (!state.baseModel) return;
+      state.orderedKeys = state.baseModel.fastestKeys.slice();
+      state.orderMode = "fastest";
+      saveOrder();
+      renderResultPanel();
+      showToast("已按最快捷路線排序（不限時段，方便衡量插單）");
+    });
+    el.autoReoptCheck.addEventListener("change", () => {
+      state.autoReoptAfterDrag = el.autoReoptCheck.checked;
+      safeStorageSet(STORAGE_AUTO_REOPT, state.autoReoptAfterDrag ? "1" : "0");
+      el.autoReoptLabel.classList.toggle("is-on", state.autoReoptAfterDrag);
+      showToast(state.autoReoptAfterDrag ? "已開啟：拖動單後自動按最快捷路線調整後續站點" : "已關閉：拖動後保留手動順序");
     });
     el.origSortBtn.addEventListener("click", () => {
       if (!state.baseModel) return;
@@ -4433,6 +4904,37 @@
       saveOrder();
       renderResultPanel();
       showToast("已還原原表順序");
+    });
+
+    el.curLocSelect.addEventListener("change", () => {
+      state.curLocMode = el.curLocSelect.value;
+      renderResultPanel();
+    });
+    el.gpsLocBtn.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        showToast("此瀏覽器不支援 GPS 定位");
+        return;
+      }
+      el.gpsLocBtn.disabled = true;
+      showToast("正在取得目前 GPS 位置…");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          state.gpsCoords = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            label: "目前 GPS",
+          };
+          state.curLocMode = "GPS";
+          el.gpsLocBtn.disabled = false;
+          renderResultPanel();
+          showToast("已更新目前 GPS 位置與下一單需時");
+        },
+        (_err) => {
+          el.gpsLocBtn.disabled = false;
+          showToast("未能取得 GPS，可改用上方下拉選單揀現站");
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
+      );
     });
 
     el.viewCardsBtn.addEventListener("click", () => { state.viewMode = "cards"; applyViewMode(); });
