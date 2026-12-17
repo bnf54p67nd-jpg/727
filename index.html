@@ -2739,9 +2739,11 @@
     }
 
     function resolveCurrentAndNextStop(orderedStops, activeStops) {
-      const firstStop = orderedStops && orderedStops.length ? orderedStops[0] : null;
-      const targetStop = firstStop || null;
-      const nextLabel = targetStop ? `#${targetStop.seqNo} ${targetStop.geo.label}` : ROUTE_DEST.short;
+      // Always target #1 (topmost stop)
+      const targetStop = (orderedStops && orderedStops.length)
+        ? (orderedStops.find((s) => s.seqNo === 1) || orderedStops[0])
+        : null;
+      const nextLabel = targetStop ? `#1 ${targetStop.geo.label}` : ROUTE_DEST.short;
       const nextPt = targetStop ? targetStop.geo : ROUTE_DEST;
 
       let curPt = ROUTE_ORIGIN;
@@ -3266,8 +3268,9 @@
       return result;
     }
 
-    // Active stops stay on top in canonical sequence; completed stops auto-move to the bottom in sequence!
-    // Unchecking a completed stop restores it immediately to its exact original slot in orderedKeys.
+    // Active stops are numbered #1, #2, #3... from top to bottom;
+    // completed stops auto-move to the bottom and continue numbering after active stops.
+    // Unchecking a completed stop restores it immediately to its original slot and renumbers top-to-bottom.
     function getDisplayStops(baseModel, orderedKeys, doneSet) {
       const ordered = getOrderedStops(baseModel, orderedKeys);
       const active = [];
@@ -3276,7 +3279,9 @@
         if (doneSet.has(s.key)) done.push(s);
         else active.push(s);
       }
-      return { ordered, active, done, display: active.concat(done) };
+      const display = active.concat(done);
+      display.forEach((s, i) => { s.seqNo = i + 1; });
+      return { ordered: display, active, done, display };
     }
 
     // ===================== Styled OOXML (.xlsx) Exporter (follows exact #1..#N order!) =====================
@@ -4524,7 +4529,7 @@
                     `<span>#${stop.seqNo}</span>` +
                     `<span class="slot-pill-sm" style="background:#${pal.bandBg};">${htmlEsc(pal.zh)}</span>` +
                     `<span>${htmlEsc(stop.geo.label)}</span>` +
-                    (legInfo.nextStop && legInfo.nextStop.key === stop.key && !isDone ? `<span class="card-next-tag">下一單 · ${htmlEsc(formatDurationZh(legMins))}</span>` : "") +
+                    (stop.seqNo === 1 && !isDone ? `<span class="card-next-tag">去 #1 · ${htmlEsc(formatDurationZh(legMins))}</span>` : "") +
                     (isDone ? "" : `<span class="open-focus-hint">專注 ›</span>`) +
                   `</div>` +
                   `<div class="m-sub-line">${htmlEsc(stop.slot)}｜總安裝 <strong>${stop.asmTimeSum}</strong>${stop.orders.length > 1 ? `｜同址${stop.orders.length}單` : ""}</div>` +
@@ -4819,8 +4824,9 @@
         b.classList.toggle("active", b.getAttribute("data-sfilter") === state.stockFilter);
       });
 
+      const { display: stockDisplay } = getDisplayStops(state.baseModel, state.orderedKeys, state.doneSet);
       const parts = [];
-      for (const stop of display) {
+      for (const stop of stockDisplay) {
         const filtered = stop.items.filter((it) => {
           const isL = state.loadedSet.has(it.itemKey);
           if (state.stockFilter === "TODO") return !isL;
