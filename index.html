@@ -1799,7 +1799,7 @@
       <div class="modal-head">
         <button id="focusCloseBtn" type="button" class="btn btn-outline btn-sm">← 返回</button>
         <div id="focusHeadTitle" class="modal-head-title"></div>
-        <button id="focusDoneBtn" type="button" role="checkbox" aria-checked="false" class="done-check" aria-label="標記本單已完成"><span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border:2px solid currentColor;border-radius:4px;flex-shrink:0;"></span><span class="done-check-lbl">完成</span></button>
+        <button id="focusDoneBtn" type="button" role="checkbox" aria-checked="false" class="done-check" aria-label="標記本單已完成"><span class="done-check-lbl">完成</span></button>
       </div>
       <div id="focusBody" class="modal-body"></div>
       <div class="modal-foot">
@@ -1846,11 +1846,8 @@
     function renderDoneBtnHtml(key, isDone, seqNo, compact = false) {
       const cls = "done-check" + (compact ? " compact-tbl" : "") + (isDone ? " checked" : "");
       const ariaLbl = isDone ? `取消 #${seqNo} 已完成` : `標記 #${seqNo} 已完成`;
-      const boxOrTick = isDone
-        ? SVG_CHECK
-        : `<span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border:2px solid currentColor;border-radius:4px;flex-shrink:0;"></span>`;
       const labelTxt = isDone ? "已完成" : "完成";
-      return `<button type="button" role="checkbox" aria-checked="${isDone ? "true" : "false"}" class="${cls}" data-toggle-done="${htmlEsc(key)}" aria-label="${htmlEsc(ariaLbl)}">${boxOrTick}<span class="done-check-lbl">${labelTxt}</span></button>`;
+      return `<button type="button" role="checkbox" aria-checked="${isDone ? "true" : "false"}" class="${cls}" data-toggle-done="${htmlEsc(key)}" aria-label="${htmlEsc(ariaLbl)}"><span class="done-check-lbl">${labelTxt}</span></button>`;
     }
 
 
@@ -4612,8 +4609,7 @@
       el.focusDoneBtn.className = "done-check" + (isDone ? " checked" : "");
       el.focusDoneBtn.setAttribute("aria-checked", isDone ? "true" : "false");
       el.focusDoneBtn.setAttribute("aria-label", isDone ? `取消 #${stop.seqNo} 已完成` : `標記 #${stop.seqNo} 已完成`);
-      el.focusDoneBtn.innerHTML = (isDone ? SVG_CHECK : `<span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border:2px solid currentColor;border-radius:4px;flex-shrink:0;"></span>`) +
-        `<span class="done-check-lbl">${isDone ? "已完成" : "完成"}</span>`;
+      el.focusDoneBtn.innerHTML = `<span class="done-check-lbl">${isDone ? "已完成" : "完成"}</span>`;
 
       el.focusPrevBtn.disabled = idx === 0;
       el.focusNextBtn.disabled = idx === ordered.length - 1;
@@ -4809,7 +4805,7 @@
         el.fleetMetaTag.textContent = `${ds.trucks.length}架車・${ds.records.length}行`;
         el.truckPanel.classList.remove("hidden");
         const saved = safeStorageGet(STORAGE_KEY_TRUCK) || "";
-        const initTruck = findBestTruckMatch(saved, ds.trucks) || findBestTruckMatch("727", ds.trucks) || ds.trucks[0].truck;
+        const initTruck = findBestTruckMatch("727", ds.trucks) || findBestTruckMatch(saved, ds.trucks) || ds.trucks[0].truck;
         el.truckSearch.value = "";
         selectTruck(initTruck);
         setStatus("", "");
