@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0f2c4c" />
     <link rel="apple-touch-icon" href="IMG_0128.webp">
     <link rel="apple-touch-icon" href="IMG_0128.webp">
-  <title>派車表獨立分卡工具（v12.4 錄音直填約客框・電話已打變灰・SR/ASA免點版）</title>
+  <title>派車表獨立分卡工具（v12.5 錄音即時輸入自動覆蓋・電話已打變灰・SR/ASA免點版）</title>
   <style>
     :root {
       --navy: #0f2c4c;
@@ -2104,7 +2104,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1>派車表獨立分卡工具（v12.4 錄音直填約客框・電話已打變灰・SR/ASA免點版）</h1>
+        <h1>派車表獨立分卡工具（v12.5 錄音即時輸入自動覆蓋・電話已打變灰・SR/ASA免點版）</h1>
         <p>@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -2150,7 +2150,7 @@
             <li><strong>出車點貨（SR／ASA 自動免點＋數量輸入＋右滑退出）</strong>：<strong>SR 開頭單號</strong>（收貨無需上貨）及 <strong>ASA 單</strong>（貨在客人家中、無需送貨）會自動標示免點貨並<strong>唔列入點貨清單</strong>（若為 <strong>ASD+ASA</strong> 換貨送新件仍會保留點貨）；其餘貨品右邊設有數量輸入框（如 <strong>0/3</strong>、<strong>0/1</strong>）同 <strong>「點貨」</strong> 按鈕，點貨面板亦支援<strong>從左往右滑退出</strong>。</li>
             <li><strong>落貨核對（綠剔）</strong>：貨品名前有小方格，到客後落完貨撳一下即顯示 <strong>綠剔</strong>，確保無漏落貨。</li>
             <li><strong>單張專注模式</strong>：直接<strong>點擊任何一張未完成嘅單</strong>，即刻進入精簡貨品列表，專心核對當前單嘅地址、電話、地圖同貨物（支援上/下一單切換，以及<strong>從左往右滑退出專注</strong>）。</li>
-            <li><strong>一鍵打電話防重覆＋錄音記約客時間</strong>：撳電話按鈕致電後會自動<strong>變灰色並顯示「✓ 已打」</strong>（旁邊 ↺ 可重設，仍可再撳重撥）；每張單均設有 <strong>🎤 錄音</strong> 約客時間欄，講粵語（如「十二點至十二點半」、「兩點半到三點」、「兩點搭三至兩點搭九」）即自動轉換成 <strong>12:00-12:30</strong> 格式，亦可直接手動或鍵盤語音輸入。</li>
+            <li><strong>一鍵打電話防重覆＋錄音即時輸入自動覆蓋</strong>：撳電話按鈕致電後會自動<strong>變灰色並顯示「✓ 已打」</strong>（旁邊 ↺ 可重設，仍可再撳重撥）；每張單均設有 <strong>🎤 錄音</strong> 約客時間欄，講粵語（如「十二點至十二點半」、「兩點半到三點」、「兩點廿五分至三點」、「兩點搭三至兩點搭九」）會<strong>即時直接輸入框內並自動覆蓋舊時間</strong>，轉成 <strong>12:00-12:30</strong> 格式同步儲存，亦支援 iPhone 鍵盤 🎤 語音即時覆蓋。</li>
             <li><strong>一鍵快速跳轉</strong>：右下角設有 <strong>⬆️（一鍵回 #1）</strong> 同 <strong>⬇️（一鍵跳至已完成單位置）</strong>，單多時隨時秒速跳轉。</li>
             <li><strong>完成自動置底＋英文地址譯址</strong>：點選完成方格顯示 <strong>綠剔 ✅</strong> 後，全單會灰掉鎖定並<strong>自動順序移去最下方</strong>，唔再頂住未送嘅單；取消綠剔即刻<strong>復位返去原本位置</strong>。含英文地址會自動喺括號附上中文譯址。</li>
           </ol>
@@ -4392,7 +4392,7 @@
       });
     }
 
-    // ===================== v12.4 Spoken Cantonese/Chinese Time Parser & Direct-Fill Voice Recorder =====================
+    // ===================== v12.5 Spoken Cantonese/Chinese Time Parser & Real-Time Overwrite Voice Recorder =====================
     function zhNumToInt(str) {
       const s = String(str || "").trim();
       if (!s) return NaN;
@@ -4425,6 +4425,7 @@
       s = s.replace(/[－—–～~]/g, "-").replace(/[．。]/g, " ");
       s = s.replace(/\d{5,}/g, " ");
       s = s.replace(/点/g, "點").replace(/钟/g, "鐘").replace(/两/g, "兩").replace(/个/g, "個").replace(/时/g, "時");
+      s = s.replace(/廿/g, "二十").replace(/卅/g, "三十");
       s = s.replace(/點鐘/g, "點").replace(/點整/g, "點").replace(/點正/g, "點");
       return s;
     }
@@ -4534,8 +4535,11 @@
         }
       }
 
+      // Always pick the LATEST pair so self-correction or appending new speech auto-overwrites old time!
       if (found.length >= 2) {
-        return `${fmtHHMM(found[0].h, found[0].m)}-${fmtHHMM(found[1].h, found[1].m)}`;
+        const tA = found[found.length - 2];
+        const tB = found[found.length - 1];
+        return `${fmtHHMM(tA.h, tA.m)}-${fmtHHMM(tB.h, tB.m)}`;
       }
       if (found.length === 1) {
         const t0 = found[0];
@@ -4591,6 +4595,18 @@
       return /^\d{2}:\d{2}-\d{2}:\d{2}$/.test(String(str || "").trim());
     }
 
+    // Strip previously saved time if iOS dictation appended/prepended new speech beside it
+    function extractNewlyDictatedText(raw, prevSaved) {
+      const r = String(raw || "").trim();
+      const p = String(prevSaved || "").trim();
+      if (!r || !p || r === p) return r;
+      if (r.includes(p)) {
+        const stripped = r.split(p).join(" ").trim();
+        if (stripped) return stripped;
+      }
+      return r;
+    }
+
     let voiceRecState = null;
     let apptBlurRenderTimer = null;
     let apptFlashKey = "";
@@ -4600,22 +4616,82 @@
       if (apptBlurRenderTimer) { clearTimeout(apptBlurRenderTimer); apptBlurRenderTimer = null; }
     }
 
-    // Directly fill recognized/converted text into every matching input box in DOM (mobile card, table, focus modal)
-    function setApptInputsDirect(stopKey, value, { flash = false, placeholder = null } = {}) {
-      document.querySelectorAll("[data-appt-input]").forEach((inp) => {
-        if (inp.getAttribute("data-appt-input") !== stopKey) return;
-        if (value !== null && value !== undefined) inp.value = value;
-        if (placeholder !== null) inp.placeholder = placeholder;
-        const bar = inp.closest("[data-appt-bar]");
-        if (bar && value !== null && value !== undefined) {
-          bar.classList.toggle("has-val", Boolean(String(value).trim()));
+    function clearApptStopValue(stopKey) {
+      if (!state.baseModel) return;
+      state.apptMap.delete(stopKey);
+      saveApptMap();
+      syncApptDomInPlace(stopKey, "", { flash: false });
+      showToast("已清除約客時間");
+    }
+
+    // Zero-flicker in-place DOM sync for input box, clear ✕ button, and card header 🕒 pill
+    function syncApptDomInPlace(stopKey, value, { flash = false, updatePill = true } = {}) {
+      const valStr = String(value == null ? "" : value);
+      const hasVal = Boolean(valStr.trim());
+      const isDone = state.doneSet.has(stopKey);
+
+      document.querySelectorAll("[data-appt-bar]").forEach((bar) => {
+        if (bar.getAttribute("data-appt-bar") !== stopKey) return;
+        bar.classList.toggle("has-val", hasVal);
+        const inp = bar.querySelector("[data-appt-input]");
+        if (inp) {
+          inp.value = valStr;
+          if (flash) {
+            inp.classList.remove("just-filled");
+            void inp.offsetWidth;
+            inp.classList.add("just-filled");
+          }
         }
-        if (flash) {
-          inp.classList.remove("just-filled");
-          void inp.offsetWidth;
-          inp.classList.add("just-filled");
+        // Keep ✕ clear button synced in-place without rebuilding whole page
+        let clr = bar.querySelector("[data-appt-clear]");
+        if (hasVal && !isDone) {
+          if (!clr) {
+            clr = document.createElement("button");
+            clr.type = "button";
+            clr.className = "appt-clear-btn";
+            clr.setAttribute("data-appt-clear", stopKey);
+            clr.setAttribute("aria-label", "清除約客時間");
+            clr.setAttribute("title", "清除");
+            clr.textContent = "✕";
+            clr.addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (state.doneSet.has(stopKey)) return;
+              clearApptStopValue(stopKey);
+            });
+            bar.appendChild(clr);
+          }
+        } else if (clr) {
+          clr.remove();
         }
       });
+
+      if (updatePill && state.baseModel) {
+        const stopObj = state.baseModel.stopMap.get(stopKey);
+        document.querySelectorAll("[data-stop-prog-row]").forEach((row) => {
+          if (row.getAttribute("data-stop-prog-row") !== stopKey) return;
+          let apptPill = row.querySelector("[data-appt-pill]");
+          let calledPill = row.querySelector("[data-called-pill]");
+          if (hasVal) {
+            if (!apptPill) {
+              apptPill = document.createElement("span");
+              apptPill.className = "mini-prog appt";
+              apptPill.setAttribute("data-appt-pill", "1");
+              row.appendChild(apptPill);
+            }
+            apptPill.textContent = `🕒 約 ${valStr.trim()}`;
+            if (calledPill) calledPill.remove();
+          } else {
+            if (apptPill) apptPill.remove();
+            if (stopObj && isStopAnyPhoneCalled(stopObj) && !calledPill) {
+              calledPill = document.createElement("span");
+              calledPill.className = "mini-prog called-pill";
+              calledPill.setAttribute("data-called-pill", "1");
+              calledPill.textContent = "✓ 已約電";
+              row.appendChild(calledPill);
+            }
+          }
+        });
+      }
     }
 
     function syncVoiceRecVisuals() {
@@ -4633,7 +4709,7 @@
         const inp = bar.querySelector("[data-appt-input]");
         if (inp) {
           inp.placeholder = isRec
-            ? (isCmp ? "請講時間…" : "🎤 請講時間，如：十二點至十二點半…")
+            ? (isCmp ? "請講時間…" : "🎤 即時輸入中…請講時間（如十二點至十二點半）")
             : (isCmp ? "12:00-12:30" : "約客時間 如 12:00-12:30");
         }
       });
@@ -4646,6 +4722,38 @@
       if (session.stopFallbackTimer) { clearTimeout(session.stopFallbackTimer); session.stopFallbackTimer = null; }
     }
 
+    function commitApptValue(stopKey, rawText, { fromVoice = false, replacedOld = false } = {}) {
+      if (!state.baseModel) return "";
+      const trimmed = String(rawText || "").trim();
+      if (!trimmed) {
+        state.apptMap.delete(stopKey);
+        saveApptMap();
+        syncApptDomInPlace(stopKey, "", { flash: false });
+        return "";
+      }
+      const parsed = parseSpokenTimeRange(trimmed);
+      const finalVal = parsed || trimmed;
+      state.apptMap.set(stopKey, finalVal);
+      saveApptMap();
+
+      apptFlashKey = stopKey;
+      if (apptFlashClearTimer) clearTimeout(apptFlashClearTimer);
+      apptFlashClearTimer = setTimeout(() => { apptFlashKey = ""; }, 1400);
+      syncApptDomInPlace(stopKey, finalVal, { flash: true });
+
+      const st = state.baseModel.stopMap.get(stopKey);
+      const seqTxt = st ? `#${st.seqNo} ` : "";
+      if (fromVoice) {
+        const verb = replacedOld ? "已覆蓋" : "已即時輸入";
+        showToast(`🎤 ${verb} ${seqTxt}：${finalVal}`);
+      } else if (replacedOld) {
+        showToast(`已自動覆蓋 ${seqTxt}約客時間：${finalVal}`);
+      } else if (parsed && parsed !== trimmed) {
+        showToast(`已即時轉換 ${seqTxt}：${finalVal}`);
+      }
+      return finalVal;
+    }
+
     function finalizeVoiceSession(session, overrideText = "") {
       if (!session || session.committed) return;
       session.committed = true;
@@ -4653,13 +4761,18 @@
       if (voiceRecState === session) voiceRecState = null;
       try { session.rec.stop(); } catch (_e) {}
       syncVoiceRecVisuals();
+
       const chosen = String(overrideText || session.bestParsed || session.lastTranscript || "").trim();
       if (chosen) {
-        commitApptValue(session.stopKey, chosen, true);
+        const hadOld = Boolean(session.prevSavedVal && session.prevSavedVal !== chosen);
+        commitApptValue(session.stopKey, chosen, { fromVoice: true, replacedOld: hadOld });
       } else {
-        // Restore previous saved value into input box if nothing was captured
-        const prev = state.apptMap.get(session.stopKey) || "";
-        setApptInputsDirect(session.stopKey, prev);
+        // Nothing heard -> restore previous saved value cleanly
+        const prev = session.prevSavedVal || "";
+        if (prev) state.apptMap.set(session.stopKey, prev);
+        else state.apptMap.delete(session.stopKey);
+        saveApptMap();
+        syncApptDomInPlace(session.stopKey, prev, { flash: false });
       }
     }
 
@@ -4672,57 +4785,21 @@
         voiceRecState = null;
         try { cur.rec.abort(); } catch (_e) {}
         syncVoiceRecVisuals();
-        const prev = state.apptMap.get(cur.stopKey) || "";
-        setApptInputsDirect(cur.stopKey, prev);
+        // If we already captured speech live, keep it unless truly aborted with nothing heard
+        const fallbackVal = cur.hasNewCapture ? (cur.bestParsed || cur.lastTranscript) : (cur.prevSavedVal || "");
+        if (fallbackVal) state.apptMap.set(cur.stopKey, fallbackVal);
+        else state.apptMap.delete(cur.stopKey);
+        saveApptMap();
+        syncApptDomInPlace(cur.stopKey, fallbackVal, { flash: false });
         return;
       }
-      // Graceful stop: keep voiceRecState alive so Safari's post-stop onresult is NOT dropped!
+      // Graceful stop: keep voiceRecState alive briefly so iOS Safari's trailing onresult is NOT dropped
       cur.stopping = true;
       syncVoiceRecVisuals();
       try { cur.rec.stop(); } catch (_e) {}
       cur.stopFallbackTimer = setTimeout(() => {
         if (!cur.committed) finalizeVoiceSession(cur);
-      }, 900);
-    }
-
-    function commitApptValue(stopKey, rawText, fromVoice = false) {
-      if (!state.baseModel) return;
-      const trimmed = String(rawText || "").trim();
-      const savedScrollY = window.scrollY;
-      const savedFocusScroll = el.focusBody ? el.focusBody.scrollTop : 0;
-
-      if (!trimmed) {
-        state.apptMap.delete(stopKey);
-        saveApptMap();
-        setApptInputsDirect(stopKey, "");
-        renderResultPanel();
-        window.scrollTo(0, savedScrollY);
-        if (el.focusBody) el.focusBody.scrollTop = savedFocusScroll;
-        return;
-      }
-      const parsed = parseSpokenTimeRange(trimmed);
-      const finalVal = parsed || trimmed;
-      state.apptMap.set(stopKey, finalVal);
-      saveApptMap();
-
-      // Write directly into box immediately + flash after re-render so UI & header pill stay synced
-      setApptInputsDirect(stopKey, finalVal, { flash: true });
-      apptFlashKey = stopKey;
-      if (apptFlashClearTimer) clearTimeout(apptFlashClearTimer);
-      apptFlashClearTimer = setTimeout(() => { apptFlashKey = ""; }, 1400);
-
-      renderResultPanel();
-      window.scrollTo(0, savedScrollY);
-      if (el.focusBody) el.focusBody.scrollTop = savedFocusScroll;
-      setApptInputsDirect(stopKey, finalVal, { flash: true });
-
-      const st = state.baseModel.stopMap.get(stopKey);
-      const seqTxt = st ? `#${st.seqNo} ` : "";
-      if (fromVoice) {
-        showToast(parsed ? `🎤 已輸入 ${seqTxt}框內：${finalVal}` : `🎤 已填入 ${seqTxt}：${finalVal}`);
-      } else if (parsed && parsed !== trimmed) {
-        showToast(`已自動轉換並輸入：${finalVal}`);
-      }
+      }, 650);
     }
 
     function extractRecognitionSnapshot(results) {
@@ -4736,7 +4813,6 @@
         if (primary) fullRaw = fullRaw ? `${fullRaw} ${primary}` : primary;
       }
       bestParsed = parseSpokenTimeRange(fullRaw);
-      // If full concatenation didn't yield a complete range, check individual alternatives of the latest segment
       if (!isCompleteTimeRangeStr(bestParsed) && results.length > 0) {
         const lastRes = results[results.length - 1];
         for (let a = 0; a < lastRes.length; a++) {
@@ -4755,16 +4831,24 @@
         stopActiveVoiceRec(false);
         return;
       }
-      if (voiceRecState) stopActiveVoiceRec(true);
+      // If another card was recording and already recognized speech, save it immediately instead of discarding!
+      if (voiceRecState) {
+        if (voiceRecState.hasNewCapture) finalizeVoiceSession(voiceRecState);
+        else stopActiveVoiceRec(true);
+      }
 
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
         const inp = barEl ? barEl.querySelector(".appt-input") : null;
-        if (inp) { inp.focus(); }
-        showToast("此瀏覽器唔支援網頁錄音，請直接撳輸入框用鍵盤🎤講時間（會自動轉 12:00-12:30）");
+        if (inp) {
+          inp.focus();
+          try { inp.select(); inp.setSelectionRange(0, inp.value.length); } catch (_e) {}
+        }
+        showToast("此瀏覽器唔支援網頁錄音，請直接用鍵盤🎤講時間（會自動覆蓋舊時間）");
         return;
       }
 
+      const prevSavedVal = state.apptMap.get(stopKey) || "";
       try {
         const rec = new SpeechRec();
         rec.lang = "zh-HK";
@@ -4775,6 +4859,8 @@
         const session = {
           stopKey,
           rec,
+          prevSavedVal,
+          hasNewCapture: false,
           committed: false,
           stopping: false,
           lastTranscript: "",
@@ -4784,11 +4870,12 @@
           stopFallbackTimer: null,
         };
         voiceRecState = session;
-        // Clear visual box temporarily during active listening so live recognized numbers show right inside it
-        setApptInputsDirect(stopKey, "");
+
+        // Immediately clear input box visually so the new voice recording clearly overwrites old time
+        syncApptDomInPlace(stopKey, "", { flash: false, updatePill: false });
         syncVoiceRecVisuals();
         try { if (navigator.vibrate) navigator.vibrate(10); } catch (_e) {}
-        showToast("🎤 聆聽中…請講出約客時間（例：十二點至十二點半）");
+        showToast(prevSavedVal ? "🎤 聆聽中…講出新時間即自動覆蓋舊時間" : "🎤 聆聽中…請講出約客時間（例：十二點至十二點半）");
 
         session.maxTimer = setTimeout(() => {
           if (voiceRecState === session && !session.committed) {
@@ -4801,28 +4888,30 @@
           const snap = extractRecognitionSnapshot(e.results);
           if (snap.fullRaw) session.lastTranscript = snap.fullRaw;
           if (snap.bestParsed) {
+            // Always accept newer complete range, or upgrade from partial/empty
             if (isCompleteTimeRangeStr(snap.bestParsed) || !isCompleteTimeRangeStr(session.bestParsed)) {
               session.bestParsed = snap.bestParsed;
             }
           }
 
-          // Immediately display converted/recognized text directly inside the input box!
-          const liveDisplay = session.bestParsed || session.lastTranscript;
-          if (liveDisplay) {
-            setApptInputsDirect(stopKey, liveDisplay);
+          // REAL-TIME INSTANT INPUT & AUTO-OVERWRITE: write directly to box + state + storage + header pill immediately!
+          const liveVal = session.bestParsed || session.lastTranscript;
+          if (liveVal) {
+            session.hasNewCapture = true;
+            state.apptMap.set(stopKey, liveVal);
+            saveApptMap();
+            syncApptDomInPlace(stopKey, liveVal, { flash: false, updatePill: true });
           }
 
-          // Clear previous silence debounce
           if (session.silenceTimer) { clearTimeout(session.silenceTimer); session.silenceTimer = null; }
 
           if (snap.allFinal && isCompleteTimeRangeStr(session.bestParsed)) {
-            // Complete time range finalized -> directly commit into input box right away!
             finalizeVoiceSession(session, session.bestParsed);
             return;
           }
 
-          // Auto-finish smoothly after brief pause once speech is recognized
-          const delayMs = isCompleteTimeRangeStr(session.bestParsed) ? 700 : 1500;
+          // Fast auto-finish after brief pause once recognized
+          const delayMs = isCompleteTimeRangeStr(session.bestParsed) ? 550 : 1150;
           session.silenceTimer = setTimeout(() => {
             if (voiceRecState === session && !session.committed) {
               finalizeVoiceSession(session);
@@ -4833,8 +4922,7 @@
         rec.onerror = (e) => {
           if (session.committed || voiceRecState !== session) return;
           const code = e && e.error ? e.error : "";
-          // If we already captured valid speech before an error/timeout, still fill it directly into the box!
-          if (session.bestParsed || session.lastTranscript) {
+          if (session.hasNewCapture || session.bestParsed || session.lastTranscript) {
             finalizeVoiceSession(session);
             return;
           }
@@ -4842,8 +4930,7 @@
           session.committed = true;
           voiceRecState = null;
           syncVoiceRecVisuals();
-          const prev = state.apptMap.get(stopKey) || "";
-          setApptInputsDirect(stopKey, prev);
+          syncApptDomInPlace(stopKey, prevSavedVal, { flash: false });
           if (code === "not-allowed" || code === "service-not-allowed") {
             showToast("請允許咪高峰／語音識別權限，或直接撳框用鍵盤🎤講時間");
           } else if (code === "no-speech") {
@@ -4865,11 +4952,13 @@
       } catch (_err) {
         voiceRecState = null;
         syncVoiceRecVisuals();
-        const prev = state.apptMap.get(stopKey) || "";
-        setApptInputsDirect(stopKey, prev);
+        syncApptDomInPlace(stopKey, prevSavedVal, { flash: false });
         const inp = barEl ? barEl.querySelector(".appt-input") : null;
-        if (inp) inp.focus();
-        showToast("無法啟動語音錄音，請直接撳輸入框用鍵盤🎤講時間");
+        if (inp) {
+          inp.focus();
+          try { inp.select(); inp.setSelectionRange(0, inp.value.length); } catch (_e) {}
+        }
+        showToast("無法啟動網頁錄音，請直接用鍵盤🎤講時間（會自動覆蓋舊時間）");
       }
     }
 
@@ -4881,7 +4970,7 @@
       const disInp = isDone ? ' disabled tabindex="-1" aria-disabled="true"' : "";
       const cls = `appt-bar${compact ? " compact" : ""}${val ? " has-val" : ""}${isRec ? " is-recording" : ""}`;
       const ph = isRec
-        ? (compact ? "請講時間…" : "🎤 請講時間，如：十二點至十二點半…")
+        ? (compact ? "請講時間…" : "🎤 即時輸入中…請講時間（如十二點至十二點半）")
         : (compact ? "12:00-12:30" : "約客時間 如 12:00-12:30");
       const micTxt = isRec ? (compact ? "⏹" : "⏹ 聆聽中") : (compact ? "🎤" : "🎤 錄音");
       const clrBtn = (val && !isDone)
@@ -4902,14 +4991,25 @@
       container.querySelectorAll("[data-appt-input]").forEach((inp) => {
         let isComposing = false;
         let liveConvertTimer = null;
+        let prevValAtFocus = "";
 
         inp.addEventListener("click", (e) => e.stopPropagation());
         inp.addEventListener("mousedown", (e) => e.stopPropagation());
-        inp.addEventListener("focus", () => cancelApptBlurRender());
+        inp.addEventListener("focus", () => {
+          cancelApptBlurRender();
+          const sKey = inp.getAttribute("data-appt-input");
+          prevValAtFocus = state.apptMap.get(sKey) || inp.value.trim();
+          // Auto-select existing time on focus so keyboard 🎤 dictation or typing immediately overwrites it
+          if (inp.value) {
+            setTimeout(() => {
+              try { inp.select(); inp.setSelectionRange(0, inp.value.length); } catch (_e) {}
+            }, 0);
+          }
+        });
         inp.addEventListener("compositionstart", () => { isComposing = true; });
         inp.addEventListener("compositionend", () => { isComposing = false; });
 
-        // Live auto-conversion inside box (especially helpful when using iPhone keyboard 🎤 dictation!)
+        // Instant real-time conversion & auto-overwrite for iPhone keyboard 🎤 dictation and typing
         inp.addEventListener("input", () => {
           if (liveConvertTimer) { clearTimeout(liveConvertTimer); liveConvertTimer = null; }
           if (isComposing || !state.baseModel || (isLockedFn && isLockedFn(inp))) return;
@@ -4917,19 +5017,30 @@
           if (voiceRecState && voiceRecState.stopKey === sKey) return;
           const raw = inp.value.trim();
           if (!raw) return;
-          const parsed = parseSpokenTimeRange(raw);
-          // Only auto-convert mid-typing when a full range (HH:MM-HH:MM) is recognized from spoken/Chinese/4-digit text
-          if (isCompleteTimeRangeStr(parsed) && parsed !== raw && (/[點時至到半骨刻搭踏字分\u4e00-\u9fff]/.test(raw) || /^\d{4}\s*[- ]?\s*\d{4}$/.test(raw))) {
+
+          // If iOS keyboard dictation appended new speech onto old time (e.g. "12:00-12:30兩點至兩點半"), isolate ONLY the new speech!
+          const newOnly = extractNewlyDictatedText(raw, prevValAtFocus);
+          const appendedOntoOld = Boolean(prevValAtFocus && raw !== prevValAtFocus && raw.includes(prevValAtFocus) && newOnly !== raw);
+          const parsed = parseSpokenTimeRange(newOnly);
+
+          // Instant overwrite immediately when a full time range (HH:MM-HH:MM) is detected from voice/Chinese/appended text
+          if (isCompleteTimeRangeStr(parsed) && parsed !== raw && (appendedOntoOld || /[點時至到半骨刻搭踏字分\u4e00-\u9fff]/.test(newOnly) || /^\d{4}\s*[- ]?\s*\d{4}$/.test(newOnly))) {
+            const hadOld = Boolean(prevValAtFocus && prevValAtFocus !== parsed);
+            prevValAtFocus = parsed;
+            commitApptValue(sKey, parsed, { fromVoice: false, replacedOld: hadOld });
+            return;
+          }
+
+          // For single-time dictation appended onto old value (e.g. "12:00-12:30三點半"), auto-overwrite after short pause
+          if (parsed && appendedOntoOld) {
             liveConvertTimer = setTimeout(() => {
               liveConvertTimer = null;
               if (isComposing || !state.baseModel) return;
               if (inp.value.trim() !== raw) return;
-              inp.value = parsed;
-              state.apptMap.set(sKey, parsed);
-              saveApptMap();
-              setApptInputsDirect(sKey, parsed, { flash: true });
-              showToast(`已自動轉換：${parsed}`);
-            }, 450);
+              const hadOld = Boolean(prevValAtFocus && prevValAtFocus !== parsed);
+              prevValAtFocus = parsed;
+              commitApptValue(sKey, parsed, { fromVoice: false, replacedOld: hadOld });
+            }, 550);
           }
         });
 
@@ -4947,25 +5058,16 @@
             if (!prev) return;
             state.apptMap.delete(sKey);
             saveApptMap();
+            syncApptDomInPlace(sKey, "", { flash: false });
           } else {
-            const parsed = parseSpokenTimeRange(raw);
-            const finalVal = parsed || raw;
-            inp.value = finalVal;
-            if (finalVal === prev) return;
-            state.apptMap.set(sKey, finalVal);
-            saveApptMap();
-            if (parsed && parsed !== raw) showToast(`已轉換約客時間：${finalVal}`);
+            const newOnly = extractNewlyDictatedText(raw, prevValAtFocus);
+            const parsed = parseSpokenTimeRange(newOnly);
+            const finalVal = parsed || newOnly || raw;
+            if (finalVal === prev && inp.value === finalVal) return;
+            const hadOld = Boolean(prev && prev !== finalVal);
+            commitApptValue(sKey, finalVal, { fromVoice: false, replacedOld: hadOld });
           }
-          cancelApptBlurRender();
-          apptBlurRenderTimer = setTimeout(() => {
-            apptBlurRenderTimer = null;
-            if (document.activeElement && document.activeElement.classList.contains("appt-input")) return;
-            const sy = window.scrollY;
-            const fs = el.focusBody ? el.focusBody.scrollTop : 0;
-            renderResultPanel();
-            window.scrollTo(0, sy);
-            if (el.focusBody) el.focusBody.scrollTop = fs;
-          }, 180);
+          prevValAtFocus = "";
         });
       });
       container.querySelectorAll("[data-appt-mic]").forEach((btn) => {
@@ -4981,10 +5083,7 @@
           e.stopPropagation();
           if (isLockedFn && isLockedFn(btn)) return;
           const sKey = btn.getAttribute("data-appt-clear");
-          state.apptMap.delete(sKey);
-          saveApptMap();
-          renderResultPanel();
-          showToast("已清除約客時間");
+          clearApptStopValue(sKey);
         });
       });
     }
@@ -5947,9 +6046,9 @@
                       ? `<span class="mini-prog load${stL === stLoadable.length ? " full" : ""}">點貨 ${stL}/${stLoadable.length}</span>`
                       : `<span class="mini-prog exempt${stop.items.every(x => x.noLoadReason === "ASA") ? " exempt-asa" : ""}">${htmlEsc(getStopExemptLabel(stop))}</span>`;
                     const apptVal = state.apptMap.get(stop.key) || "";
-                    const apptPill = apptVal ? `<span class="mini-prog appt">🕒 約 ${htmlEsc(apptVal)}</span>` : "";
-                    const calledPill = (!apptVal && isStopAnyPhoneCalled(stop)) ? `<span class="mini-prog called-pill">✓ 已約電</span>` : "";
-                    return `<div class="stop-prog-row">${loadPill}<span class="mini-prog unload${stU === stop.items.length ? " full" : ""}">已落貨 ${stU}/${stop.items.length}</span>${apptPill}${calledPill}</div>`;
+                    const apptPill = apptVal ? `<span class="mini-prog appt" data-appt-pill="1">🕒 約 ${htmlEsc(apptVal)}</span>` : "";
+                    const calledPill = (!apptVal && isStopAnyPhoneCalled(stop)) ? `<span class="mini-prog called-pill" data-called-pill="1">✓ 已約電</span>` : "";
+                    return `<div class="stop-prog-row" data-stop-prog-row="${htmlEsc(stop.key)}">${loadPill}<span class="mini-prog unload${stU === stop.items.length ? " full" : ""}">已落貨 ${stU}/${stop.items.length}</span>${apptPill}${calledPill}</div>`;
                   })() +
                 `</div>` +
               `</div>` +
