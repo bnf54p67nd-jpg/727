@@ -9,9 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="派車分卡" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="theme-color" content="#0f2c4c" />
-    <link rel="apple-touch-icon" href="IMG_0128.webp">
-    <link rel="apple-touch-icon" href="IMG_0128.webp">
-  <title>派車表獨立分卡工具（v12.5 錄音即時輸入自動覆蓋・電話已打變灰・SR/ASA免點版）</title>
+  <link rel="apple-touch-icon" href="IMG_0128.webp" />
+  <title>派車表獨立分卡工具（v12.7 修復車號站數與時段單數統計・自動拆站版）</title>
   <style>
     :root {
       --navy: #0f2c4c;
@@ -2104,7 +2103,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1>派車表獨立分卡工具（v12.5 錄音即時輸入自動覆蓋・電話已打變灰・SR/ASA免點版）</h1>
+        <h1>派車表獨立分卡工具（v12.7 修復車號站數與時段單數統計・自動拆站版）</h1>
         <p>@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -3454,7 +3453,7 @@
 
     // ===================== Header Mapping & Dataset Builder =====================
     const HEADER_ALIASES = {
-      no: ["no", "stop", "停點"],
+      no: ["no", "no.", "no#", "stop", "stop no", "stop no.", "stop #", "停點", "站號", "序號", "#"],
       truck: ["truck no.", "truck no", "truck", "vehicle", "車號"],
       serviceDate: ["service date", "date", "送貨日期", "服務日期"],
       timeSlot: ["time slot", "slot", "時段", "送貨時段"],
@@ -3503,17 +3502,146 @@
       }
       return "";
     }
+    function normAddrKey(addr) {
+      return String(addr || "")
+        .replace(/(?:^|[\s,，|])852[-\s]?[2-9]\d{3}[-\s]?\d{4}(?=$|[\s,，|])/g, "")
+        .toLowerCase()
+        .replace(/[\s,，.。;；:：\-_\/\\()（）|]+/g, "")
+        .trim();
+    }
+    function normPhoneKey(phone) {
+      return String(phone || "").replace(/\D/g, "");
+    }
+    function normOrderKey(orderNo) {
+      return String(orderNo || "").trim().toUpperCase();
+    }
+
+    function detectNoColumnMode(records) {
+      let cntOne = 0, cntGtOne = 0, cntEmptyOrZero = 0;
+      const orderNoSeen = new Map();
+      const orderOneCount = new Map();
+      let isRowSerialNo = false;
+      let oneRepeatsInOrder = false;
+      for (const r of records) {
+        if (r.noRaw === "" || r.noNum === 0) cntEmptyOrZero++;
+        else if (r.noNum === 1) cntOne++;
+        else if (r.noNum !== null && r.noNum > 1) cntGtOne++;
+
+        const ok = normOrderKey(r.orderNo);
+        if (ok && r.noRaw !== "") {
+          const tk = `${r.truck}__${ok}`;
+          if (orderNoSeen.has(tk) && orderNoSeen.get(tk) !== r.noRaw) {
+            isRowSerialNo = true;
+          } else {
+            orderNoSeen.set(tk, r.noRaw);
+          }
+          if (r.noNum === 1) {
+            const c = (orderOneCount.get(tk) || 0) + 1;
+            orderOneCount.set(tk, c);
+            if (c > 1) oneRepeatsInOrder = true;
+          }
+        }
+      }
+      const hasBinaryStopFlag = cntOne > 0 && cntGtOne === 0 && cntEmptyOrZero > 0 && !oneRepeatsInOrder;
+      const hasSeqStopNo = cntGtOne > 0 && !isRowSerialNo;
+      return { hasBinaryStopFlag, hasSeqStopNo, isRowSerialNo };
+    }
+
+    function groupTruckStops(truckRows, noMode) {
+      const rows = (truckRows || [])
+        .slice()
+        .sort((a, b) => {
+          const sa = slotSortKey(a.slot), sb = slotSortKey(b.slot);
+          if (sa !== sb) return sa - sb;
+          if (a.slot !== b.slot) return a.slot.localeCompare(b.slot);
+          return a.excelRow - b.excelRow;
+        });
+
+      const slotOrder = Array.from(new Set(rows.map((r) => r.slot)));
+      const slotPalMap = new Map();
+      slotOrder.forEach((sl, idx) => slotPalMap.set(sl, getSlotPalette(sl, idx)));
+
+      const allStops = [];
+      for (const sl of slotOrder) {
+        const slRows = rows.filter((r) => r.slot === sl);
+        const pal = slotPalMap.get(sl);
+        let cur = null;
+
+        for (const item of slRows) {
+          const itemOrderKey = normOrderKey(item.orderNo);
+          const itemAddrKey = normAddrKey(item.addr);
+          const itemPhoneKey = normPhoneKey(item.phone);
+
+          let startNew = !cur;
+          if (cur) {
+            const curAddrKey = normAddrKey(cur.addr);
+            const curPhoneKey = normPhoneKey(cur.phone);
+
+            if (itemOrderKey && cur.orderSet.has(itemOrderKey)) {
+              // 同一張 Order No. 嘅貨品行永遠唔拆開
+              startNew = false;
+            } else if (itemAddrKey && curAddrKey && itemAddrKey !== curAddrKey) {
+              // 地址唔同：無論 No 欄有冇寫 1，都一定開新站
+              startNew = true;
+            } else if (noMode && noMode.hasBinaryStopFlag && item.noNum === 1) {
+              // 原表使用 1/空白 標記停點起點
+              startNew = true;
+            } else if (noMode && noMode.hasSeqStopNo && item.noRaw !== "" && cur.noRaw !== "" && item.noRaw !== cur.noRaw) {
+              // 原表使用 1, 2, 3... 站號順序
+              startNew = true;
+            } else if (itemPhoneKey && curPhoneKey && itemPhoneKey !== curPhoneKey) {
+              // 唔同客電話：若無詳細樓層/室號（如村屋或空白地址），視為唔同站；同單位同室則保留為同址多單
+              const hasFlatUnit = /(?:室|flat|rm|room|flt|unit|\d+\s*\/\s*f|\d+\s*樓)/i.test(item.addr || "");
+              startNew = !itemAddrKey || !hasFlatUnit;
+            }
+          }
+
+          if (startNew) {
+            cur = {
+              key: `${item.orderNo || "S"}_${item.excelRow}`,
+              slot: sl, palette: pal, slotZh: pal.zh,
+              phone: item.phone, addr: item.addr, zone: item.zone || "", stair: item.stair,
+              noRaw: item.noRaw || "",
+              orderSet: new Set(),
+              items: [], hasDISP: false, hasDISM: false,
+            };
+            allStops.push(cur);
+          }
+
+          if (itemOrderKey) cur.orderSet.add(itemOrderKey);
+          if (!cur.phone && item.phone) cur.phone = item.phone;
+          if (!cur.addr && item.addr) cur.addr = item.addr;
+          if (!cur.zone && item.zone) cur.zone = item.zone;
+          if (!cur.noRaw && item.noRaw) cur.noRaw = item.noRaw;
+          if (item.stair > cur.stair) cur.stair = item.stair;
+          if (item.hasDISP) cur.hasDISP = true;
+          if (item.hasDISM) cur.hasDISM = true;
+          cur.items.push(item);
+        }
+      }
+
+      let orderCount = 0;
+      for (const s of allStops) {
+        const distinctOrders = new Set(s.items.map((x) => x.orderNo || "(無單號)"));
+        orderCount += distinctOrders.size;
+      }
+
+      return { rows, slotOrder, slotPalMap, stops: allStops, orderCount };
+    }
+
     function buildParsedDataset(rows, sheetName) {
       const info = detectHeaderRowAndMap(rows), { headerRowIdx, colMap, altMap } = info;
       if (headerRowIdx < 0 || colMap.truck === undefined || colMap.orderNo === undefined) {
         return { valid: false, sheetName, records: [], trucks: [], serviceDate: "" };
       }
-      const records = [], truckMap = new Map(), dateSet = new Set();
+      const records = [], truckMap = new Map(), truckRowsMap = new Map(), dateSet = new Set();
       for (let i = headerRowIdx + 1; i < rows.length; i++) {
         const rowObj = rows[i], cells = rowObj.cells || [];
         const truck = getCell(cells, colMap, altMap, "truck"); if (!truck) continue;
         const noRaw = getCell(cells, colMap, altMap, "no");
-        const isStopStart = noRaw !== "" && parseNum(noRaw) === 1;
+        const parsedNo = noRaw !== "" ? Number(String(noRaw).replace(/,/g, "").trim()) : NaN;
+        const noNum = Number.isFinite(parsedNo) ? parsedNo : null;
+        const isStopStart = noNum === 1;
         const slot = getCell(cells, colMap, altMap, "timeSlot") || "未指定時段";
         const serviceDate = excelSerialToIsoDate(getCell(cells, colMap, altMap, "serviceDate"));
         if (serviceDate && /^\d{4}-\d{2}-\d{2}$/.test(serviceDate)) dateSet.add(serviceDate);
@@ -3538,20 +3666,32 @@
         const svcU = svcInd.toUpperCase(), otU = orderType.toUpperCase();
         const hasDISP = svcU.includes("DISP") || otU.includes("DISP") || dispQty !== 0;
         const hasDISM = svcU.includes("DISM") || otU.includes("DISM");
-        records.push({
-          excelRow: rowObj.excelRow, truck, isStopStart, serviceDate, slot, phone, orderNo, addr,
+        const rec = {
+          excelRow: rowObj.excelRow, truck, noRaw, noNum, isStopStart, serviceDate, slot, phone, orderNo, addr,
           itemNo, itemDesc, svcInd, orderType, zone, delQty, asmQty, asmTime, dispQty, stair, remark, hasDISP, hasDISM,
-        });
-        if (!truckMap.has(truck)) truckMap.set(truck, { truck, itemLines: 0, stopCount: 0, asmTimeSum: 0, hasDispDism: false });
+        };
+        records.push(rec);
+        if (!truckRowsMap.has(truck)) truckRowsMap.set(truck, []);
+        truckRowsMap.get(truck).push(rec);
+        if (!truckMap.has(truck)) truckMap.set(truck, { truck, itemLines: 0, stopCount: 0, orderCount: 0, asmTimeSum: 0, hasDispDism: false });
         const st = truckMap.get(truck);
-        st.itemLines++; if (isStopStart) st.stopCount++; st.asmTimeSum = r2(st.asmTimeSum + asmTime);
+        st.itemLines++;
+        st.asmTimeSum = r2(st.asmTimeSum + asmTime);
         if (hasDISP || hasDISM) st.hasDispDism = true;
       }
-      for (const st of truckMap.values()) if (st.stopCount === 0 && st.itemLines > 0) st.stopCount = 1;
+
+      const noMode = detectNoColumnMode(records);
+      for (const [truck, st] of truckMap.entries()) {
+        const grouped = groupTruckStops(truckRowsMap.get(truck) || [], noMode);
+        st.stopCount = grouped.stops.length;
+        st.orderCount = grouped.orderCount;
+      }
+
       return {
         valid: truckMap.size > 0,
         sheetName,
         records,
+        noMode,
         trucks: Array.from(truckMap.values()).sort((a, b) => a.truck.localeCompare(b.truck, undefined, { numeric: true, sensitivity: "base" })),
         serviceDate: Array.from(dateSet).sort()[0] || "",
       };
@@ -3559,48 +3699,19 @@
 
     // Build flat stop list for a truck (with stable stop.key independent of drag order!)
     function buildBaseTruckModel(dataset, truckName) {
-      const rows = dataset.records
-        .filter((r) => r.truck === truckName)
-        .slice()
-        .sort((a, b) => {
-          const sa = slotSortKey(a.slot), sb = slotSortKey(b.slot);
-          if (sa !== sb) return sa - sb;
-          if (a.slot !== b.slot) return a.slot.localeCompare(b.slot);
-          return a.excelRow - b.excelRow;
-        });
+      const noMode = dataset.noMode || detectNoColumnMode(dataset.records);
+      const { rows, slotOrder, slotPalMap, stops: allStops } = groupTruckStops(
+        dataset.records.filter((r) => r.truck === truckName),
+        noMode
+      );
 
-      const slotOrder = Array.from(new Set(rows.map((r) => r.slot)));
-      const slotPalMap = new Map();
-      slotOrder.forEach((sl, idx) => slotPalMap.set(sl, getSlotPalette(sl, idx)));
-
-      const allStops = [];
       let totalItems = 0, totalDel = 0, totalAsmQ = 0, totalAsmT = 0, dispStopsCount = 0;
       const allOrders = new Set();
       const altPhonesNotes = [];
 
-      for (const sl of slotOrder) {
-        const slRows = rows.filter((r) => r.slot === sl);
-        const pal = slotPalMap.get(sl);
-        let cur = null;
-        for (const item of slRows) {
-          if (item.isStopStart || !cur) {
-            // Stable key derived from first orderNo + slot + excelRow so reordering never breaks done checkboxes!
-            cur = {
-              key: `${item.orderNo || "S"}_${item.excelRow}`,
-              slot: sl, palette: pal, slotZh: pal.zh,
-              phone: item.phone, addr: item.addr, zone: item.zone || "", stair: item.stair,
-              items: [], hasDISP: false, hasDISM: false,
-            };
-            allStops.push(cur);
-          }
-          if (!cur.phone && item.phone) cur.phone = item.phone;
-          if (!cur.addr && item.addr) cur.addr = item.addr;
-          if (!cur.zone && item.zone) cur.zone = item.zone;
-          if (item.stair > cur.stair) cur.stair = item.stair;
-          if (item.hasDISP) cur.hasDISP = true;
-          if (item.hasDISM) cur.hasDISM = true;
-          item.itemKey = `${cur.key}__${item.excelRow}`;
-          cur.items.push(item);
+      for (const s of allStops) {
+        for (const item of s.items) {
+          item.itemKey = `${s.key}__${item.excelRow}`;
         }
       }
 
@@ -4306,9 +4417,25 @@
       syncModalBodyLock();
       try {
         const parsed = JSON.parse(safeStorageGet(orderKey(model)) || "null");
-        if (parsed && Array.isArray(parsed.keys) && parsed.keys.length) {
+        if (parsed && parsed.mode === "fastest") {
+          state.orderedKeys = model.fastestKeys.slice();
+          state.orderMode = "fastest";
+          return;
+        }
+        if (parsed && parsed.mode === "orig") {
+          state.orderedKeys = model.origKeys.slice();
+          state.orderMode = "orig";
+          return;
+        }
+        if (
+          parsed &&
+          parsed.mode === "custom" &&
+          Array.isArray(parsed.keys) &&
+          parsed.keys.length === model.allStops.length &&
+          parsed.keys.every((k) => model.stopMap.has(k))
+        ) {
           state.orderedKeys = parsed.keys;
-          state.orderMode = parsed.mode || "custom";
+          state.orderMode = "custom";
           return;
         }
       } catch (_e) {}
@@ -4612,8 +4739,59 @@
     let apptFlashKey = "";
     let apptFlashClearTimer = null;
 
+    // ===================== v12.6 Bulletproof Native SpeechRecognition Lifecycle Engine =====================
+    // Fixes iOS Safari "only 1st recording recognizes" bug:
+    // - Never calls stop/abort re-entrantly inside onresult
+    // - Tracks native WebKit SpeechRecognition state until onend ACTUALLY fires (strong refs prevent premature GC)
+    // - Escalates stop to abort if iOS holds AVAudioEngine open
+    // - Queues next recording cleanly behind previous teardown + short iOS audio cooldown
+    // - Watchdog + auto-retry on aborted/audio-capture/silent-stall, plus visibilitychange cleanup after phone calls
+    const voiceEngine = {
+      nativeRec: null,
+      nativeState: "idle", // "idle" | "starting" | "active" | "stopping"
+      dyingRecs: new Set(),
+      pendingStart: null,  // { stopKey, barEl, prevSavedVal, retryCount }
+      cooldownTimer: null,
+      teardownTimer: null,
+      lastEndTs: 0,
+    };
+
     function cancelApptBlurRender() {
       if (apptBlurRenderTimer) { clearTimeout(apptBlurRenderTimer); apptBlurRenderTimer = null; }
+    }
+
+    function clearPendingVoiceStart() {
+      if (voiceEngine.cooldownTimer) { clearTimeout(voiceEngine.cooldownTimer); voiceEngine.cooldownTimer = null; }
+      if (voiceEngine.pendingStart) {
+        const ps = voiceEngine.pendingStart;
+        voiceEngine.pendingStart = null;
+        const curSaved = state.apptMap.get(ps.stopKey) || ps.prevSavedVal || "";
+        syncApptDomInPlace(ps.stopKey, curSaved, { flash: false, updatePill: true });
+      }
+    }
+
+    function detachRecHandlers(rec) {
+      if (!rec) return;
+      try {
+        rec.onstart = null;
+        rec.onaudiostart = null;
+        rec.onspeechstart = null;
+        rec.onspeechend = null;
+        rec.onresult = null;
+        rec.onnomatch = null;
+        rec.onerror = null;
+        rec.onend = null;
+      } catch (_e) {}
+    }
+
+    function getActiveVoiceStopKey() {
+      if (voiceRecState && !voiceRecState.stopping && !voiceRecState.committed) return voiceRecState.stopKey;
+      if (voiceEngine.pendingStart) return voiceEngine.pendingStart.stopKey;
+      return "";
+    }
+
+    function isVoiceLiveReady(stopKey) {
+      return Boolean(voiceRecState && voiceRecState.stopKey === stopKey && voiceRecState.micLive && !voiceRecState.stopping && !voiceRecState.committed);
     }
 
     function clearApptStopValue(stopKey) {
@@ -4642,7 +4820,6 @@
             inp.classList.add("just-filled");
           }
         }
-        // Keep ✕ clear button synced in-place without rebuilding whole page
         let clr = bar.querySelector("[data-appt-clear]");
         if (hasVal && !isDone) {
           if (!clr) {
@@ -4695,21 +4872,22 @@
     }
 
     function syncVoiceRecVisuals() {
-      const activeKey = (voiceRecState && !voiceRecState.stopping) ? voiceRecState.stopKey : "";
+      const activeKey = getActiveVoiceStopKey();
       document.querySelectorAll("[data-appt-bar]").forEach((bar) => {
         const k = bar.getAttribute("data-appt-bar");
         const isRec = Boolean(activeKey && k === activeKey);
+        const isLive = isRec && isVoiceLiveReady(k);
         const isCmp = bar.classList.contains("compact");
         bar.classList.toggle("is-recording", isRec);
         const btn = bar.querySelector("[data-appt-mic]");
         if (btn) {
           btn.classList.toggle("recording", isRec);
-          btn.textContent = isRec ? (isCmp ? "⏹" : "⏹ 聆聽中") : (isCmp ? "🎤" : "🎤 錄音");
+          btn.textContent = isRec ? (isCmp ? "⏹" : (isLive ? "⏹ 聆聽中" : "⏹ 啟動中")) : (isCmp ? "🎤" : "🎤 錄音");
         }
         const inp = bar.querySelector("[data-appt-input]");
         if (inp) {
           inp.placeholder = isRec
-            ? (isCmp ? "請講時間…" : "🎤 即時輸入中…請講時間（如十二點至十二點半）")
+            ? (isCmp ? (isLive ? "請講時間…" : "啟動中…") : (isLive ? "🎤 聆聽中…請講時間（即時輸入覆蓋）" : "🎤 正在開啟咪高峰…"))
             : (isCmp ? "12:00-12:30" : "約客時間 如 12:00-12:30");
         }
       });
@@ -4717,9 +4895,12 @@
 
     function clearVoiceTimers(session) {
       if (!session) return;
+      if (session.startWatchdog) { clearTimeout(session.startWatchdog); session.startWatchdog = null; }
       if (session.maxTimer) { clearTimeout(session.maxTimer); session.maxTimer = null; }
       if (session.silenceTimer) { clearTimeout(session.silenceTimer); session.silenceTimer = null; }
       if (session.stopFallbackTimer) { clearTimeout(session.stopFallbackTimer); session.stopFallbackTimer = null; }
+      if (session.stopDeferTimer) { clearTimeout(session.stopDeferTimer); session.stopDeferTimer = null; }
+      if (session.abortEscalateTimer) { clearTimeout(session.abortEscalateTimer); session.abortEscalateTimer = null; }
     }
 
     function commitApptValue(stopKey, rawText, { fromVoice = false, replacedOld = false } = {}) {
@@ -4754,51 +4935,128 @@
       return finalVal;
     }
 
-    function finalizeVoiceSession(session, overrideText = "") {
+    function releaseNativeRecognizer(rec, mode = "stop", session = null) {
+      if (!rec) return;
+      if (voiceEngine.nativeRec === rec) {
+        voiceEngine.nativeState = "stopping";
+      }
+      voiceEngine.dyingRecs.add(rec);
+      try {
+        if (mode === "abort") rec.abort();
+        else rec.stop();
+      } catch (_e) {}
+
+      // Escalate stop() -> abort() if iOS Safari delays onend so mic never stays stuck
+      const escalateMs = mode === "abort" ? 300 : 480;
+      const escTimer = setTimeout(() => {
+        if (!voiceEngine.dyingRecs.has(rec)) return;
+        try { rec.abort(); } catch (_e) {}
+        setTimeout(() => {
+          if (voiceEngine.dyingRecs.has(rec)) {
+            onNativeRecEnded(rec);
+          }
+        }, 250);
+      }, escalateMs);
+      if (session) {
+        if (session.abortEscalateTimer) clearTimeout(session.abortEscalateTimer);
+        session.abortEscalateTimer = escTimer;
+      }
+    }
+
+    function onNativeRecEnded(rec) {
+      if (rec) {
+        detachRecHandlers(rec);
+        voiceEngine.dyingRecs.delete(rec);
+      }
+      if (!rec || voiceEngine.nativeRec === rec) {
+        voiceEngine.nativeRec = null;
+        voiceEngine.nativeState = "idle";
+        voiceEngine.lastEndTs = Date.now();
+        if (voiceEngine.teardownTimer) {
+          clearTimeout(voiceEngine.teardownTimer);
+          voiceEngine.teardownTimer = null;
+        }
+      }
+      if (voiceEngine.pendingStart && voiceEngine.nativeState === "idle") {
+        const nextReq = voiceEngine.pendingStart;
+        voiceEngine.pendingStart = null;
+        if (voiceEngine.cooldownTimer) clearTimeout(voiceEngine.cooldownTimer);
+        // Short 110ms cooldown lets iOS AVAudioSession finish deactivating before starting fresh recognizer
+        voiceEngine.cooldownTimer = setTimeout(() => {
+          voiceEngine.cooldownTimer = null;
+          launchVoiceSession(nextReq);
+        }, 110);
+      }
+    }
+
+    function finalizeVoiceSession(session, { overrideText = "", stopMode = "stop", deferStopMs = 0 } = {}) {
       if (!session || session.committed) return;
       session.committed = true;
       clearVoiceTimers(session);
       if (voiceRecState === session) voiceRecState = null;
-      try { session.rec.stop(); } catch (_e) {}
-      syncVoiceRecVisuals();
 
       const chosen = String(overrideText || session.bestParsed || session.lastTranscript || "").trim();
       if (chosen) {
         const hadOld = Boolean(session.prevSavedVal && session.prevSavedVal !== chosen);
         commitApptValue(session.stopKey, chosen, { fromVoice: true, replacedOld: hadOld });
       } else {
-        // Nothing heard -> restore previous saved value cleanly
         const prev = session.prevSavedVal || "";
         if (prev) state.apptMap.set(session.stopKey, prev);
         else state.apptMap.delete(session.stopKey);
         saveApptMap();
         syncApptDomInPlace(session.stopKey, prev, { flash: false });
       }
+
+      syncVoiceRecVisuals();
+
+      // Release native recognizer safely (NEVER synchronously inside onresult!)
+      if (session.rec && !session.nativeEnded) {
+        if (deferStopMs > 0) {
+          session.stopDeferTimer = setTimeout(() => {
+            session.stopDeferTimer = null;
+            if (!session.nativeEnded) releaseNativeRecognizer(session.rec, stopMode, session);
+          }, deferStopMs);
+        } else {
+          releaseNativeRecognizer(session.rec, stopMode, session);
+        }
+      }
     }
 
     function stopActiveVoiceRec(abortWithoutCommit = false) {
-      if (!voiceRecState) return;
+      if (abortWithoutCommit) {
+        clearPendingVoiceStart();
+      }
+      if (!voiceRecState) {
+        if (abortWithoutCommit && voiceEngine.nativeRec && voiceEngine.nativeState !== "idle") {
+          releaseNativeRecognizer(voiceEngine.nativeRec, "abort");
+        }
+        syncVoiceRecVisuals();
+        return;
+      }
       const cur = voiceRecState;
       clearVoiceTimers(cur);
       if (abortWithoutCommit) {
         cur.committed = true;
         voiceRecState = null;
-        try { cur.rec.abort(); } catch (_e) {}
-        syncVoiceRecVisuals();
-        // If we already captured speech live, keep it unless truly aborted with nothing heard
         const fallbackVal = cur.hasNewCapture ? (cur.bestParsed || cur.lastTranscript) : (cur.prevSavedVal || "");
         if (fallbackVal) state.apptMap.set(cur.stopKey, fallbackVal);
         else state.apptMap.delete(cur.stopKey);
         saveApptMap();
         syncApptDomInPlace(cur.stopKey, fallbackVal, { flash: false });
+        syncVoiceRecVisuals();
+        if (cur.rec && !cur.nativeEnded) releaseNativeRecognizer(cur.rec, "abort", cur);
         return;
       }
-      // Graceful stop: keep voiceRecState alive briefly so iOS Safari's trailing onresult is NOT dropped
+      // Manual tap on ⏹: if already captured time, finalize immediately; otherwise stop gracefully & capture trailing result
+      if (cur.hasNewCapture) {
+        finalizeVoiceSession(cur, { stopMode: "stop", deferStopMs: 0 });
+        return;
+      }
       cur.stopping = true;
       syncVoiceRecVisuals();
-      try { cur.rec.stop(); } catch (_e) {}
+      if (cur.rec && !cur.nativeEnded) releaseNativeRecognizer(cur.rec, "stop", cur);
       cur.stopFallbackTimer = setTimeout(() => {
-        if (!cur.committed) finalizeVoiceSession(cur);
+        if (!cur.committed) finalizeVoiceSession(cur, { stopMode: "abort" });
       }, 650);
     }
 
@@ -4825,18 +5083,46 @@
       return { fullRaw: fullRaw.trim(), bestParsed, allFinal };
     }
 
-    function toggleApptVoiceRecord(stopKey, barEl) {
-      cancelApptBlurRender();
-      if (voiceRecState && voiceRecState.stopKey === stopKey) {
-        stopActiveVoiceRec(false);
-        return;
-      }
-      // If another card was recording and already recognized speech, save it immediately instead of discarding!
-      if (voiceRecState) {
-        if (voiceRecState.hasNewCapture) finalizeVoiceSession(voiceRecState);
-        else stopActiveVoiceRec(true);
-      }
+    function scheduleVoiceRetry(session, _reason) {
+      if (!session || session.committed || session.hasNewCapture) return false;
+      if (session.retryCount >= 2) return false;
+      const nextReq = {
+        stopKey: session.stopKey,
+        barEl: session.barEl,
+        prevSavedVal: session.prevSavedVal,
+        retryCount: session.retryCount + 1,
+      };
+      clearVoiceTimers(session);
+      session.committed = true;
+      if (voiceRecState === session) voiceRecState = null;
 
+      voiceEngine.pendingStart = nextReq;
+      syncVoiceRecVisuals();
+
+      if (session.rec && !session.nativeEnded) {
+        releaseNativeRecognizer(session.rec, "abort", session);
+        if (voiceEngine.teardownTimer) clearTimeout(voiceEngine.teardownTimer);
+        voiceEngine.teardownTimer = setTimeout(() => {
+          voiceEngine.teardownTimer = null;
+          if (voiceEngine.pendingStart === nextReq) {
+            onNativeRecEnded(session.rec);
+          }
+        }, 320);
+      } else {
+        if (voiceEngine.cooldownTimer) clearTimeout(voiceEngine.cooldownTimer);
+        voiceEngine.cooldownTimer = setTimeout(() => {
+          voiceEngine.cooldownTimer = null;
+          if (voiceEngine.pendingStart === nextReq) {
+            voiceEngine.pendingStart = null;
+            launchVoiceSession(nextReq);
+          }
+        }, 220);
+      }
+      return true;
+    }
+
+    function launchVoiceSession(req) {
+      const { stopKey, barEl, prevSavedVal, retryCount = 0 } = req;
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
         const inp = barEl ? barEl.querySelector(".appt-input") : null;
@@ -4848,53 +5134,100 @@
         return;
       }
 
-      const prevSavedVal = state.apptMap.get(stopKey) || "";
+      // Guard: if a previous native recognizer is somehow still alive, wait for its teardown cleanly
+      if (voiceEngine.nativeState !== "idle" && voiceEngine.nativeRec) {
+        voiceEngine.pendingStart = { stopKey, barEl, prevSavedVal, retryCount };
+        syncApptDomInPlace(stopKey, "", { flash: false, updatePill: false });
+        syncVoiceRecVisuals();
+        releaseNativeRecognizer(voiceEngine.nativeRec, "abort");
+        if (voiceEngine.teardownTimer) clearTimeout(voiceEngine.teardownTimer);
+        voiceEngine.teardownTimer = setTimeout(() => {
+          voiceEngine.teardownTimer = null;
+          if (voiceEngine.pendingStart) onNativeRecEnded(voiceEngine.nativeRec);
+        }, 280);
+        return;
+      }
+
       try {
         const rec = new SpeechRec();
         rec.lang = "zh-HK";
         rec.interimResults = true;
         rec.continuous = false;
-        rec.maxAlternatives = 3;
+        rec.maxAlternatives = 1;
 
         const session = {
           stopKey,
+          barEl,
           rec,
           prevSavedVal,
+          retryCount,
+          startedAt: Date.now(),
+          micLive: false,
+          nativeEnded: false,
           hasNewCapture: false,
           committed: false,
           stopping: false,
           lastTranscript: "",
           bestParsed: "",
+          startWatchdog: null,
           maxTimer: null,
           silenceTimer: null,
           stopFallbackTimer: null,
+          stopDeferTimer: null,
+          abortEscalateTimer: null,
         };
-        voiceRecState = session;
 
-        // Immediately clear input box visually so the new voice recording clearly overwrites old time
+        voiceRecState = session;
+        voiceEngine.nativeRec = rec;
+        voiceEngine.nativeState = "starting";
+
+        // Clear box immediately on start so new speech clearly overwrites old time
         syncApptDomInPlace(stopKey, "", { flash: false, updatePill: false });
         syncVoiceRecVisuals();
-        try { if (navigator.vibrate) navigator.vibrate(10); } catch (_e) {}
-        showToast(prevSavedVal ? "🎤 聆聽中…講出新時間即自動覆蓋舊時間" : "🎤 聆聽中…請講出約客時間（例：十二點至十二點半）");
+
+        const markMicLive = () => {
+          if (session.committed || voiceRecState !== session) return;
+          if (session.startWatchdog) { clearTimeout(session.startWatchdog); session.startWatchdog = null; }
+          if (!session.micLive) {
+            session.micLive = true;
+            if (voiceEngine.nativeRec === rec) voiceEngine.nativeState = "active";
+            syncVoiceRecVisuals();
+          }
+        };
+
+        // Watchdog: if iOS Safari silently stalls on 2nd start without firing onstart/onaudiostart, auto-recover!
+        session.startWatchdog = setTimeout(() => {
+          session.startWatchdog = null;
+          if (voiceRecState === session && !session.committed && !session.micLive && !session.hasNewCapture) {
+            if (!scheduleVoiceRetry(session, "start-timeout")) {
+              finalizeVoiceSession(session, { stopMode: "abort" });
+              showToast("咪高峰未回應，請再撳🎤試多一次，或直接撳框用鍵盤🎤");
+            }
+          }
+        }, 1600);
 
         session.maxTimer = setTimeout(() => {
           if (voiceRecState === session && !session.committed) {
             stopActiveVoiceRec(false);
           }
-        }, 10000);
+        }, 11000);
+
+        rec.onstart = () => markMicLive();
+        rec.onaudiostart = () => markMicLive();
+        rec.onspeechstart = () => markMicLive();
 
         rec.onresult = (e) => {
+          markMicLive();
           if (session.committed || voiceRecState !== session) return;
           const snap = extractRecognitionSnapshot(e.results);
           if (snap.fullRaw) session.lastTranscript = snap.fullRaw;
           if (snap.bestParsed) {
-            // Always accept newer complete range, or upgrade from partial/empty
             if (isCompleteTimeRangeStr(snap.bestParsed) || !isCompleteTimeRangeStr(session.bestParsed)) {
               session.bestParsed = snap.bestParsed;
             }
           }
 
-          // REAL-TIME INSTANT INPUT & AUTO-OVERWRITE: write directly to box + state + storage + header pill immediately!
+          // REAL-TIME INSTANT INPUT & AUTO-OVERWRITE: write immediately into input box, state, storage & header pill!
           const liveVal = session.bestParsed || session.lastTranscript;
           if (liveVal) {
             session.hasNewCapture = true;
@@ -4906,52 +5239,85 @@
           if (session.silenceTimer) { clearTimeout(session.silenceTimer); session.silenceTimer = null; }
 
           if (snap.allFinal && isCompleteTimeRangeStr(session.bestParsed)) {
-            finalizeVoiceSession(session, session.bestParsed);
+            // CRITICAL iOS FIX: Commit immediately, but NEVER call rec.stop() synchronously inside onresult!
+            // With continuous=false, iOS Safari normally fires onend naturally right after isFinal; defer fallback stop by 140ms.
+            finalizeVoiceSession(session, { overrideText: session.bestParsed, stopMode: "stop", deferStopMs: 140 });
             return;
           }
 
-          // Fast auto-finish after brief pause once recognized
-          const delayMs = isCompleteTimeRangeStr(session.bestParsed) ? 550 : 1150;
+          // Clean pause debounce so iOS Safari can finish naturally without premature cut-off
+          const delayMs = isCompleteTimeRangeStr(session.bestParsed) ? 850 : 1450;
           session.silenceTimer = setTimeout(() => {
             if (voiceRecState === session && !session.committed) {
-              finalizeVoiceSession(session);
+              finalizeVoiceSession(session, { stopMode: "stop", deferStopMs: 0 });
             }
           }, delayMs);
         };
 
         rec.onerror = (e) => {
-          if (session.committed || voiceRecState !== session) return;
           const code = e && e.error ? e.error : "";
+          if (session.committed || voiceRecState !== session) return;
+
+          // If we already captured valid speech, keep & commit it cleanly!
           if (session.hasNewCapture || session.bestParsed || session.lastTranscript) {
-            finalizeVoiceSession(session);
+            finalizeVoiceSession(session, { stopMode: "abort" });
             return;
           }
+
+          // Recover automatically if 2nd recording collided with iOS AVAudioSession teardown
+          if ((code === "aborted" || code === "audio-capture" || code === "network") && !session.stopping) {
+            if (scheduleVoiceRetry(session, code)) return;
+          }
+
           clearVoiceTimers(session);
           session.committed = true;
-          voiceRecState = null;
+          if (voiceRecState === session) voiceRecState = null;
           syncVoiceRecVisuals();
           syncApptDomInPlace(stopKey, prevSavedVal, { flash: false });
           if (code === "not-allowed" || code === "service-not-allowed") {
             showToast("請允許咪高峰／語音識別權限，或直接撳框用鍵盤🎤講時間");
           } else if (code === "no-speech") {
             showToast("未聽到聲音，請再撳🎤講出時間");
-          } else if (code !== "aborted") {
-            showToast("語音識別中斷，可再試或手動輸入時間");
+          } else {
+            showToast("語音識別中斷，請再撳🎤試多一次");
           }
         };
 
         rec.onend = () => {
-          if (session.committed) {
-            if (voiceRecState === session) { voiceRecState = null; syncVoiceRecVisuals(); }
-            return;
+          session.nativeEnded = true;
+          clearVoiceTimers(session);
+          const elapsed = Date.now() - session.startedAt;
+
+          // iOS Safari quirk: premature immediate onend (<380ms) with zero speech on 2nd start -> auto-retry cleanly!
+          if (!session.committed && !session.stopping && !session.hasNewCapture && !session.lastTranscript && elapsed < 380) {
+            onNativeRecEnded(rec);
+            if (scheduleVoiceRetry(session, "premature-end")) return;
           }
-          finalizeVoiceSession(session);
+
+          if (!session.committed) {
+            finalizeVoiceSession(session, { stopMode: "stop", deferStopMs: 0 });
+          } else if (voiceRecState === session) {
+            voiceRecState = null;
+            syncVoiceRecVisuals();
+          }
+
+          onNativeRecEnded(rec);
         };
 
         rec.start();
       } catch (_err) {
         voiceRecState = null;
+        voiceEngine.nativeRec = null;
+        voiceEngine.nativeState = "idle";
         syncVoiceRecVisuals();
+        if (retryCount < 1) {
+          if (voiceEngine.cooldownTimer) clearTimeout(voiceEngine.cooldownTimer);
+          voiceEngine.cooldownTimer = setTimeout(() => {
+            voiceEngine.cooldownTimer = null;
+            launchVoiceSession({ stopKey, barEl, prevSavedVal, retryCount: retryCount + 1 });
+          }, 240);
+          return;
+        }
         syncApptDomInPlace(stopKey, prevSavedVal, { flash: false });
         const inp = barEl ? barEl.querySelector(".appt-input") : null;
         if (inp) {
@@ -4962,17 +5328,100 @@
       }
     }
 
+    function toggleApptVoiceRecord(stopKey, barEl) {
+      cancelApptBlurRender();
+
+      // Dismiss iOS keyboard first so keyboard dictation never conflicts with Web Speech API
+      if (document.activeElement && document.activeElement.tagName === "INPUT") {
+        try { document.activeElement.blur(); } catch (_e) {}
+      }
+
+      // Tapping the currently-queued card cancels pending start
+      if (voiceEngine.pendingStart && voiceEngine.pendingStart.stopKey === stopKey) {
+        clearPendingVoiceStart();
+        syncVoiceRecVisuals();
+        return;
+      }
+
+      // Tapping the currently-listening card stops it gracefully
+      if (voiceRecState && voiceRecState.stopKey === stopKey) {
+        stopActiveVoiceRec(false);
+        return;
+      }
+
+      // If another card was recording, commit its captured speech & cleanly stop its native recognizer first
+      if (voiceRecState) {
+        if (voiceRecState.hasNewCapture) finalizeVoiceSession(voiceRecState, { stopMode: "abort" });
+        else stopActiveVoiceRec(true);
+      } else {
+        clearPendingVoiceStart();
+      }
+
+      const prevSavedVal = state.apptMap.get(stopKey) || "";
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (_e) {}
+      showToast(prevSavedVal ? "🎤 聆聽中…講出新時間即自動覆蓋" : "🎤 聆聽中…請講出約客時間（例：十二點至十二點半）");
+
+      const req = { stopKey, barEl, prevSavedVal, retryCount: 0 };
+
+      // If previous native SpeechRecognition is still tearing down, queue behind its onend (max 280ms)
+      if (voiceEngine.nativeState !== "idle" && voiceEngine.nativeRec) {
+        voiceEngine.pendingStart = req;
+        syncApptDomInPlace(stopKey, "", { flash: false, updatePill: false });
+        syncVoiceRecVisuals();
+        releaseNativeRecognizer(voiceEngine.nativeRec, "abort");
+        if (voiceEngine.teardownTimer) clearTimeout(voiceEngine.teardownTimer);
+        voiceEngine.teardownTimer = setTimeout(() => {
+          voiceEngine.teardownTimer = null;
+          if (voiceEngine.pendingStart === req) onNativeRecEnded(voiceEngine.nativeRec);
+        }, 280);
+        return;
+      }
+
+      // Enforce tiny 150ms post-onend cooldown so iOS AVAudioSession is 100% ready for next recording
+      const sinceEnd = Date.now() - voiceEngine.lastEndTs;
+      if (voiceEngine.lastEndTs > 0 && sinceEnd < 150) {
+        voiceEngine.pendingStart = req;
+        syncApptDomInPlace(stopKey, "", { flash: false, updatePill: false });
+        syncVoiceRecVisuals();
+        if (voiceEngine.cooldownTimer) clearTimeout(voiceEngine.cooldownTimer);
+        voiceEngine.cooldownTimer = setTimeout(() => {
+          voiceEngine.cooldownTimer = null;
+          if (voiceEngine.pendingStart === req) {
+            voiceEngine.pendingStart = null;
+            launchVoiceSession(req);
+          }
+        }, 150 - sinceEnd);
+        return;
+      }
+
+      // Native engine is 100% idle -> launch SYNCHRONOUSLY inside user tap gesture!
+      launchVoiceSession(req);
+    }
+
+    // Reset speech engine cleanly if user switches to Phone app (after tel: call) or backgrounds Safari
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (voiceRecState && voiceRecState.hasNewCapture) finalizeVoiceSession(voiceRecState, { stopMode: "abort" });
+        else stopActiveVoiceRec(true);
+      }
+    });
+    window.addEventListener("pagehide", () => {
+      stopActiveVoiceRec(true);
+    });
+
     function renderApptBarHtml(stop, { compact = false, isDone = false } = {}) {
       const val = state.apptMap.get(stop.key) || "";
-      const isRec = Boolean(voiceRecState && !voiceRecState.stopping && voiceRecState.stopKey === stop.key);
+      const activeKey = getActiveVoiceStopKey();
+      const isRec = Boolean(activeKey && activeKey === stop.key);
+      const isLive = isRec && isVoiceLiveReady(stop.key);
       const isFlashed = Boolean(apptFlashKey && apptFlashKey === stop.key);
       const disBtn = isDone ? ' tabindex="-1" aria-disabled="true"' : "";
       const disInp = isDone ? ' disabled tabindex="-1" aria-disabled="true"' : "";
       const cls = `appt-bar${compact ? " compact" : ""}${val ? " has-val" : ""}${isRec ? " is-recording" : ""}`;
       const ph = isRec
-        ? (compact ? "請講時間…" : "🎤 即時輸入中…請講時間（如十二點至十二點半）")
+        ? (compact ? (isLive ? "請講時間…" : "啟動中…") : (isLive ? "🎤 聆聽中…請講時間（即時輸入覆蓋）" : "🎤 正在開啟咪高峰…"))
         : (compact ? "12:00-12:30" : "約客時間 如 12:00-12:30");
-      const micTxt = isRec ? (compact ? "⏹" : "⏹ 聆聽中") : (compact ? "🎤" : "🎤 錄音");
+      const micTxt = isRec ? (compact ? "⏹" : (isLive ? "⏹ 聆聽中" : "⏹ 啟動中")) : (compact ? "🎤" : "🎤 錄音");
       const clrBtn = (val && !isDone)
         ? `<button type="button" class="appt-clear-btn" data-appt-clear="${htmlEsc(stop.key)}" aria-label="清除約客時間" title="清除">✕</button>`
         : "";
@@ -4999,7 +5448,6 @@
           cancelApptBlurRender();
           const sKey = inp.getAttribute("data-appt-input");
           prevValAtFocus = state.apptMap.get(sKey) || inp.value.trim();
-          // Auto-select existing time on focus so keyboard 🎤 dictation or typing immediately overwrites it
           if (inp.value) {
             setTimeout(() => {
               try { inp.select(); inp.setSelectionRange(0, inp.value.length); } catch (_e) {}
@@ -5009,21 +5457,18 @@
         inp.addEventListener("compositionstart", () => { isComposing = true; });
         inp.addEventListener("compositionend", () => { isComposing = false; });
 
-        // Instant real-time conversion & auto-overwrite for iPhone keyboard 🎤 dictation and typing
         inp.addEventListener("input", () => {
           if (liveConvertTimer) { clearTimeout(liveConvertTimer); liveConvertTimer = null; }
           if (isComposing || !state.baseModel || (isLockedFn && isLockedFn(inp))) return;
           const sKey = inp.getAttribute("data-appt-input");
-          if (voiceRecState && voiceRecState.stopKey === sKey) return;
+          if (getActiveVoiceStopKey() === sKey) return;
           const raw = inp.value.trim();
           if (!raw) return;
 
-          // If iOS keyboard dictation appended new speech onto old time (e.g. "12:00-12:30兩點至兩點半"), isolate ONLY the new speech!
           const newOnly = extractNewlyDictatedText(raw, prevValAtFocus);
           const appendedOntoOld = Boolean(prevValAtFocus && raw !== prevValAtFocus && raw.includes(prevValAtFocus) && newOnly !== raw);
           const parsed = parseSpokenTimeRange(newOnly);
 
-          // Instant overwrite immediately when a full time range (HH:MM-HH:MM) is detected from voice/Chinese/appended text
           if (isCompleteTimeRangeStr(parsed) && parsed !== raw && (appendedOntoOld || /[點時至到半骨刻搭踏字分\u4e00-\u9fff]/.test(newOnly) || /^\d{4}\s*[- ]?\s*\d{4}$/.test(newOnly))) {
             const hadOld = Boolean(prevValAtFocus && prevValAtFocus !== parsed);
             prevValAtFocus = parsed;
@@ -5031,7 +5476,6 @@
             return;
           }
 
-          // For single-time dictation appended onto old value (e.g. "12:00-12:30三點半"), auto-overwrite after short pause
           if (parsed && appendedOntoOld) {
             liveConvertTimer = setTimeout(() => {
               liveConvertTimer = null;
@@ -5051,7 +5495,7 @@
           if (liveConvertTimer) { clearTimeout(liveConvertTimer); liveConvertTimer = null; }
           if (!state.baseModel || (isLockedFn && isLockedFn(inp))) return;
           const sKey = inp.getAttribute("data-appt-input");
-          if (voiceRecState && voiceRecState.stopKey === sKey) return;
+          if (getActiveVoiceStopKey() === sKey) return;
           const raw = inp.value.trim();
           const prev = state.apptMap.get(sKey) || "";
           if (!raw) {
@@ -5373,10 +5817,13 @@
         el.truckChips.innerHTML = `<span style="font-size:13px;color:#64748b;padding:8px 0;">搵唔到符合「${htmlEsc(el.truckSearch.value)}」嘅車號</span>`;
         return;
       }
-      el.truckChips.innerHTML = list.map((t) =>
-        `<button type="button" class="truck-chip${t.truck === state.selectedTruck ? " active" : ""}" data-truck="${htmlEsc(t.truck)}">` +
-        `${t.hasDispDism ? `<span class="disp-dot"></span>` : ""}${htmlEsc(t.truck)} <span class="chip-sub">${t.stopCount}站·${t.asmTimeSum}</span></button>`
-      ).join("");
+      el.truckChips.innerHTML = list.map((t) => {
+        const cntLabel = (t.orderCount && t.orderCount > t.stopCount)
+          ? `${t.stopCount}站/${t.orderCount}單`
+          : `${t.stopCount}站`;
+        return `<button type="button" class="truck-chip${t.truck === state.selectedTruck ? " active" : ""}" data-truck="${htmlEsc(t.truck)}">` +
+          `${t.hasDispDism ? `<span class="disp-dot"></span>` : ""}${htmlEsc(t.truck)} <span class="chip-sub">${cntLabel}·${t.asmTimeSum}</span></button>`;
+      }).join("");
       el.truckChips.querySelectorAll(".truck-chip").forEach((b) => b.addEventListener("click", () => selectTruck(b.getAttribute("data-truck"))));
       const ac = el.truckChips.querySelector(".truck-chip.active");
       if (ac && ac.scrollIntoView) ac.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
@@ -5853,10 +6300,21 @@
       el.routeOmitNote.classList.toggle("hidden", !fullOmitNote);
 
       // Slot Filters
-      const slotCounts = new Map();
-      for (const s of orderedStops) slotCounts.set(s.slot, (slotCounts.get(s.slot) || 0) + 1);
-      const fBtns = [{ key: "ALL", label: `全部 (${orderedStops.length})` }]
-        .concat(base.slotOrder.map((sl) => ({ key: sl, label: `${base.slotPalMap.get(sl).zh} ${sl} (${slotCounts.get(sl) || 0})` })));
+      const slotStopCounts = new Map();
+      const slotOrderCounts = new Map();
+      let totalOrdersSum = 0;
+      for (const s of orderedStops) {
+        slotStopCounts.set(s.slot, (slotStopCounts.get(s.slot) || 0) + 1);
+        const oCnt = s.orders ? s.orders.length : 1;
+        slotOrderCounts.set(s.slot, (slotOrderCounts.get(s.slot) || 0) + oCnt);
+        totalOrdersSum += oCnt;
+      }
+      const fmtSlotCnt = (stCnt, ordCnt) => (ordCnt > stCnt ? `${stCnt}站/${ordCnt}單` : `${stCnt}`);
+      const fBtns = [{ key: "ALL", label: `全部 (${fmtSlotCnt(orderedStops.length, totalOrdersSum)})` }]
+        .concat(base.slotOrder.map((sl) => ({
+          key: sl,
+          label: `${base.slotPalMap.get(sl).zh} ${sl} (${fmtSlotCnt(slotStopCounts.get(sl) || 0, slotOrderCounts.get(sl) || 0)})`,
+        })));
       el.slotFilters.innerHTML = fBtns.map((b) =>
         `<button type="button" class="seg-btn${state.slotFilter === b.key ? " active" : ""}" data-slot="${htmlEsc(b.key)}">${htmlEsc(b.label)}</button>`
       ).join("");
