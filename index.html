@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0f2c4c" />
     <link rel="apple-touch-icon" href="IMG_0128.webp">
     <link rel="apple-touch-icon" href="IMG_0128.webp">
-  <title>派車表獨立分卡工具（v12.2 SR/ASA免點貨・點貨數量＋右滑退出・一鍵跳轉版）</title>
+  <title>派車表獨立分卡工具（v12.3 電話已打變灰・錄音約客時間・SR/ASA免點版）</title>
   <style>
     :root {
       --navy: #0f2c4c;
@@ -1143,6 +1143,191 @@
       font-family: inherit; cursor: pointer; touch-action: manipulation;
     }
     .m-pill-btn.call { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    /* ========= v12.3 Called Phone (Grey) & Voice Appointment Time Bar ========= */
+    .call-btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      vertical-align: middle;
+    }
+    .m-pill-btn.call.is-called,
+    .tbl-phone-btn.is-called,
+    .alt-phone-badge.is-called {
+      background: #e2e8f0 !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #64748b !important;
+    }
+    .call-reset-btn {
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+    }
+    .call-reset-btn:active { background: #e2e8f0; }
+    .call-reset-btn.sm {
+      width: 22px;
+      height: 22px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+    .mini-prog.appt {
+      background: #ede9fe;
+      color: #5b21b6;
+      border: 1px solid #c4b5fd;
+    }
+    .mini-prog.called-pill {
+      background: #e2e8f0;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+    .appt-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 10px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .appt-bar.has-val {
+      background: #f5f3ff;
+      border-color: #c4b5fd;
+    }
+    .appt-bar.is-recording {
+      background: #fef2f2;
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+    }
+    .appt-lbl {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #475569;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .appt-bar.has-val .appt-lbl { color: #5b21b6; }
+    .appt-bar.is-recording .appt-lbl { color: #b91c1c; }
+    .appt-bar input.appt-input {
+      flex: 1 1 110px;
+      min-width: 0;
+      min-height: 36px;
+      height: 36px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+    .appt-bar.has-val input.appt-input {
+      color: #5b21b6;
+      border-color: #c4b5fd;
+    }
+    .appt-mic-btn {
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1.5px solid #93c5fd;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .appt-mic-btn:active { transform: scale(0.95); }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+    }
+    .appt-mic-btn.recording {
+      background: #dc2626;
+      border-color: #b91c1c;
+      color: #ffffff;
+      animation: micPulse 1.15s infinite;
+    }
+    .appt-clear-btn {
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+    }
+    .appt-clear-btn:active { background: #e2e8f0; }
+    .appt-bar.compact {
+      margin: 5px 0 0;
+      padding: 3px 4px;
+      gap: 3px;
+      width: 100%;
+      flex-wrap: wrap;
+      justify-content: center;
+      border-width: 1px;
+      border-radius: 7px;
+    }
+    .appt-bar.compact .appt-lbl { display: none; }
+    .appt-bar.compact input.appt-input {
+      flex: 1 1 62px;
+      height: 26px;
+      min-height: 26px;
+      padding: 2px 4px;
+      font-size: 11.5px;
+      text-align: center;
+    }
+    .appt-bar.compact .appt-mic-btn {
+      min-height: 26px;
+      height: 26px;
+      padding: 0 6px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+    .appt-bar.compact .appt-clear-btn {
+      width: 22px;
+      height: 22px;
+      font-size: 11px;
+      border-radius: 6px;
+    }
+    .done-tools-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
     .badge-disp {
       display: inline-flex; align-items: center; min-height: 32px; padding: 3px 9px;
       border-radius: 8px; font-size: 12px; font-weight: 800;
@@ -1906,8 +2091,8 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1>派車表獨立分卡工具（v12.2 SR/ASA免點貨・點貨數量＋右滑退出・一鍵跳轉版）</h1>
-        <p>@排單路線優化 → 全程路線需時 → 當前定位去 #1 路程需時 → 自選單至單需時 → 上貨／落貨點選 → 拖動排序</p>
+        <h1>派車表獨立分卡工具（v12.3 電話已打變灰・錄音約客時間・SR/ASA免點版）</h1>
+        <p>@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
         <span class="privacy-badge">本機離線處理・唔會上傳</span>
@@ -1952,6 +2137,7 @@
             <li><strong>出車點貨（SR／ASA 自動免點＋數量輸入＋右滑退出）</strong>：<strong>SR 開頭單號</strong>（收貨無需上貨）及 <strong>ASA 單</strong>（貨在客人家中、無需送貨）會自動標示免點貨並<strong>唔列入點貨清單</strong>（若為 <strong>ASD+ASA</strong> 換貨送新件仍會保留點貨）；其餘貨品右邊設有數量輸入框（如 <strong>0/3</strong>、<strong>0/1</strong>）同 <strong>「點貨」</strong> 按鈕，點貨面板亦支援<strong>從左往右滑退出</strong>。</li>
             <li><strong>落貨核對（綠剔）</strong>：貨品名前有小方格，到客後落完貨撳一下即顯示 <strong>綠剔</strong>，確保無漏落貨。</li>
             <li><strong>單張專注模式</strong>：直接<strong>點擊任何一張未完成嘅單</strong>，即刻進入精簡貨品列表，專心核對當前單嘅地址、電話、地圖同貨物（支援上/下一單切換，以及<strong>從左往右滑退出專注</strong>）。</li>
+            <li><strong>一鍵打電話防重覆＋錄音記約客時間</strong>：撳電話按鈕致電後會自動<strong>變灰色並顯示「✓ 已打」</strong>（旁邊 ↺ 可重設，仍可再撳重撥）；每張單均設有 <strong>🎤 錄音</strong> 約客時間欄，講粵語（如「十二點至十二點半」、「兩點半到三點」、「兩點搭三至兩點搭九」）即自動轉換成 <strong>12:00-12:30</strong> 格式，亦可直接手動或鍵盤語音輸入。</li>
             <li><strong>一鍵快速跳轉</strong>：右下角設有 <strong>⬆️（一鍵回 #1）</strong> 同 <strong>⬇️（一鍵跳至已完成單位置）</strong>，單多時隨時秒速跳轉。</li>
             <li><strong>完成自動置底＋英文地址譯址</strong>：點選完成方格顯示 <strong>綠剔 ✅</strong> 後，全單會灰掉鎖定並<strong>自動順序移去最下方</strong>，唔再頂住未送嘅單；取消綠剔即刻<strong>復位返去原本位置</strong>。含英文地址會自動喺括號附上中文譯址。</li>
           </ol>
@@ -2048,7 +2234,10 @@
 
       <div class="done-tools">
         <span id="doneProgressText"></span>
-        <button id="resetDoneBtn" type="button" class="link-btn hidden">解除全部綠剔</button>
+        <div class="done-tools-actions">
+          <button id="resetCalledBtn" type="button" class="link-btn hidden">重設已打標記</button>
+          <button id="resetDoneBtn" type="button" class="link-btn hidden">解除全部綠剔</button>
+        </div>
       </div>
 
       <div id="previewRoot" class="mode-cards">
@@ -3587,7 +3776,7 @@
       "單件\n安裝時間", "本單總\n安裝時間", "備註",
     ];
 
-    function buildWorksheetXml(baseModel, orderedStops, doneSet, styles, isFirstSheet) {
+    function buildWorksheetXml(baseModel, orderedStops, doneSet, styles, isFirstSheet, apptMap = null) {
       const fHdr = styles.addFont({ size: 10.5, bold: true, color: "FFFFFFFF" });
       const fBody = styles.addFont({ size: 10, color: "FF111827" });
       const fBold = styles.addFont({ size: 10, bold: true, color: "FF0F172A" });
@@ -3756,8 +3945,10 @@
         }
 
         const sTop = stopRowObjs.get(stopStartR);
+        const apptTxt = apptMap && apptMap.get(stop.key) ? String(apptMap.get(stop.key)).trim() : "";
+        const slotCellVal = apptTxt ? `${stop.slot}\n約 ${apptTxt}` : stop.slot;
         sTop.cells.get(0).type = "str"; sTop.cells.get(0).val = stopLabel;
-        sTop.cells.get(1).type = "str"; sTop.cells.get(1).val = stop.slot;
+        sTop.cells.get(1).type = "str"; sTop.cells.get(1).val = slotCellVal;
         sTop.cells.get(2).type = "str"; sTop.cells.get(2).val = stop.phone;
         sTop.cells.get(3).type = "str"; sTop.cells.get(3).val = stop.addrFull;
         sTop.cells.get(4).type = "str"; sTop.cells.get(4).val = stop.mapUrl ? "地圖" : "—";
@@ -3776,6 +3967,7 @@
         const needMaxH = Math.max(
           estimateLines(stop.addrFull, COL_WIDTHS[3]) * 15.5 + 11,
           estimateLines(stopLabel, COL_WIDTHS[0]) * 15.5 + 11,
+          estimateLines(slotCellVal, COL_WIDTHS[1]) * 15.5 + 11,
           estimateLines(stop.dispText, COL_WIDTHS[5]) * 15.5 + 10
         );
         if (stopH < needMaxH) {
@@ -3847,8 +4039,8 @@
 
     async function buildXlsxBlob(exportItems, fileName) {
       const styles = new StyleRegistry(), usedNames = new Set();
-      const sheets = exportItems.map(({ baseModel, orderedStops, doneSet }, i) => {
-        const built = buildWorksheetXml(baseModel, orderedStops, doneSet, styles, i === 0);
+      const sheets = exportItems.map(({ baseModel, orderedStops, doneSet, apptMap }, i) => {
+        const built = buildWorksheetXml(baseModel, orderedStops, doneSet, styles, i === 0, apptMap);
         return { name: sanitizeSheetName(baseModel.truck, usedNames), xml: built.xml, relsXml: built.relsXml, idx: i + 1 };
       });
       const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
@@ -3916,6 +4108,8 @@
     const STORAGE_UNLD_PFX  = "dispatch_v6_unloaded_";
     const STORAGE_LOAD_PFX  = "dispatch_v6_loaded_";
     const STORAGE_LOADQTY_PFX = "dispatch_v12_loadqty_";
+    const STORAGE_CALLED_PFX  = "dispatch_v12_called_";
+    const STORAGE_APPT_PFX    = "dispatch_v12_appt_";
     const STORAGE_AUTO_REOPT = "dispatch_v8_auto_reopt";
     const isLikelyMobile = window.innerWidth <= 900 || /iPhone|iPod|Android/i.test(navigator.userAgent || "");
     const SUPPORTS_FILE_SHARE = canNativeShareFile();
@@ -3942,6 +4136,8 @@
       unloadedSet: new Set(),  // itemKeys (green checkmark 已落貨)
       loadedSet: new Set(),    // itemKeys (red checkmark 點貨)
       loadedQtyMap: new Map(), // itemKey -> loaded count (number)
+      calledSet: new Set(),    // callKeys: stopKey__phoneDigits (greyed once dialed)
+      apptMap: new Map(),      // stopKey -> appointment time string (e.g. "12:00-12:30")
       focusStopKey: null,
       stockModalOpen: false,
       stockFilter: "ALL",      // "ALL" | "TODO" | "DONE"
@@ -3997,6 +4193,7 @@
       viewTableBtn: document.getElementById("viewTableBtn"),
       doneProgressText: document.getElementById("doneProgressText"),
       resetDoneBtn: document.getElementById("resetDoneBtn"),
+      resetCalledBtn: document.getElementById("resetCalledBtn"),
       previewRoot: document.getElementById("previewRoot"),
       excelBoard: document.getElementById("excelBoard"),
       mobileCards: document.getElementById("mobileCards"),
@@ -4040,9 +4237,23 @@
     const unldKey = (m) => `${STORAGE_UNLD_PFX}${m.serviceDate || "nodate"}_${m.truck}`;
     const loadKey = (m) => `${STORAGE_LOAD_PFX}${m.serviceDate || "nodate"}_${m.truck}`;
     const loadQtyKey = (m) => `${STORAGE_LOADQTY_PFX}${m.serviceDate || "nodate"}_${m.truck}`;
+    const calledKey = (m) => `${STORAGE_CALLED_PFX}${m.serviceDate || "nodate"}_${m.truck}`;
+    const apptKey = (m) => `${STORAGE_APPT_PFX}${m.serviceDate || "nodate"}_${m.truck}`;
 
     function loadTruckPrefs(model) {
+      stopActiveVoiceRec(true);
       try { state.doneSet = new Set(JSON.parse(safeStorageGet(doneKey(model)) || "[]")); } catch (_e) { state.doneSet = new Set(); }
+      try { state.calledSet = new Set(JSON.parse(safeStorageGet(calledKey(model)) || "[]")); } catch (_e) { state.calledSet = new Set(); }
+      state.apptMap = new Map();
+      try {
+        const rawAppt = JSON.parse(safeStorageGet(apptKey(model)) || "{}");
+        if (rawAppt && typeof rawAppt === "object") {
+          for (const [k, v] of Object.entries(rawAppt)) {
+            const tv = String(v || "").trim();
+            if (tv) state.apptMap.set(k, tv);
+          }
+        }
+      } catch (_e) { state.apptMap = new Map(); }
       try { state.unloadedSet = new Set(JSON.parse(safeStorageGet(unldKey(model)) || "[]")); } catch (_e) { state.unloadedSet = new Set(); }
       try { state.loadedSet = new Set(JSON.parse(safeStorageGet(loadKey(model)) || "[]")); } catch (_e) { state.loadedSet = new Set(); }
       state.loadedQtyMap = new Map();
@@ -4093,6 +4304,500 @@
     }
 
     function saveDoneSet() { if (state.baseModel) safeStorageSet(doneKey(state.baseModel), JSON.stringify(Array.from(state.doneSet))); }
+    function saveCalledSet() { if (state.baseModel) safeStorageSet(calledKey(state.baseModel), JSON.stringify(Array.from(state.calledSet))); }
+    function saveApptMap() { if (state.baseModel) safeStorageSet(apptKey(state.baseModel), JSON.stringify(Object.fromEntries(state.apptMap))); }
+
+    // ===================== v12.3 Call Tracking (Grey When Dialed) =====================
+    function makeCallKey(stopKey, rawDigits) {
+      const d = String(rawDigits || "").replace(/\D/g, "");
+      return `${stopKey}__${d || "main"}`;
+    }
+
+    function isStopAnyPhoneCalled(stop) {
+      if (!stop) return false;
+      if (stop.telUrl && state.calledSet.has(makeCallKey(stop.key, stop.phone))) return true;
+      for (const p of (stop.altPhones || [])) {
+        if (state.calledSet.has(makeCallKey(stop.key, p.short8))) return true;
+      }
+      return false;
+    }
+
+    function renderPhoneBtnHtml(stop, { digits, label, variant = "card", isDone = false, isAlt = false }) {
+      const cleanD = String(digits || "").replace(/\D/g, "");
+      if (!cleanD) return "";
+      const cKey = makeCallKey(stop.key, cleanD);
+      const isCalled = state.calledSet.has(cKey);
+      const disAttr = isDone ? ' tabindex="-1" aria-disabled="true"' : "";
+      const resetBtn = (isCalled && !isDone)
+        ? `<button type="button" class="call-reset-btn${variant === "tbl" ? " sm" : ""}" data-uncall-key="${htmlEsc(cKey)}" title="取消已打標記" aria-label="取消已打標記">↺</button>`
+        : "";
+      if (variant === "tbl") {
+        const cls = isAlt
+          ? `alt-phone-badge${isCalled ? " is-called" : ""}`
+          : `tbl-phone-btn${isCalled ? " is-called" : ""}`;
+        const txt = isCalled
+          ? (isAlt ? `✓ 已打 ${htmlEsc(label)}` : `✓ ${htmlEsc(label)}`)
+          : (isAlt ? `另附 ${htmlEsc(label)}` : `📞 ${htmlEsc(label)}`);
+        return `<span class="call-btn-group"><a class="${cls}" href="tel:${htmlEsc(cleanD)}" data-call-key="${htmlEsc(cKey)}" data-call-label="${htmlEsc(label)}"${disAttr}>${txt}</a>${resetBtn}</span>`;
+      }
+      const prefix = isCalled ? (isAlt ? "✓ 已打 另附 " : "✓ 已打 ") : (isAlt ? "📞 另附 " : "📞 ");
+      return `<span class="call-btn-group"><a class="m-pill-btn call${isCalled ? " is-called" : ""}" href="tel:${htmlEsc(cleanD)}" data-call-key="${htmlEsc(cKey)}" data-call-label="${htmlEsc(label)}"${disAttr}>${prefix}${htmlEsc(label)}</a>${resetBtn}</span>`;
+    }
+
+    let callRenderTimer = null;
+    function bindCallButtons(container) {
+      container.querySelectorAll("[data-call-key]").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const cKey = link.getAttribute("data-call-key");
+          if (!cKey) return;
+          const card = link.closest("[data-stop-card]");
+          if (card && card.classList.contains("is-done-card")) { e.preventDefault(); return; }
+          if (!state.calledSet.has(cKey)) {
+            state.calledSet.add(cKey);
+            saveCalledSet();
+            link.classList.add("is-called");
+            // Defer full re-render so iOS Safari finishes triggering native tel: dialer first!
+            if (callRenderTimer) clearTimeout(callRenderTimer);
+            callRenderTimer = setTimeout(() => {
+              callRenderTimer = null;
+              renderResultPanel();
+            }, 380);
+          }
+        });
+      });
+      container.querySelectorAll("[data-uncall-key]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const cKey = btn.getAttribute("data-uncall-key");
+          if (!cKey) return;
+          state.calledSet.delete(cKey);
+          saveCalledSet();
+          renderResultPanel();
+          showToast("已重設為未致電（藍色）");
+        });
+      });
+    }
+
+    // ===================== v12.3 Spoken Cantonese/Chinese Time Parser & Voice Recorder =====================
+    function zhNumToInt(str) {
+      const s = String(str || "").trim();
+      if (!s) return NaN;
+      if (/^\d+$/.test(s)) return parseInt(s, 10);
+      const dMap = { "零": 0, "〇": 0, "一": 1, "二": 2, "兩": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9 };
+      if (s === "十") return 10;
+      if (s.includes("十")) {
+        const parts = s.split("十");
+        const tens = parts[0] === "" ? 1 : (dMap[parts[0]] !== undefined ? dMap[parts[0]] : parseInt(parts[0], 10));
+        const ones = parts[1] === "" ? 0 : (dMap[parts[1]] !== undefined ? dMap[parts[1]] : parseInt(parts[1], 10));
+        if (Number.isFinite(tens) && Number.isFinite(ones)) return tens * 10 + ones;
+        return NaN;
+      }
+      if (s.length === 1 && dMap[s] !== undefined) return dMap[s];
+      let acc = "";
+      for (const ch of s) {
+        if (dMap[ch] !== undefined) acc += String(dMap[ch]);
+        else if (/\d/.test(ch)) acc += ch;
+        else return NaN;
+      }
+      return acc ? parseInt(acc, 10) : NaN;
+    }
+
+    function normalizeSpokenTimeText(raw) {
+      let s = String(raw || "").trim();
+      if (!s) return "";
+      s = s.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+      s = s.replace(/[：]/g, ":").replace(/[－—–～~]/g, "-").replace(/[．。]/g, " ");
+      s = s.replace(/\d{5,}/g, " ");
+      s = s.replace(/点/g, "點").replace(/钟/g, "鐘").replace(/两/g, "兩").replace(/个/g, "個").replace(/时/g, "時");
+      s = s.replace(/點鐘/g, "點").replace(/點整/g, "點").replace(/點正/g, "點");
+      return s;
+    }
+
+    function parseMinutesPart(minRaw) {
+      const m = String(minRaw || "").trim();
+      if (!m) return 0;
+      if (m === "半") return 30;
+      if (/^(?:一|1)個?骨$/.test(m) || /^(?:一|1)刻$/.test(m)) return 15;
+      if (/^(?:三|3)個?骨$/.test(m) || /^(?:三|3)刻$/.test(m)) return 45;
+      const mDa = m.match(/^(?:搭|踏)([零〇一二兩三四五六七八九十\d]+)$/);
+      if (mDa) {
+        const n = zhNumToInt(mDa[1]);
+        if (n >= 1 && n <= 11) return n * 5;
+      }
+      const mZi = m.match(/^([一二兩三四五六七八九十\d]+)個?字$/);
+      if (mZi) {
+        const n = zhNumToInt(mZi[1]);
+        if (n >= 1 && n <= 11) return n * 5;
+      }
+      const mZero = m.match(/^[零〇]([一二兩三四五六七八九\d])分?$/);
+      if (mZero) {
+        const n = zhNumToInt(mZero[1]);
+        if (n >= 0 && n <= 9) return n;
+      }
+      const mFen = m.match(/^([零〇一二兩三四五六七八九十\d]+)分$/);
+      if (mFen) {
+        const n = zhNumToInt(mFen[1]);
+        if (n >= 0 && n <= 59) return n;
+      }
+      if (/^\d{2}$/.test(m) || /十/.test(m)) {
+        const n = zhNumToInt(m);
+        if (n >= 0 && n <= 59) return n;
+      }
+      if (/^[一二兩三四五六七八九1-9]$/.test(m)) {
+        const n = zhNumToInt(m);
+        if (n >= 1 && n <= 11) return n * 5;
+      }
+      return NaN;
+    }
+
+    function adjustDeliveryHour(h, periodHint, prevHour) {
+      if (!Number.isFinite(h) || h < 0 || h > 23) return h;
+      if (periodHint === "am") return h === 12 ? 0 : h;
+      if (periodHint === "pm") return (h >= 1 && h <= 11) ? h + 12 : h;
+      if (h >= 1 && h <= 8) return h + 12;
+      if (prevHour !== null && h >= 1 && h <= 11 && h < prevHour && (h + 12) >= prevHour && (h + 12) <= 23) {
+        return h + 12;
+      }
+      return h;
+    }
+
+    function fmtHHMM(h, m) {
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function parseSpokenTimeRange(raw) {
+      const s = normalizeSpokenTimeText(raw);
+      if (!s) return "";
+      const numTok = "(?:\\d{1,2}|[零〇一二兩三四五六七八九十]{1,3})";
+      const minTok =
+        "(?:半" +
+        "|(?:一|1|三|3)個?骨" +
+        "|(?:一|1|三|3)刻" +
+        "|(?:搭|踏)(?:1[01]|[1-9]|十[一]?|[一二兩三四五六七八九])" +
+        "|(?:1[01]|[1-9]|十[一]?|[一二兩三四五六七八九])個?字" +
+        "|[零〇]?[一二兩三四五六七八九十\\d]{1,3}分" +
+        "|[零〇][一二兩三四五六七八九\\d](?![點時])" +
+        "|(?:[0-5]\\d)(?![點時\\d])" +
+        "|(?:[一二兩三四五]?十[一二兩三四五六七八九]?)(?![點時])" +
+        "|[一二兩三四五六七八九1-9](?![點時\\d十])" +
+        ")";
+      const periodTok = "(上午|朝早|早上|凌晨|中午|下午|晏晝|傍晚|晚上|夜晚|晚黑)";
+      const sepTok = "(?:至|到|去到|-|\\bto\\b)";
+      const tokenRe = new RegExp(
+        `(?:${periodTok}\\s*)?` +
+        `(?:` +
+          `(\\d{1,2})\\s*:\\s*(\\d{2})` +
+          `|([01]\\d|2[0-3])([0-5]\\d)(?!\\d)` +
+          `|(${numTok})\\s*[點時]\\s*(${minTok})?` +
+        `)`,
+        "gi"
+      );
+
+      const found = [];
+      let m;
+      while ((m = tokenRe.exec(s)) !== null) {
+        if (m[4] !== undefined && m.index > 0 && /\d/.test(s[m.index - 1])) continue;
+        const pTxt = m[1] || "";
+        const pHint = /^(上午|朝早|早上|凌晨)$/.test(pTxt) ? "am"
+          : /^(下午|晏晝|傍晚|晚上|夜晚|晚黑)$/.test(pTxt) ? "pm" : "";
+        let h = NaN, mn = 0;
+        if (m[2] !== undefined) {
+          h = parseInt(m[2], 10);
+          mn = parseInt(m[3], 10);
+        } else if (m[4] !== undefined) {
+          h = parseInt(m[4], 10);
+          mn = parseInt(m[5], 10);
+        } else if (m[6] !== undefined) {
+          h = zhNumToInt(m[6]);
+          mn = m[7] ? parseMinutesPart(m[7]) : 0;
+        }
+        if (Number.isFinite(h) && h >= 0 && h <= 23 && Number.isFinite(mn) && mn >= 0 && mn <= 59) {
+          const prevH = found.length ? found[found.length - 1].h : null;
+          const adjH = adjustDeliveryHour(h, pHint, prevH);
+          found.push({ h: adjH, m: mn, start: m.index, end: m.index + m[0].length, pHint });
+        }
+      }
+
+      if (found.length >= 2) {
+        return `${fmtHHMM(found[0].h, found[0].m)}-${fmtHHMM(found[1].h, found[1].m)}`;
+      }
+      if (found.length === 1) {
+        const t0 = found[0];
+        const before = s.slice(0, t0.start);
+        const after = s.slice(t0.end);
+        const mPre = before.match(new RegExp(`(?:${periodTok}\\s*)?(${numTok})\\s*${sepTok}\\s*$`, "i"));
+        if (mPre) {
+          const pHint = /^(上午|朝早|早上|凌晨)$/.test(mPre[1] || "") ? "am"
+            : /^(下午|晏晝|傍晚|晚上|夜晚|晚黑)$/.test(mPre[1] || "") ? "pm" : "";
+          const hPre = zhNumToInt(mPre[2]);
+          if (Number.isFinite(hPre) && hPre >= 0 && hPre <= 23) {
+            return `${fmtHHMM(adjustDeliveryHour(hPre, pHint, null), 0)}-${fmtHHMM(t0.h, t0.m)}`;
+          }
+        }
+        if (new RegExp(`^\\s*${sepTok}\\s*半(?![個])`, "i").test(after)) {
+          return `${fmtHHMM(t0.h, t0.m)}-${fmtHHMM(t0.h, 30)}`;
+        }
+        const mAft = after.match(new RegExp(`^\\s*${sepTok}\\s*(?:${periodTok}\\s*)?(${numTok})(半)?`, "i"));
+        if (mAft) {
+          const pHint = /^(上午|朝早|早上|凌晨)$/.test(mAft[1] || "") ? "am"
+            : /^(下午|晏晝|傍晚|晚上|夜晚|晚黑)$/.test(mAft[1] || "") ? "pm" : "";
+          const hAft = zhNumToInt(mAft[2]);
+          const mMin = mAft[3] ? 30 : 0;
+          if (Number.isFinite(hAft) && hAft >= 0 && hAft <= 23) {
+            return `${fmtHHMM(t0.h, t0.m)}-${fmtHHMM(adjustDeliveryHour(hAft, pHint, t0.h), mMin)}`;
+          }
+        }
+        return fmtHHMM(t0.h, t0.m);
+      }
+
+      const mBare = s.match(new RegExp(`(?:${periodTok}\\s*)?(${numTok})\\s*${sepTok}\\s*(?:${periodTok}\\s*)?(${numTok})`, "i"));
+      if (mBare) {
+        const p1 = /^(上午|朝早|早上|凌晨)$/.test(mBare[1] || "") ? "am" : (/^(下午|晏晝|傍晚|晚上|夜晚|晚黑)$/.test(mBare[1] || "") ? "pm" : "");
+        const p2 = /^(上午|朝早|早上|凌晨)$/.test(mBare[3] || "") ? "am" : (/^(下午|晏晝|傍晚|晚上|夜晚|晚黑)$/.test(mBare[3] || "") ? "pm" : "");
+        const h1 = zhNumToInt(mBare[2]), h2 = zhNumToInt(mBare[4]);
+        if (Number.isFinite(h1) && h1 >= 0 && h1 <= 23 && Number.isFinite(h2) && h2 >= 0 && h2 <= 23) {
+          const a1 = adjustDeliveryHour(h1, p1, null);
+          const a2 = adjustDeliveryHour(h2, p2, a1);
+          return `${fmtHHMM(a1, 0)}-${fmtHHMM(a2, 0)}`;
+        }
+      }
+      return "";
+    }
+
+    let voiceRecState = null;
+    let apptBlurRenderTimer = null;
+
+    function cancelApptBlurRender() {
+      if (apptBlurRenderTimer) { clearTimeout(apptBlurRenderTimer); apptBlurRenderTimer = null; }
+    }
+
+    function syncVoiceRecVisuals() {
+      const activeKey = voiceRecState ? voiceRecState.stopKey : "";
+      document.querySelectorAll("[data-appt-bar]").forEach((bar) => {
+        const k = bar.getAttribute("data-appt-bar");
+        const isRec = Boolean(activeKey && k === activeKey);
+        bar.classList.toggle("is-recording", isRec);
+        const btn = bar.querySelector("[data-appt-mic]");
+        if (btn) {
+          btn.classList.toggle("recording", isRec);
+          const isCmp = bar.classList.contains("compact");
+          btn.textContent = isRec ? (isCmp ? "⏹" : "⏹ 聆聽中") : (isCmp ? "🎤" : "🎤 錄音");
+        }
+      });
+    }
+
+    function stopActiveVoiceRec(silent = false) {
+      if (!voiceRecState) return;
+      const cur = voiceRecState;
+      voiceRecState = null;
+      if (cur.timer) clearTimeout(cur.timer);
+      try { if (silent) cur.rec.abort(); else cur.rec.stop(); } catch (_e) {}
+      syncVoiceRecVisuals();
+    }
+
+    function commitApptValue(stopKey, rawText, fromVoice = false) {
+      if (!state.baseModel) return;
+      const trimmed = String(rawText || "").trim();
+      if (!trimmed) {
+        state.apptMap.delete(stopKey);
+        saveApptMap();
+        renderResultPanel();
+        return;
+      }
+      const parsed = parseSpokenTimeRange(trimmed);
+      const finalVal = parsed || trimmed;
+      state.apptMap.set(stopKey, finalVal);
+      saveApptMap();
+      renderResultPanel();
+      const st = state.baseModel.stopMap.get(stopKey);
+      const seqTxt = st ? `#${st.seqNo} ` : "";
+      if (fromVoice) {
+        showToast(parsed ? `🎤 已轉換 ${seqTxt}約客時間：${finalVal}` : `🎤 已記錄 ${seqTxt}：${finalVal}`);
+      } else if (parsed && parsed !== trimmed) {
+        showToast(`已自動格式化 ${seqTxt}約客時間：${finalVal}`);
+      }
+    }
+
+    function toggleApptVoiceRecord(stopKey, barEl) {
+      cancelApptBlurRender();
+      if (voiceRecState && voiceRecState.stopKey === stopKey) {
+        stopActiveVoiceRec(false);
+        return;
+      }
+      if (voiceRecState) stopActiveVoiceRec(true);
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        const inp = barEl ? barEl.querySelector(".appt-input") : null;
+        if (inp) { inp.focus(); }
+        showToast("此瀏覽器唔支援網頁錄音，請直接撳輸入框用鍵盤🎤語音輸入（會自動轉 12:00-12:30）");
+        return;
+      }
+
+      try {
+        const rec = new SpeechRec();
+        rec.lang = "zh-HK";
+        rec.interimResults = true;
+        rec.continuous = false;
+        rec.maxAlternatives = 3;
+
+        const session = { stopKey, rec, committed: false, lastTranscript: "", timer: null };
+        voiceRecState = session;
+        syncVoiceRecVisuals();
+        try { if (navigator.vibrate) navigator.vibrate(10); } catch (_e) {}
+        showToast("🎤 請講出約客時間（例：十二點至十二點半）");
+
+        session.timer = setTimeout(() => {
+          if (voiceRecState === session) {
+            try { rec.stop(); } catch (_e) {}
+          }
+        }, 9000);
+
+        rec.onresult = (e) => {
+          if (voiceRecState !== session) return;
+          let interimTxt = "";
+          let finalRes = null;
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const res = e.results[i];
+            if (res.isFinal) finalRes = res;
+            else interimTxt += (res[0] ? res[0].transcript : "");
+          }
+          const previewTxt = finalRes && finalRes[0] ? finalRes[0].transcript : interimTxt;
+          if (previewTxt) {
+            session.lastTranscript = previewTxt;
+            const escKey = (window.CSS && CSS.escape) ? CSS.escape(stopKey) : stopKey.replace(/["\\]/g, "\\$&");
+            document.querySelectorAll(`[data-appt-input="${escKey}"]`).forEach((inp) => {
+              inp.value = parseSpokenTimeRange(previewTxt) || previewTxt;
+            });
+          }
+          if (finalRes && !session.committed) {
+            let bestRaw = finalRes[0] ? finalRes[0].transcript : "";
+            for (let a = 0; a < finalRes.length; a++) {
+              const cand = finalRes[a] ? finalRes[a].transcript : "";
+              if (parseSpokenTimeRange(cand)) { bestRaw = cand; break; }
+            }
+            session.committed = true;
+            if (session.timer) clearTimeout(session.timer);
+            voiceRecState = null;
+            try { rec.stop(); } catch (_e) {}
+            commitApptValue(stopKey, bestRaw, true);
+          }
+        };
+
+        rec.onerror = (e) => {
+          if (voiceRecState !== session) return;
+          if (session.timer) clearTimeout(session.timer);
+          voiceRecState = null;
+          syncVoiceRecVisuals();
+          const code = e && e.error ? e.error : "";
+          if (code === "not-allowed" || code === "service-not-allowed") {
+            showToast("請允許咪高峰／語音識別權限，或改用輸入框鍵盤🎤輸入");
+          } else if (code === "no-speech") {
+            showToast("未聽到聲音，請再撳🎤講出時間");
+          } else if (code !== "aborted") {
+            showToast("語音識別中斷，可再試或手動輸入時間");
+          }
+        };
+
+        rec.onend = () => {
+          if (session.timer) clearTimeout(session.timer);
+          const wasActive = voiceRecState === session;
+          if (wasActive) voiceRecState = null;
+          syncVoiceRecVisuals();
+          if (!session.committed && session.lastTranscript) {
+            session.committed = true;
+            commitApptValue(stopKey, session.lastTranscript, true);
+          }
+        };
+
+        rec.start();
+      } catch (_err) {
+        voiceRecState = null;
+        syncVoiceRecVisuals();
+        const inp = barEl ? barEl.querySelector(".appt-input") : null;
+        if (inp) inp.focus();
+        showToast("無法啟動語音錄音，請改用鍵盤🎤或手動輸入");
+      }
+    }
+
+    function renderApptBarHtml(stop, { compact = false, isDone = false } = {}) {
+      const val = state.apptMap.get(stop.key) || "";
+      const isRec = Boolean(voiceRecState && voiceRecState.stopKey === stop.key);
+      const disBtn = isDone ? ' tabindex="-1" aria-disabled="true"' : "";
+      const disInp = isDone ? ' disabled tabindex="-1" aria-disabled="true"' : "";
+      const cls = `appt-bar${compact ? " compact" : ""}${val ? " has-val" : ""}${isRec ? " is-recording" : ""}`;
+      const ph = compact ? "12:00-12:30" : "約客時間 如 12:00-12:30";
+      const micTxt = isRec ? (compact ? "⏹" : "⏹ 聆聽中") : (compact ? "🎤" : "🎤 錄音");
+      const clrBtn = (val && !isDone)
+        ? `<button type="button" class="appt-clear-btn" data-appt-clear="${htmlEsc(stop.key)}" aria-label="清除約客時間" title="清除">✕</button>`
+        : "";
+      return `<div class="${cls}" data-appt-bar="${htmlEsc(stop.key)}">` +
+        `<span class="appt-lbl">🕒 約客</span>` +
+        `<input type="text" class="appt-input" data-appt-input="${htmlEsc(stop.key)}" value="${htmlEsc(val)}" placeholder="${ph}" autocomplete="off"${disInp} />` +
+        `<button type="button" class="appt-mic-btn${isRec ? " recording" : ""}" data-appt-mic="${htmlEsc(stop.key)}" aria-label="錄音轉換約客時間"${disBtn}>${micTxt}</button>` +
+        clrBtn +
+      `</div>`;
+    }
+
+    function bindApptControls(container, isLockedFn) {
+      container.querySelectorAll("[data-appt-bar]").forEach((bar) => {
+        bar.addEventListener("click", (e) => e.stopPropagation());
+      });
+      container.querySelectorAll("[data-appt-input]").forEach((inp) => {
+        inp.addEventListener("click", (e) => e.stopPropagation());
+        inp.addEventListener("mousedown", (e) => e.stopPropagation());
+        inp.addEventListener("focus", () => cancelApptBlurRender());
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); inp.blur(); }
+        });
+        inp.addEventListener("blur", () => {
+          if (!state.baseModel || (isLockedFn && isLockedFn(inp))) return;
+          const sKey = inp.getAttribute("data-appt-input");
+          if (voiceRecState && voiceRecState.stopKey === sKey) return;
+          const raw = inp.value.trim();
+          const prev = state.apptMap.get(sKey) || "";
+          if (!raw) {
+            if (!prev) return;
+            state.apptMap.delete(sKey);
+            saveApptMap();
+          } else {
+            const parsed = parseSpokenTimeRange(raw);
+            const finalVal = parsed || raw;
+            inp.value = finalVal;
+            if (finalVal === prev) return;
+            state.apptMap.set(sKey, finalVal);
+            saveApptMap();
+            if (parsed && parsed !== raw) showToast(`已轉換約客時間：${finalVal}`);
+          }
+          cancelApptBlurRender();
+          apptBlurRenderTimer = setTimeout(() => {
+            apptBlurRenderTimer = null;
+            if (document.activeElement && document.activeElement.classList.contains("appt-input")) return;
+            renderResultPanel();
+          }, 180);
+        });
+      });
+      container.querySelectorAll("[data-appt-mic]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (isLockedFn && isLockedFn(btn)) return;
+          const sKey = btn.getAttribute("data-appt-mic");
+          toggleApptVoiceRecord(sKey, btn.closest("[data-appt-bar]"));
+        });
+      });
+      container.querySelectorAll("[data-appt-clear]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (isLockedFn && isLockedFn(btn)) return;
+          const sKey = btn.getAttribute("data-appt-clear");
+          state.apptMap.delete(sKey);
+          saveApptMap();
+          renderResultPanel();
+          showToast("已清除約客時間");
+        });
+      });
+    }
     function saveUnloadedSet() { if (state.baseModel) safeStorageSet(unldKey(state.baseModel), JSON.stringify(Array.from(state.unloadedSet))); }
     function itemNeedsLoad(it) {
       return Boolean(it && it.needsLoad !== false && !it.noLoadReason);
@@ -4325,8 +5030,9 @@
     }
 
     function buildStopCopyText(stop) {
+      const apptStr = state.apptMap.get(stop.key) || "";
       const lines = [
-        `【#${stop.seqNo}｜${stop.slotZh}】${stop.slot}｜電話：${stop.phone}`,
+        `【#${stop.seqNo}｜${stop.slotZh}】${stop.slot}${apptStr ? `｜約客：${apptStr}` : ""}｜電話：${stop.phone}`,
         `地址：${stop.addr}${stop.addrZh ? `（${stop.addrZh}）` : ""}${stop.stair > 0 ? `（樓梯×${stop.stair}）` : ""}`,
         `定位：${stop.geo.label} (${stop.mapUrl})`,
         `棄置/拆卸：${stop.dispText.replace("\n", " ")}｜總安裝時間：${stop.asmTimeSum}`,
@@ -4871,6 +5577,7 @@
         ? `已完成 ${doneCnt} / ${base.totalStops} 站（已自動移去最下方並鎖定，取消綠剔即復位）`
         : "按住 ≡ 上下拖動改 #1–#" + base.totalStops + " 排序；點方格標記已完成會自動沉底";
       el.resetDoneBtn.classList.toggle("hidden", doneCnt === 0);
+      el.resetCalledBtn.classList.toggle("hidden", state.calledSet.size === 0);
       el.jumpDoneBtn.classList.toggle("has-done", doneCnt > 0);
       el.jumpDoneBtn.classList.toggle("no-done", doneCnt === 0);
 
@@ -4891,7 +5598,7 @@
         }
         const cardBg = stop.seqNo % 2 === 0 ? `#${pal.evenBg}` : "#ffffff";
         const disAttr = isDone ? ` tabindex="-1" aria-disabled="true"` : "";
-        const altHtml = stop.altPhones.map((p) => `<a class="alt-phone-badge" href="tel:${htmlEsc(p.short8)}"${disAttr}>另附 ${htmlEsc(p.short8)}</a>`).join("");
+        const altHtml = stop.altPhones.map((p) => renderPhoneBtnHtml(stop, { digits: p.short8, label: p.short8, variant: "tbl", isDone, isAlt: true })).join("");
         const stairHtml = stop.stair > 0 ? `<span class="stair-badge">樓梯×${stop.stair}</span>` : "";
 
         const ordersHtml = stop.orders.map((ord, oi) => {
@@ -4926,7 +5633,7 @@
         }).join("");
 
         const phoneHtml = stop.telUrl
-          ? `<a class="tbl-phone-btn" href="${htmlEsc(stop.telUrl)}"${disAttr}>📞 ${htmlEsc(stop.phone)}</a>${altHtml}`
+          ? `${renderPhoneBtnHtml(stop, { digits: stop.phone, label: stop.phone, variant: "tbl", isDone, isAlt: false })}${altHtml}`
           : `${htmlEsc(stop.phone || "—")}${altHtml}`;
         const mapHtml = stop.mapUrl
           ? `<a class="pin-btn pin-btn-tbl" href="${htmlEsc(stop.mapUrl)}" aria-label="${htmlEsc(stop.geo.label)}"${disAttr}>${MAP_ICON_HTML}</a>` +
@@ -4955,7 +5662,7 @@
               `</div>` +
             `</div>` +
             `<div class="sc-right-wrap lock-zone">` +
-              `<div class="sc-cell"><span class="slot-pill-sm" style="background:#${pal.bandBg};">${htmlEsc(pal.zh)}</span>${htmlEsc(stop.slot)}</div>` +
+              `<div class="sc-cell"><span class="slot-pill-sm" style="background:#${pal.bandBg};">${htmlEsc(pal.zh)}</span>${htmlEsc(stop.slot)}${renderApptBarHtml(stop, { compact: true, isDone })}</div>` +
               `<div class="sc-cell">${phoneHtml}</div>` +
               `<div class="sc-cell left sc-clickable" data-open-focus="${htmlEsc(stop.key)}">${htmlEsc(stop.addr)}${stop.addrZh ? `<span class="addr-zh">（${htmlEsc(stop.addrZh)}）</span>` : ""}${stairHtml}</div>` +
               `<div class="sc-cell">${mapHtml}</div>` +
@@ -4993,7 +5700,7 @@
           : `<span class="badge-ok">無棄置/拆卸</span>`;
         const stairHtml = stop.stair > 0 ? `<span class="stair-badge">樓梯×${stop.stair}</span>` : "";
         const altBtns = stop.altPhones.map((p) =>
-          `<a class="m-pill-btn call" href="tel:${htmlEsc(p.short8)}"${disAttr}>📞 另附 ${htmlEsc(p.short8)}</a>`
+          renderPhoneBtnHtml(stop, { digits: p.short8, label: p.short8, variant: "card", isDone, isAlt: true })
         ).join("");
 
         const ordHtml = stop.orders.map((ord, oi) => {
@@ -5049,7 +5756,10 @@
                     const loadPill = stLoadable.length > 0
                       ? `<span class="mini-prog load${stL === stLoadable.length ? " full" : ""}">點貨 ${stL}/${stLoadable.length}</span>`
                       : `<span class="mini-prog exempt${stop.items.every(x => x.noLoadReason === "ASA") ? " exempt-asa" : ""}">${htmlEsc(getStopExemptLabel(stop))}</span>`;
-                    return `<div class="stop-prog-row">${loadPill}<span class="mini-prog unload${stU === stop.items.length ? " full" : ""}">已落貨 ${stU}/${stop.items.length}</span></div>`;
+                    const apptVal = state.apptMap.get(stop.key) || "";
+                    const apptPill = apptVal ? `<span class="mini-prog appt">🕒 約 ${htmlEsc(apptVal)}</span>` : "";
+                    const calledPill = (!apptVal && isStopAnyPhoneCalled(stop)) ? `<span class="mini-prog called-pill">✓ 已約電</span>` : "";
+                    return `<div class="stop-prog-row">${loadPill}<span class="mini-prog unload${stU === stop.items.length ? " full" : ""}">已落貨 ${stU}/${stop.items.length}</span>${apptPill}${calledPill}</div>`;
                   })() +
                 `</div>` +
               `</div>` +
@@ -5059,7 +5769,7 @@
               `<div class="m-addr">${htmlEsc(stop.addr)}${stop.addrZh ? `<span class="addr-zh">（${htmlEsc(stop.addrZh)}）</span>` : ""} ${stairHtml}</div>` +
               `<div class="m-map-hint">定位屋苑：${htmlEsc(stop.geo.label)}</div>` +
               `<div class="m-action-row">` +
-                (stop.telUrl ? `<a class="m-pill-btn call" href="${htmlEsc(stop.telUrl)}"${disAttr}>📞 ${htmlEsc(stop.phone)}</a>` : "") +
+                (stop.telUrl ? renderPhoneBtnHtml(stop, { digits: stop.phone, label: stop.phone, variant: "card", isDone, isAlt: false }) : "") +
                 altBtns +
                 (stop.mapUrl ? `<a class="pin-btn" href="${htmlEsc(stop.mapUrl)}" aria-label="${htmlEsc(stop.geo.label)}"${disAttr}>${MAP_ICON_HTML}</a>` : "") +
                 (() => {
@@ -5072,6 +5782,7 @@
                 `<button type="button" class="m-pill-btn" data-copy-stop="${htmlEsc(stop.key)}"${disAttr}>複製</button>` +
                 dispBadge +
               `</div>` +
+              renderApptBarHtml(stop, { compact: false, isDone }) +
               ordHtml +
             `</div>` +
           `</div>`
@@ -5170,13 +5881,20 @@
       // Bind tap-to-open Single-Order Focus View (ignore interactive controls inside!)
       el.previewRoot.querySelectorAll("[data-open-focus]").forEach((zone) => {
         zone.addEventListener("click", (e) => {
-          if (e.target.closest("a, button, input, label, .drag-handle, .item-load-ctrl")) return;
+          if (e.target.closest("a, button, input, label, .drag-handle, .item-load-ctrl, .appt-bar, .call-btn-group")) return;
           const key = zone.getAttribute("data-open-focus");
           if (!key || state.doneSet.has(key)) return;
           state.focusStopKey = key;
           syncModalBodyLock();
           renderFocusModal();
         });
+      });
+
+      // Bind one-tap phone call (grey once dialed) & voice appointment controls
+      bindCallButtons(el.previewRoot);
+      bindApptControls(el.previewRoot, (node) => {
+        const card = node.closest("[data-stop-card]");
+        return Boolean(card && card.classList.contains("is-done-card"));
       });
 
       // Bind three-line ≡ drag handles for BOTH views
@@ -5202,6 +5920,7 @@
     }
 
     function closeFocusModal() {
+      stopActiveVoiceRec(true);
       resetFocusSheetMotion();
       state.focusStopKey = null;
       el.focusOverlay.classList.add("hidden");
@@ -5240,7 +5959,7 @@
       el.focusPosLabel.textContent = `${idx + 1} / ${ordered.length}`;
 
       const altBtns = stop.altPhones.map((p) =>
-        `<a class="m-pill-btn call" href="tel:${htmlEsc(p.short8)}"${disAttr}>📞 另附 ${htmlEsc(p.short8)}</a>`
+        renderPhoneBtnHtml(stop, { digits: p.short8, label: p.short8, variant: "card", isDone, isAlt: true })
       ).join("");
       const stairHtml = stop.stair > 0 ? `<span class="stair-badge">樓梯×${stop.stair}</span>` : "";
       const dispBadge = stop.hasDispDism
@@ -5285,12 +6004,13 @@
             `<div class="focus-addr-raw">${htmlEsc(stop.addr)} ${stairHtml}</div>` +
             (stop.addrZh ? `<div class="focus-addr-zh">（${htmlEsc(stop.addrZh)}）</div>` : "") +
             `<div class="focus-actions">` +
-              (stop.telUrl ? `<a class="m-pill-btn call" href="${htmlEsc(stop.telUrl)}"${disAttr}>📞 ${htmlEsc(stop.phone)}</a>` : "") +
+              (stop.telUrl ? renderPhoneBtnHtml(stop, { digits: stop.phone, label: stop.phone, variant: "card", isDone, isAlt: false }) : "") +
               altBtns +
               (stop.mapUrl ? `<a class="pin-btn" href="${htmlEsc(stop.mapUrl)}" aria-label="${htmlEsc(stop.geo.label)}"${disAttr}>${MAP_ICON_HTML}</a>` : "") +
               `<button type="button" class="m-pill-btn" id="focusCopyBtn"${disAttr}>複製</button>` +
               dispBadge +
             `</div>` +
+            `<div style="margin-top:9px;">${renderApptBarHtml(stop, { compact: false, isDone })}</div>` +
           `</div>` +
           `<div class="focus-prog-strip">` +
             (stLoadTot > 0
@@ -5324,6 +6044,8 @@
         });
       });
       bindLoadQtyInputs(el.focusBody, "data-f-load-qty", () => isDone);
+      bindCallButtons(el.focusBody);
+      bindApptControls(el.focusBody, () => isDone);
       const copyB = document.getElementById("focusCopyBtn");
       if (copyB) copyB.addEventListener("click", () => { if (!isDone) copyText(buildStopCopyText(stop), `已複製 #${stop.seqNo}`); });
       const laB = document.getElementById("focusLoadAllBtn");
@@ -5510,7 +6232,7 @@
       const fname = sanitizeFilename(`${state.baseModel.truck}${datePart}_排單分卡版.xlsx`);
       try {
         el.exportOneBtn.disabled = el.shareOneBtn.disabled = el.stickyExportBtn.disabled = el.stickyShareBtn.disabled = true;
-        await shareOrDownloadXlsx([{ baseModel: state.baseModel, orderedStops, doneSet: state.doneSet }], fname, preferShare);
+        await shareOrDownloadXlsx([{ baseModel: state.baseModel, orderedStops, doneSet: state.doneSet, apptMap: state.apptMap }], fname, preferShare);
       } catch (err) { setStatus("匯出失敗：" + (err.message || err), "error"); }
       finally { el.exportOneBtn.disabled = el.shareOneBtn.disabled = el.stickyExportBtn.disabled = el.stickyShareBtn.disabled = false; }
     }
@@ -5523,15 +6245,17 @@
         el.exportAllBtn.textContent = `匯出中（${state.dataset.trucks.length}架）…`;
         const items = state.dataset.trucks.map((t) => {
           const bm = buildBaseTruckModel(state.dataset, t.truck);
-          let okKeys = bm.autoKeys, okDone = new Set();
+          let okKeys = bm.autoKeys, okDone = new Set(), okAppt = new Map();
           if (state.baseModel && t.truck === state.baseModel.truck) {
             okKeys = state.orderedKeys;
             okDone = state.doneSet;
+            okAppt = state.apptMap;
           } else {
             try { const o = JSON.parse(safeStorageGet(orderKey(bm)) || "null"); if (o && Array.isArray(o.keys)) okKeys = o.keys; } catch (_e) {}
             try { const d = JSON.parse(safeStorageGet(doneKey(bm)) || "[]"); okDone = new Set(Array.isArray(d) ? d : []); } catch (_e) {}
+            try { const a = JSON.parse(safeStorageGet(apptKey(bm)) || "{}"); if (a && typeof a === "object") okAppt = new Map(Object.entries(a)); } catch (_e) {}
           }
-          return { baseModel: bm, orderedStops: getDisplayStops(bm, okKeys, okDone).display, doneSet: okDone };
+          return { baseModel: bm, orderedStops: getDisplayStops(bm, okKeys, okDone).display, doneSet: okDone, apptMap: okAppt };
         });
         const datePart = state.dataset.serviceDate ? state.dataset.serviceDate.replace(/-/g, "") + "_" : "";
         await shareOrDownloadXlsx(items, sanitizeFilename(`${datePart}全車隊_排單分卡版.xlsx`), isLikelyMobile && SUPPORTS_FILE_SHARE);
@@ -5657,6 +6381,10 @@ el.viewCardsBtn.addEventListener("click", () => { state.viewMode = "cards"; appl
     el.resetDoneBtn.addEventListener("click", () => {
       if (!state.baseModel) return;
       state.doneSet.clear(); saveDoneSet(); renderResultPanel(); showToast("已解除全部綠剔，全部單據已復位");
+    });
+    el.resetCalledBtn.addEventListener("click", () => {
+      if (!state.baseModel) return;
+      state.calledSet.clear(); saveCalledSet(); renderResultPanel(); showToast("已清除全部電話已打標記");
     });
 
     el.shareOneBtn.addEventListener("click", () => doExportOne(true));
@@ -5937,7 +6665,8 @@ el.viewCardsBtn.addEventListener("click", () => { state.viewMode = "cards"; appl
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (dragState) finishDrag(false);
+        if (voiceRecState) stopActiveVoiceRec(true);
+        else if (dragState) finishDrag(false);
         else if (state.focusStopKey) closeFocusModal();
         else if (state.stockModalOpen) closeStockModal();
       }
