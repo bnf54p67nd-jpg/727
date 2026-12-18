@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0f2c4c" />
     <link rel="apple-touch-icon" href="IMG_0128.webp">
     <link rel="apple-touch-icon" href="IMG_0128.webp">
-  <title>派車表獨立分卡工具（v12.3 電話已打變灰・錄音約客時間・SR/ASA免點版）</title>
+  <title>派車表獨立分卡工具（v12.4 錄音直填約客框・電話已打變灰・SR/ASA免點版）</title>
   <style>
     :root {
       --navy: #0f2c4c;
@@ -1240,6 +1240,19 @@
       color: #5b21b6;
       border-color: #c4b5fd;
     }
+    @keyframes apptFilledFlash {
+      0%   { background: #dcfce7; border-color: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.28); }
+      70%  { background: #dcfce7; border-color: #16a34a; box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.14); }
+      100% { background: #ffffff; border-color: #c4b5fd; box-shadow: none; }
+    }
+    .appt-bar input.appt-input.just-filled {
+      animation: apptFilledFlash 1.3s ease-out;
+    }
+    .appt-bar.is-recording input.appt-input {
+      border-color: #f87171;
+      background: #fff5f5;
+      color: #991b1b;
+    }
     .appt-mic-btn {
       font-family: inherit;
       display: inline-flex;
@@ -2091,7 +2104,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1>派車表獨立分卡工具（v12.3 電話已打變灰・錄音約客時間・SR/ASA免點版）</h1>
+        <h1>派車表獨立分卡工具（v12.4 錄音直填約客框・電話已打變灰・SR/ASA免點版）</h1>
         <p>@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -4379,7 +4392,7 @@
       });
     }
 
-    // ===================== v12.3 Spoken Cantonese/Chinese Time Parser & Voice Recorder =====================
+    // ===================== v12.4 Spoken Cantonese/Chinese Time Parser & Direct-Fill Voice Recorder =====================
     function zhNumToInt(str) {
       const s = String(str || "").trim();
       if (!s) return NaN;
@@ -4407,7 +4420,9 @@
       let s = String(raw || "").trim();
       if (!s) return "";
       s = s.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
-      s = s.replace(/[：]/g, ":").replace(/[－—–～~]/g, "-").replace(/[．。]/g, " ");
+      s = s.replace(/[：]/g, ":");
+      s = s.replace(/(\d{1,2})\.([0-5]\d)(?!\d)/g, "$1:$2");
+      s = s.replace(/[－—–～~]/g, "-").replace(/[．。]/g, " ");
       s = s.replace(/\d{5,}/g, " ");
       s = s.replace(/点/g, "點").replace(/钟/g, "鐘").replace(/两/g, "兩").replace(/个/g, "個").replace(/时/g, "時");
       s = s.replace(/點鐘/g, "點").replace(/點整/g, "點").replace(/點正/g, "點");
@@ -4538,6 +4553,13 @@
         if (new RegExp(`^\\s*${sepTok}\\s*半(?![個])`, "i").test(after)) {
           return `${fmtHHMM(t0.h, t0.m)}-${fmtHHMM(t0.h, 30)}`;
         }
+        const mAftMin = after.match(new RegExp(`^\\s*${sepTok}\\s*([零〇一二兩三四五六七八九十\\d]{1,3})分`, "i"));
+        if (mAftMin) {
+          const mn2 = zhNumToInt(mAftMin[1]);
+          if (Number.isFinite(mn2) && mn2 >= 0 && mn2 <= 59) {
+            return `${fmtHHMM(t0.h, t0.m)}-${fmtHHMM(t0.h, mn2)}`;
+          }
+        }
         const mAft = after.match(new RegExp(`^\\s*${sepTok}\\s*(?:${periodTok}\\s*)?(${numTok})(半)?`, "i"));
         if (mAft) {
           const pHint = /^(上午|朝早|早上|凌晨)$/.test(mAft[1] || "") ? "am"
@@ -4565,58 +4587,166 @@
       return "";
     }
 
+    function isCompleteTimeRangeStr(str) {
+      return /^\d{2}:\d{2}-\d{2}:\d{2}$/.test(String(str || "").trim());
+    }
+
     let voiceRecState = null;
     let apptBlurRenderTimer = null;
+    let apptFlashKey = "";
+    let apptFlashClearTimer = null;
 
     function cancelApptBlurRender() {
       if (apptBlurRenderTimer) { clearTimeout(apptBlurRenderTimer); apptBlurRenderTimer = null; }
     }
 
-    function syncVoiceRecVisuals() {
-      const activeKey = voiceRecState ? voiceRecState.stopKey : "";
-      document.querySelectorAll("[data-appt-bar]").forEach((bar) => {
-        const k = bar.getAttribute("data-appt-bar");
-        const isRec = Boolean(activeKey && k === activeKey);
-        bar.classList.toggle("is-recording", isRec);
-        const btn = bar.querySelector("[data-appt-mic]");
-        if (btn) {
-          btn.classList.toggle("recording", isRec);
-          const isCmp = bar.classList.contains("compact");
-          btn.textContent = isRec ? (isCmp ? "⏹" : "⏹ 聆聽中") : (isCmp ? "🎤" : "🎤 錄音");
+    // Directly fill recognized/converted text into every matching input box in DOM (mobile card, table, focus modal)
+    function setApptInputsDirect(stopKey, value, { flash = false, placeholder = null } = {}) {
+      document.querySelectorAll("[data-appt-input]").forEach((inp) => {
+        if (inp.getAttribute("data-appt-input") !== stopKey) return;
+        if (value !== null && value !== undefined) inp.value = value;
+        if (placeholder !== null) inp.placeholder = placeholder;
+        const bar = inp.closest("[data-appt-bar]");
+        if (bar && value !== null && value !== undefined) {
+          bar.classList.toggle("has-val", Boolean(String(value).trim()));
+        }
+        if (flash) {
+          inp.classList.remove("just-filled");
+          void inp.offsetWidth;
+          inp.classList.add("just-filled");
         }
       });
     }
 
-    function stopActiveVoiceRec(silent = false) {
+    function syncVoiceRecVisuals() {
+      const activeKey = (voiceRecState && !voiceRecState.stopping) ? voiceRecState.stopKey : "";
+      document.querySelectorAll("[data-appt-bar]").forEach((bar) => {
+        const k = bar.getAttribute("data-appt-bar");
+        const isRec = Boolean(activeKey && k === activeKey);
+        const isCmp = bar.classList.contains("compact");
+        bar.classList.toggle("is-recording", isRec);
+        const btn = bar.querySelector("[data-appt-mic]");
+        if (btn) {
+          btn.classList.toggle("recording", isRec);
+          btn.textContent = isRec ? (isCmp ? "⏹" : "⏹ 聆聽中") : (isCmp ? "🎤" : "🎤 錄音");
+        }
+        const inp = bar.querySelector("[data-appt-input]");
+        if (inp) {
+          inp.placeholder = isRec
+            ? (isCmp ? "請講時間…" : "🎤 請講時間，如：十二點至十二點半…")
+            : (isCmp ? "12:00-12:30" : "約客時間 如 12:00-12:30");
+        }
+      });
+    }
+
+    function clearVoiceTimers(session) {
+      if (!session) return;
+      if (session.maxTimer) { clearTimeout(session.maxTimer); session.maxTimer = null; }
+      if (session.silenceTimer) { clearTimeout(session.silenceTimer); session.silenceTimer = null; }
+      if (session.stopFallbackTimer) { clearTimeout(session.stopFallbackTimer); session.stopFallbackTimer = null; }
+    }
+
+    function finalizeVoiceSession(session, overrideText = "") {
+      if (!session || session.committed) return;
+      session.committed = true;
+      clearVoiceTimers(session);
+      if (voiceRecState === session) voiceRecState = null;
+      try { session.rec.stop(); } catch (_e) {}
+      syncVoiceRecVisuals();
+      const chosen = String(overrideText || session.bestParsed || session.lastTranscript || "").trim();
+      if (chosen) {
+        commitApptValue(session.stopKey, chosen, true);
+      } else {
+        // Restore previous saved value into input box if nothing was captured
+        const prev = state.apptMap.get(session.stopKey) || "";
+        setApptInputsDirect(session.stopKey, prev);
+      }
+    }
+
+    function stopActiveVoiceRec(abortWithoutCommit = false) {
       if (!voiceRecState) return;
       const cur = voiceRecState;
-      voiceRecState = null;
-      if (cur.timer) clearTimeout(cur.timer);
-      try { if (silent) cur.rec.abort(); else cur.rec.stop(); } catch (_e) {}
+      clearVoiceTimers(cur);
+      if (abortWithoutCommit) {
+        cur.committed = true;
+        voiceRecState = null;
+        try { cur.rec.abort(); } catch (_e) {}
+        syncVoiceRecVisuals();
+        const prev = state.apptMap.get(cur.stopKey) || "";
+        setApptInputsDirect(cur.stopKey, prev);
+        return;
+      }
+      // Graceful stop: keep voiceRecState alive so Safari's post-stop onresult is NOT dropped!
+      cur.stopping = true;
       syncVoiceRecVisuals();
+      try { cur.rec.stop(); } catch (_e) {}
+      cur.stopFallbackTimer = setTimeout(() => {
+        if (!cur.committed) finalizeVoiceSession(cur);
+      }, 900);
     }
 
     function commitApptValue(stopKey, rawText, fromVoice = false) {
       if (!state.baseModel) return;
       const trimmed = String(rawText || "").trim();
+      const savedScrollY = window.scrollY;
+      const savedFocusScroll = el.focusBody ? el.focusBody.scrollTop : 0;
+
       if (!trimmed) {
         state.apptMap.delete(stopKey);
         saveApptMap();
+        setApptInputsDirect(stopKey, "");
         renderResultPanel();
+        window.scrollTo(0, savedScrollY);
+        if (el.focusBody) el.focusBody.scrollTop = savedFocusScroll;
         return;
       }
       const parsed = parseSpokenTimeRange(trimmed);
       const finalVal = parsed || trimmed;
       state.apptMap.set(stopKey, finalVal);
       saveApptMap();
+
+      // Write directly into box immediately + flash after re-render so UI & header pill stay synced
+      setApptInputsDirect(stopKey, finalVal, { flash: true });
+      apptFlashKey = stopKey;
+      if (apptFlashClearTimer) clearTimeout(apptFlashClearTimer);
+      apptFlashClearTimer = setTimeout(() => { apptFlashKey = ""; }, 1400);
+
       renderResultPanel();
+      window.scrollTo(0, savedScrollY);
+      if (el.focusBody) el.focusBody.scrollTop = savedFocusScroll;
+      setApptInputsDirect(stopKey, finalVal, { flash: true });
+
       const st = state.baseModel.stopMap.get(stopKey);
       const seqTxt = st ? `#${st.seqNo} ` : "";
       if (fromVoice) {
-        showToast(parsed ? `🎤 已轉換 ${seqTxt}約客時間：${finalVal}` : `🎤 已記錄 ${seqTxt}：${finalVal}`);
+        showToast(parsed ? `🎤 已輸入 ${seqTxt}框內：${finalVal}` : `🎤 已填入 ${seqTxt}：${finalVal}`);
       } else if (parsed && parsed !== trimmed) {
-        showToast(`已自動格式化 ${seqTxt}約客時間：${finalVal}`);
+        showToast(`已自動轉換並輸入：${finalVal}`);
       }
+    }
+
+    function extractRecognitionSnapshot(results) {
+      let fullRaw = "";
+      let bestParsed = "";
+      let allFinal = results.length > 0;
+      for (let i = 0; i < results.length; i++) {
+        const res = results[i];
+        if (!res.isFinal) allFinal = false;
+        const primary = (res[0] && res[0].transcript) ? String(res[0].transcript).trim() : "";
+        if (primary) fullRaw = fullRaw ? `${fullRaw} ${primary}` : primary;
+      }
+      bestParsed = parseSpokenTimeRange(fullRaw);
+      // If full concatenation didn't yield a complete range, check individual alternatives of the latest segment
+      if (!isCompleteTimeRangeStr(bestParsed) && results.length > 0) {
+        const lastRes = results[results.length - 1];
+        for (let a = 0; a < lastRes.length; a++) {
+          const cand = (lastRes[a] && lastRes[a].transcript) ? String(lastRes[a].transcript).trim() : "";
+          const p = parseSpokenTimeRange(cand);
+          if (isCompleteTimeRangeStr(p)) { bestParsed = p; break; }
+          if (p && !bestParsed) bestParsed = p;
+        }
+      }
+      return { fullRaw: fullRaw.trim(), bestParsed, allFinal };
     }
 
     function toggleApptVoiceRecord(stopKey, barEl) {
@@ -4631,7 +4761,7 @@
       if (!SpeechRec) {
         const inp = barEl ? barEl.querySelector(".appt-input") : null;
         if (inp) { inp.focus(); }
-        showToast("此瀏覽器唔支援網頁錄音，請直接撳輸入框用鍵盤🎤語音輸入（會自動轉 12:00-12:30）");
+        showToast("此瀏覽器唔支援網頁錄音，請直接撳輸入框用鍵盤🎤講時間（會自動轉 12:00-12:30）");
         return;
       }
 
@@ -4642,57 +4772,80 @@
         rec.continuous = false;
         rec.maxAlternatives = 3;
 
-        const session = { stopKey, rec, committed: false, lastTranscript: "", timer: null };
+        const session = {
+          stopKey,
+          rec,
+          committed: false,
+          stopping: false,
+          lastTranscript: "",
+          bestParsed: "",
+          maxTimer: null,
+          silenceTimer: null,
+          stopFallbackTimer: null,
+        };
         voiceRecState = session;
+        // Clear visual box temporarily during active listening so live recognized numbers show right inside it
+        setApptInputsDirect(stopKey, "");
         syncVoiceRecVisuals();
         try { if (navigator.vibrate) navigator.vibrate(10); } catch (_e) {}
-        showToast("🎤 請講出約客時間（例：十二點至十二點半）");
+        showToast("🎤 聆聽中…請講出約客時間（例：十二點至十二點半）");
 
-        session.timer = setTimeout(() => {
-          if (voiceRecState === session) {
-            try { rec.stop(); } catch (_e) {}
+        session.maxTimer = setTimeout(() => {
+          if (voiceRecState === session && !session.committed) {
+            stopActiveVoiceRec(false);
           }
-        }, 9000);
+        }, 10000);
 
         rec.onresult = (e) => {
-          if (voiceRecState !== session) return;
-          let interimTxt = "";
-          let finalRes = null;
-          for (let i = e.resultIndex; i < e.results.length; i++) {
-            const res = e.results[i];
-            if (res.isFinal) finalRes = res;
-            else interimTxt += (res[0] ? res[0].transcript : "");
-          }
-          const previewTxt = finalRes && finalRes[0] ? finalRes[0].transcript : interimTxt;
-          if (previewTxt) {
-            session.lastTranscript = previewTxt;
-            const escKey = (window.CSS && CSS.escape) ? CSS.escape(stopKey) : stopKey.replace(/["\\]/g, "\\$&");
-            document.querySelectorAll(`[data-appt-input="${escKey}"]`).forEach((inp) => {
-              inp.value = parseSpokenTimeRange(previewTxt) || previewTxt;
-            });
-          }
-          if (finalRes && !session.committed) {
-            let bestRaw = finalRes[0] ? finalRes[0].transcript : "";
-            for (let a = 0; a < finalRes.length; a++) {
-              const cand = finalRes[a] ? finalRes[a].transcript : "";
-              if (parseSpokenTimeRange(cand)) { bestRaw = cand; break; }
+          if (session.committed || voiceRecState !== session) return;
+          const snap = extractRecognitionSnapshot(e.results);
+          if (snap.fullRaw) session.lastTranscript = snap.fullRaw;
+          if (snap.bestParsed) {
+            if (isCompleteTimeRangeStr(snap.bestParsed) || !isCompleteTimeRangeStr(session.bestParsed)) {
+              session.bestParsed = snap.bestParsed;
             }
-            session.committed = true;
-            if (session.timer) clearTimeout(session.timer);
-            voiceRecState = null;
-            try { rec.stop(); } catch (_e) {}
-            commitApptValue(stopKey, bestRaw, true);
           }
+
+          // Immediately display converted/recognized text directly inside the input box!
+          const liveDisplay = session.bestParsed || session.lastTranscript;
+          if (liveDisplay) {
+            setApptInputsDirect(stopKey, liveDisplay);
+          }
+
+          // Clear previous silence debounce
+          if (session.silenceTimer) { clearTimeout(session.silenceTimer); session.silenceTimer = null; }
+
+          if (snap.allFinal && isCompleteTimeRangeStr(session.bestParsed)) {
+            // Complete time range finalized -> directly commit into input box right away!
+            finalizeVoiceSession(session, session.bestParsed);
+            return;
+          }
+
+          // Auto-finish smoothly after brief pause once speech is recognized
+          const delayMs = isCompleteTimeRangeStr(session.bestParsed) ? 700 : 1500;
+          session.silenceTimer = setTimeout(() => {
+            if (voiceRecState === session && !session.committed) {
+              finalizeVoiceSession(session);
+            }
+          }, delayMs);
         };
 
         rec.onerror = (e) => {
-          if (voiceRecState !== session) return;
-          if (session.timer) clearTimeout(session.timer);
+          if (session.committed || voiceRecState !== session) return;
+          const code = e && e.error ? e.error : "";
+          // If we already captured valid speech before an error/timeout, still fill it directly into the box!
+          if (session.bestParsed || session.lastTranscript) {
+            finalizeVoiceSession(session);
+            return;
+          }
+          clearVoiceTimers(session);
+          session.committed = true;
           voiceRecState = null;
           syncVoiceRecVisuals();
-          const code = e && e.error ? e.error : "";
+          const prev = state.apptMap.get(stopKey) || "";
+          setApptInputsDirect(stopKey, prev);
           if (code === "not-allowed" || code === "service-not-allowed") {
-            showToast("請允許咪高峰／語音識別權限，或改用輸入框鍵盤🎤輸入");
+            showToast("請允許咪高峰／語音識別權限，或直接撳框用鍵盤🎤講時間");
           } else if (code === "no-speech") {
             showToast("未聽到聲音，請再撳🎤講出時間");
           } else if (code !== "aborted") {
@@ -4701,40 +4854,42 @@
         };
 
         rec.onend = () => {
-          if (session.timer) clearTimeout(session.timer);
-          const wasActive = voiceRecState === session;
-          if (wasActive) voiceRecState = null;
-          syncVoiceRecVisuals();
-          if (!session.committed && session.lastTranscript) {
-            session.committed = true;
-            commitApptValue(stopKey, session.lastTranscript, true);
+          if (session.committed) {
+            if (voiceRecState === session) { voiceRecState = null; syncVoiceRecVisuals(); }
+            return;
           }
+          finalizeVoiceSession(session);
         };
 
         rec.start();
       } catch (_err) {
         voiceRecState = null;
         syncVoiceRecVisuals();
+        const prev = state.apptMap.get(stopKey) || "";
+        setApptInputsDirect(stopKey, prev);
         const inp = barEl ? barEl.querySelector(".appt-input") : null;
         if (inp) inp.focus();
-        showToast("無法啟動語音錄音，請改用鍵盤🎤或手動輸入");
+        showToast("無法啟動語音錄音，請直接撳輸入框用鍵盤🎤講時間");
       }
     }
 
     function renderApptBarHtml(stop, { compact = false, isDone = false } = {}) {
       const val = state.apptMap.get(stop.key) || "";
-      const isRec = Boolean(voiceRecState && voiceRecState.stopKey === stop.key);
+      const isRec = Boolean(voiceRecState && !voiceRecState.stopping && voiceRecState.stopKey === stop.key);
+      const isFlashed = Boolean(apptFlashKey && apptFlashKey === stop.key);
       const disBtn = isDone ? ' tabindex="-1" aria-disabled="true"' : "";
       const disInp = isDone ? ' disabled tabindex="-1" aria-disabled="true"' : "";
       const cls = `appt-bar${compact ? " compact" : ""}${val ? " has-val" : ""}${isRec ? " is-recording" : ""}`;
-      const ph = compact ? "12:00-12:30" : "約客時間 如 12:00-12:30";
+      const ph = isRec
+        ? (compact ? "請講時間…" : "🎤 請講時間，如：十二點至十二點半…")
+        : (compact ? "12:00-12:30" : "約客時間 如 12:00-12:30");
       const micTxt = isRec ? (compact ? "⏹" : "⏹ 聆聽中") : (compact ? "🎤" : "🎤 錄音");
       const clrBtn = (val && !isDone)
         ? `<button type="button" class="appt-clear-btn" data-appt-clear="${htmlEsc(stop.key)}" aria-label="清除約客時間" title="清除">✕</button>`
         : "";
       return `<div class="${cls}" data-appt-bar="${htmlEsc(stop.key)}">` +
         `<span class="appt-lbl">🕒 約客</span>` +
-        `<input type="text" class="appt-input" data-appt-input="${htmlEsc(stop.key)}" value="${htmlEsc(val)}" placeholder="${ph}" autocomplete="off"${disInp} />` +
+        `<input type="text" class="appt-input${isFlashed ? " just-filled" : ""}" data-appt-input="${htmlEsc(stop.key)}" value="${htmlEsc(val)}" placeholder="${ph}" autocomplete="off"${disInp} />` +
         `<button type="button" class="appt-mic-btn${isRec ? " recording" : ""}" data-appt-mic="${htmlEsc(stop.key)}" aria-label="錄音轉換約客時間"${disBtn}>${micTxt}</button>` +
         clrBtn +
       `</div>`;
@@ -4745,13 +4900,44 @@
         bar.addEventListener("click", (e) => e.stopPropagation());
       });
       container.querySelectorAll("[data-appt-input]").forEach((inp) => {
+        let isComposing = false;
+        let liveConvertTimer = null;
+
         inp.addEventListener("click", (e) => e.stopPropagation());
         inp.addEventListener("mousedown", (e) => e.stopPropagation());
         inp.addEventListener("focus", () => cancelApptBlurRender());
+        inp.addEventListener("compositionstart", () => { isComposing = true; });
+        inp.addEventListener("compositionend", () => { isComposing = false; });
+
+        // Live auto-conversion inside box (especially helpful when using iPhone keyboard 🎤 dictation!)
+        inp.addEventListener("input", () => {
+          if (liveConvertTimer) { clearTimeout(liveConvertTimer); liveConvertTimer = null; }
+          if (isComposing || !state.baseModel || (isLockedFn && isLockedFn(inp))) return;
+          const sKey = inp.getAttribute("data-appt-input");
+          if (voiceRecState && voiceRecState.stopKey === sKey) return;
+          const raw = inp.value.trim();
+          if (!raw) return;
+          const parsed = parseSpokenTimeRange(raw);
+          // Only auto-convert mid-typing when a full range (HH:MM-HH:MM) is recognized from spoken/Chinese/4-digit text
+          if (isCompleteTimeRangeStr(parsed) && parsed !== raw && (/[點時至到半骨刻搭踏字分\u4e00-\u9fff]/.test(raw) || /^\d{4}\s*[- ]?\s*\d{4}$/.test(raw))) {
+            liveConvertTimer = setTimeout(() => {
+              liveConvertTimer = null;
+              if (isComposing || !state.baseModel) return;
+              if (inp.value.trim() !== raw) return;
+              inp.value = parsed;
+              state.apptMap.set(sKey, parsed);
+              saveApptMap();
+              setApptInputsDirect(sKey, parsed, { flash: true });
+              showToast(`已自動轉換：${parsed}`);
+            }, 450);
+          }
+        });
+
         inp.addEventListener("keydown", (e) => {
           if (e.key === "Enter") { e.preventDefault(); inp.blur(); }
         });
         inp.addEventListener("blur", () => {
+          if (liveConvertTimer) { clearTimeout(liveConvertTimer); liveConvertTimer = null; }
           if (!state.baseModel || (isLockedFn && isLockedFn(inp))) return;
           const sKey = inp.getAttribute("data-appt-input");
           if (voiceRecState && voiceRecState.stopKey === sKey) return;
@@ -4774,7 +4960,11 @@
           apptBlurRenderTimer = setTimeout(() => {
             apptBlurRenderTimer = null;
             if (document.activeElement && document.activeElement.classList.contains("appt-input")) return;
+            const sy = window.scrollY;
+            const fs = el.focusBody ? el.focusBody.scrollTop : 0;
             renderResultPanel();
+            window.scrollTo(0, sy);
+            if (el.focusBody) el.focusBody.scrollTop = fs;
           }, 180);
         });
       });
