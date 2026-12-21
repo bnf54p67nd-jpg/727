@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>香港地址一撳直達導航 v7 (Autocomplete + App 搜)</title>
+  <title>香港地址一撳直達導航 v7.1 (自動走區名 + Autocomplete)</title>
   <style>
     :root {
       --bg: #f2f2f7;
@@ -147,7 +147,7 @@
 </head>
 <body>
   <div class="container">
-    <h1>📍 香港地址一撳導航 <span class="badge">v7・Autocomplete</span></h1>
+    <h1>📍 香港地址一撳導航 <span class="badge">v7.1・自動走區名</span></h1>
 
     <div class="card">
       <label for="apiKeyInput">Google Maps API Key（沿用 v5/v6，自動記住）</label>
@@ -159,8 +159,8 @@
     </div>
 
     <div class="card">
-      <label for="addrInput">輸入或貼上地址（自動走室號＋即時彈出選單）</label>
-      <textarea id="addrInput" placeholder="例：沙田大圍金獅花園2期D座2樓3室&#10;或 Flat 6, 3 Floor, Ching Sam House, King Tin Court"></textarea>
+      <label for="addrInput">輸入或貼上地址（自動走區名＋室號）</label>
+      <textarea id="addrInput" placeholder="例：沙田大圍金獅花園2期D座2樓3室&#10;或 Flat 6, 3 Floor, Ching Sam House, King Tin Court, Sha Tin"></textarea>
       <div class="cleaned-preview" id="cleanedPreview"></div>
       <div class="btn-row">
         <button class="btn-primary" id="searchBtn">🔍 即時建議清單</button>
@@ -213,6 +213,45 @@
 
     let currentCopyValue = '';
     let debounceTimer = null;
+
+    // 常見香港地區名（排長至短避免誤切）
+    const ZH_REGIONS = [
+      '新界東', '新界西', '新界', '九龍東', '九龍西', '九龍', '香港島', '港島', '香港',
+      '馬鞍山', '將軍澳', '堅尼地城', '深水埗', '長沙灣', '荔枝角', '九龍塘', '九龍灣', '黃大仙', '鑽石山',
+      '牛頭角', '何文田', '土瓜灣', '油麻地', '尖沙咀', '銅鑼灣', '鰂魚涌', '西灣河', '筲箕灣', '杏花邨',
+      '小西灣', '西營盤', '香港仔', '黃竹坑', '鴨脷洲', '薄扶林', '天水圍', '愉景灣', '沙田圍', '小瀝源',
+      '沙田', '大圍', '火炭', '大埔', '粉嶺', '上水', '元朗', '屯門', '荃灣', '葵涌', '青衣', '葵芳', '荔景',
+      '東涌', '西貢', '旺角', '太子', '佐敦', '樂富', '彩虹', '觀塘', '藍田', '油塘', '紅磡', '啟德',
+      '中環', '金鐘', '灣仔', '天后', '炮台山', '北角', '太古', '柴灣', '上環', '赤柱', '石門', '大角咀'
+    ];
+
+    // 保護字尾：如果地區名緊接呢啲字（例如「大埔中心」「沙田第一城」「荃灣廣場」），就唔走佢
+    const KEEP_NEXT = /^(?:中心|廣場|第一城|邨|花園|苑|城|大廈|閣|樓|站|豪庭|灣|軒|居|工業|道|街|路|市中心)/;
+
+    function stripDistrictPrefixes(s) {
+      // 1. 走英文大區/分區尾綴或開頭
+      s = s.replace(/\b(HONG KONG|KOWLOON|NEW TERRITORIES|N\.?\s*T\.?|K\.?\s*L\.?N\.?|H\.?\s*K\.?)\b/gi, ' ');
+      s = s.replace(/\b(SHA TIN|SHATIN|TAI WAI|MA ON SHAN|FO TAN|TAI PO|FANLING|SHEUNG SHUI|YUEN LONG|TIN SHUI WAI|TUEN MUN|TSUEN WAN|KWAI CHUNG|TSING YI|TSEUNG KWAN O|SAI KUNG|TUNG CHUNG|MONG KOK|YAU MA TEI|TSIM SHA TSUI|SHAM SHUI PO|CHEUNG SHA WAN|LAI CHI KOK|KOWLOON TONG|KOWLOON BAY|WONG TAI SIN|DIAMOND HILL|NGau TAU KOK|KWUN TONG|LAM TIN|YAU TONG|HUNG HOM|TO KWA WAN|HO MAN TIN|KAI TAK|CENTRAL|ADMIRALTY|WAN CHAI|CAUSEWAY BAY|NORTH POINT|QUARRY BAY|TAI KOO|SAI WAN HO|SHAU KEI WAN|CHAI WAN|ABERDEEN|WONG CHUK HANG|AP LEI CHAU|KENNEDY TOWN|SAI YING PUN|SHEUNG WAN)\b/gi, ' ');
+
+      // 2. 重複走走開頭嘅中文大區／分區名（例如「新界沙田大圍金獅花園...」->「金獅花園...」）
+      let changed = true;
+      while (changed) {
+        changed = false;
+        s = s.trim();
+        for (const r of ZH_REGIONS) {
+          if (s.startsWith(r)) {
+            const rest = s.slice(r.length).trim();
+            // 淨低至少 2 個字，而且唔係「大埔中心」「沙田第一城」呢類專有名詞先會走
+            if (rest.length >= 2 && !KEEP_NEXT.test(rest)) {
+              s = rest;
+              changed = true;
+              break;
+            }
+          }
+        }
+      }
+      return s.replace(/\s{2,}/g, ' ').trim();
+    }
 
     function refreshKeyStatus() {
       const saved = localStorage.getItem(STORAGE_KEY) || '';
@@ -274,7 +313,8 @@
         .replace(/[,，]+/g, ' ')
         .replace(/\s{2,}/g, ' ')
         .trim();
-      // 期同座之間加空格，方便 Google 認座數
+
+      s = stripDistrictPrefixes(s);
       s = normalizePhaseToChinese(s).replace(/(期)([A-Z0-9]+座)/gi, '$1 $2');
       return s.trim();
     }
@@ -331,7 +371,6 @@
         coordLine.textContent = `GPS：${lat}, ${lng} · Place ID 已鎖定`;
         mapBtn.href = buildDirUrl(data);
       } catch (err) {
-        // 後備：直接用 place_id 開 Google Maps
         currentCopyValue = fallbackTitle;
         coordLine.textContent = `Place ID 直接開啟（詳細資料錯誤：${err.message}）`;
         mapBtn.href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(fallbackTitle)}&destination_place_id=${encodeURIComponent(placeId)}&travelmode=driving`;
@@ -387,7 +426,7 @@
         statusTag.innerHTML = '<span class="tag tag-ok">✓ Autocomplete 即時建議</span>';
         statusMsg.textContent = `撳選啱嗰座（共 ${suggestions.length} 個）：`;
 
-        suggestions.forEach((s, idx) => {
+        suggestions.forEach((s) => {
           const p = s.placePrediction;
           const mainText = (p.structuredFormat && p.structuredFormat.mainText && p.structuredFormat.mainText.text)
             ? p.structuredFormat.mainText.text
