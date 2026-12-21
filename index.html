@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>香港地址一撳直達導航 v7.4 (政府 ALS 雙引擎)</title>
+  <title>香港地址一撳直達導航 v7.5 (政府 ALS 雙引擎)</title>
   <style>
     :root {
       --bg: #f2f2f7;
@@ -161,7 +161,7 @@
 </head>
 <body>
   <div class="container">
-    <h1>📍 香港地址一撳導航 <span class="badge">v7.4・政府 ALS 雙引擎</span></h1>
+    <h1>📍 香港地址一撳導航 <span class="badge">v7.5・精準樓名</span></h1>
 
     <div class="card">
       <label for="addrInput">輸入或貼上地址（優先查香港政府 ALS 官方地址庫，免 Key）</label>
@@ -383,11 +383,11 @@
       const engEstate = eng.EngEstate && eng.EngEstate.EstateName ? eng.EngEstate.EstateName : '';
       const engBldg = eng.BuildingName || '';
 
-      // 砌出最乾淨嘅官方中文標題（例：景田苑 正心閣）
+      // 砌出最乾淨嘅官方中文標題（有樓名時唔再重複加座數，避免 Google Maps 撞錯 B座/C座）
       const parts = [];
       if (chiEstate) parts.push(chiEstate);
       if (chiPhase) parts.push(chiPhase);
-      if (chiBlockNo && (!chiBldg || !chiBldg.includes(chiBlockNo))) {
+      if (!chiBldg && chiBlockNo) {
         parts.push(`${chiBlockNo}${chiBlockDesc || '座'}`);
       }
       if (chiBldg && !parts.some(p => p.includes(chiBldg))) {
@@ -401,6 +401,7 @@
       if (!title) return null;
 
       const subParts = [];
+      if (chiBldg && chiBlockNo) subParts.push(`${chiBlockNo}${chiBlockDesc || '座'}`);
       if (chiStreetName) subParts.push(`${chiStreetName}${chiStreetNo ? chiStreetNo + '號' : ''}`);
       if (chiDistrict) subParts.push(chiDistrict);
       const engLabel = [engEstate, engBldg].filter(Boolean).join(' · ');
