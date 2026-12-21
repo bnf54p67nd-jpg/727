@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>香港地址一撳直達導航 v5 (Google API)</title>
+  <title>香港地址一撳直達導航 v6 (Places API New)</title>
   <style>
     :root {
       --bg: #f2f2f7;
@@ -33,6 +33,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .badge {
       font-size: 11px;
@@ -91,7 +92,8 @@
       color: var(--sub);
       margin-top: 6px;
     }
-    .result-main { font-size: 19px; font-weight: 700; margin: 4px 0 6px; line-height: 1.35; }
+    .result-main { font-size: 19px; font-weight: 700; margin: 4px 0 4px; line-height: 1.35; }
+    .result-addr { font-size: 14px; color: var(--text); margin-bottom: 6px; line-height: 1.4; }
     .result-sub { font-size: 13px; color: var(--sub); margin-bottom: 6px; line-height: 1.4; }
     .coord-line { font-size: 12px; color: #1a73e8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 8px; }
     .tag {
@@ -136,10 +138,10 @@
 </head>
 <body>
   <div class="container">
-    <h1>📍 香港地址一撳導航 <span class="badge">v5・Google API</span></h1>
+    <h1>📍 香港地址一撳導航 <span class="badge">v6・Places API (New)</span></h1>
 
     <div class="card">
-      <label for="apiKeyInput">Google Maps API Key（只需設定一次，自動記住）</label>
+      <label for="apiKeyInput">Google Maps API Key（沿用 v5，自動記住）</label>
       <div class="btn-row" style="margin-top:0;">
         <input type="password" id="apiKeyInput" placeholder="貼上 AIzaSy... 開頭嘅 API Key" />
         <button class="btn-secondary" id="saveKeyBtn">儲存</button>
@@ -163,10 +165,11 @@
       <div id="statusTag"></div>
       <div id="statusMsg" class="result-sub"></div>
       <div id="selectedBox" style="display:none;">
-        <div class="result-main" id="finalName"></div>
+        <div class="result-main" id="finalTitle"></div>
+        <div class="result-addr" id="finalAddr"></div>
         <div class="coord-line" id="coordLine"></div>
         <a class="btn-link btn-go" id="mapBtn" href="#" target="_blank" rel="noopener">🧭 開啟 Google Maps 精準導航</a>
-        <button class="btn-copy" id="copyBtn">📋 複製標準中文地址</button>
+        <button class="btn-copy" id="copyBtn">📋 複製標準中文名稱</button>
       </div>
       <div class="candidate-list" id="candidateList"></div>
     </div>
@@ -188,7 +191,8 @@
     const statusTag = document.getElementById('statusTag');
     const statusMsg = document.getElementById('statusMsg');
     const selectedBox = document.getElementById('selectedBox');
-    const finalName = document.getElementById('finalName');
+    const finalTitle = document.getElementById('finalTitle');
+    const finalAddr = document.getElementById('finalAddr');
     const coordLine = document.getElementById('coordLine');
     const mapBtn = document.getElementById('mapBtn');
     const copyBtn = document.getElementById('copyBtn');
@@ -260,10 +264,10 @@
       return normalizePhaseToChinese(s);
     }
 
-    function buildMapUrl(item) {
-      const lat = item.geometry.location.lat;
-      const lng = item.geometry.location.lng;
-      const placeId = item.place_id || '';
+    function buildMapUrl(place) {
+      const lat = place.location.latitude;
+      const lng = place.location.longitude;
+      const placeId = place.id || '';
       let url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lat},${lng}`)}&travelmode=driving`;
       if (placeId) {
         url += `&destination_place_id=${encodeURIComponent(placeId)}`;
@@ -271,19 +275,21 @@
       return url;
     }
 
-    function selectItem(item, idx) {
-      const addr = item.formatted_address || '';
-      const lat = item.geometry.location.lat.toFixed(6);
-      const lng = item.geometry.location.lng.toFixed(6);
-      currentCopyValue = addr;
-      finalName.textContent = addr;
+    function selectPlace(place, idx) {
+      const title = (place.displayName && place.displayName.text) ? place.displayName.text : (place.formattedAddress || '');
+      const addr = place.formattedAddress || '';
+      const lat = place.location.latitude.toFixed(6);
+      const lng = place.location.longitude.toFixed(6);
+      currentCopyValue = title;
+      finalTitle.textContent = title;
+      finalAddr.textContent = addr;
       coordLine.textContent = `GPS：${lat}, ${lng} · Place ID 已鎖定`;
-      mapBtn.href = buildMapUrl(item);
+      mapBtn.href = buildMapUrl(place);
       selectedBox.style.display = 'block';
       document.querySelectorAll('.candidate-item').forEach((el, i) => el.classList.toggle('active', i === idx));
     }
 
-    async function queryGoogle(autoNavigate = false) {
+    async function queryPlaces(autoNavigate = false) {
       const apiKey = (apiKeyInput.value.trim() || localStorage.getItem(STORAGE_KEY) || '');
       if (!apiKey) {
         showToast('請先填寫並儲存 Google API Key');
@@ -302,51 +308,69 @@
       selectedBox.style.display = 'none';
       candidateList.innerHTML = '';
       statusTag.innerHTML = '';
-      statusMsg.textContent = `正在查詢：${cleaned}...`;
+      statusMsg.textContent = `正在搜尋：${cleaned}...`;
 
       try {
-        const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(cleaned)}&language=zh-HK&region=hk&components=country:HK&key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(url);
-        const data = await res.json();
+        const res = await fetch('https://places.googleapis.com/v1/places:searchText', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Goog-Api-Key': apiKey,
+            'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location'
+          },
+          body: JSON.stringify({
+            textQuery: cleaned,
+            languageCode: 'zh-HK',
+            regionCode: 'HK',
+            maxResultCount: 5
+          })
+        });
 
-        if (data.status !== 'OK' || !Array.isArray(data.results) || data.results.length === 0) {
-          throw new Error(`${data.status}${data.error_message ? '：' + data.error_message : ''}`);
+        const data = await res.json();
+        if (!res.ok) {
+          const msg = (data.error && data.error.message) ? data.error.message : `HTTP ${res.status}`;
+          throw new Error(msg);
         }
 
-        const results = data.results.slice(0, 5);
-        statusTag.innerHTML = '<span class="tag tag-ok">✓ Google Geocoding 精準鎖定</span>';
-        statusMsg.textContent = `搵到 ${results.length} 個匹配結果：`;
-        selectItem(results[0], 0);
+        const places = Array.isArray(data.places) ? data.places : [];
+        if (places.length === 0) {
+          throw new Error('搵唔到匹配地點，可以試下刪走多餘區名再查');
+        }
 
-        results.forEach((item, idx) => {
+        statusTag.innerHTML = '<span class="tag tag-ok">✓ Places API (New) 精準鎖定</span>';
+        statusMsg.textContent = `搵到 ${places.length} 個匹配結果：`;
+        selectPlace(places[0], 0);
+
+        places.forEach((place, idx) => {
+          const title = (place.displayName && place.displayName.text) ? place.displayName.text : (place.formattedAddress || '');
           const div = document.createElement('div');
           div.className = 'candidate-item' + (idx === 0 ? ' active' : '');
           div.innerHTML = `
-            <div class="candidate-title">${item.formatted_address}</div>
-            <div class="candidate-detail">${item.geometry.location.lat.toFixed(5)}, ${item.geometry.location.lng.toFixed(5)}</div>
+            <div class="candidate-title">${title}</div>
+            <div class="candidate-detail">${place.formattedAddress || ''}</div>
           `;
-          div.addEventListener('click', () => selectItem(item, idx));
+          div.addEventListener('click', () => selectPlace(place, idx));
           candidateList.appendChild(div);
         });
 
         if (autoNavigate) {
-          window.location.href = buildMapUrl(results[0]);
+          window.location.href = buildMapUrl(places[0]);
         }
       } catch (err) {
-        statusTag.innerHTML = '<span class="tag tag-err">⚠ Google API 查詢失敗</span>';
+        statusTag.innerHTML = '<span class="tag tag-err">⚠ Places API 查詢失敗</span>';
         statusMsg.textContent = err.message;
       }
     }
 
-    checkBtn.addEventListener('click', () => queryGoogle(false));
-    directGoBtn.addEventListener('click', () => queryGoogle(true));
+    checkBtn.addEventListener('click', () => queryPlaces(false));
+    directGoBtn.addEventListener('click', () => queryPlaces(true));
 
     pasteBtn.addEventListener('click', async () => {
       try {
         const text = await navigator.clipboard.readText();
         if (text) {
           addrInput.value = text;
-          queryGoogle(false);
+          queryPlaces(false);
         }
       } catch {
         showToast('請長按輸入框手動貼上');
@@ -363,7 +387,7 @@
       if (!currentCopyValue) return;
       try {
         await navigator.clipboard.writeText(currentCopyValue);
-        showToast('已複製標準中文地址');
+        showToast('已複製標準中文名稱');
       } catch {
         showToast('複製失敗');
       }
