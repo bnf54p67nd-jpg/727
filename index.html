@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>香港地址一撳直達導航 v7.3 (一撳建議即開 Google Maps)</title>
+  <title>香港地址一撳直達導航 v7.4 (政府 ALS 雙引擎)</title>
   <style>
     :root {
       --bg: #f2f2f7;
@@ -16,6 +16,7 @@
       --success: #34c759;
       --warn: #ff9500;
       --danger: #ff3b30;
+      --als: #0f766e;
       --border: #d1d1d6;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -39,7 +40,7 @@
     .badge {
       font-size: 11px;
       font-weight: 700;
-      background: #1a73e8;
+      background: var(--als);
       color: #fff;
       padding: 2px 8px;
       border-radius: 10px;
@@ -89,6 +90,7 @@
     .btn-app { background: var(--warn); color: #fff; width: 100%; padding: 14px; font-size: 16px; margin-top: 8px; }
     .btn-secondary { background: #e5e5ea; color: var(--text); flex: 0 0 auto; padding: 12px 14px; }
     .btn-copy { background: #1c1c1e; color: #fff; width: 100%; margin-top: 8px; }
+    .btn-google-fallback { background: #eef4ff; color: #1a73e8; width: 100%; margin-top: 10px; border: 1px solid #c7dbff; }
     .key-status { font-size: 12px; color: var(--sub); margin-top: 6px; }
     .cleaned-preview {
       font-size: 12px;
@@ -111,6 +113,7 @@
       border-radius: 6px;
       margin-bottom: 6px;
     }
+    .tag-als { background: #e6f7f5; color: #0f766e; }
     .tag-ok { background: #e8f8ed; color: #1b7f37; }
     .tag-err { background: #ffeaea; color: #c62828; }
     .suggest-list { margin-top: 8px; }
@@ -129,8 +132,8 @@
     .suggest-item:active { background: #e5f1ff; }
     .suggest-item.active { border-color: var(--success); background: #eefbf2; }
     .suggest-body { flex: 1; min-width: 0; }
-    .suggest-title { font-size: 15px; font-weight: 600; }
-    .suggest-detail { font-size: 12px; color: var(--sub); margin-top: 2px; }
+    .suggest-title { font-size: 15px; font-weight: 700; line-height: 1.35; }
+    .suggest-detail { font-size: 12px; color: var(--sub); margin-top: 2px; line-height: 1.35; }
     .suggest-go {
       font-size: 13px;
       font-weight: 700;
@@ -158,23 +161,14 @@
 </head>
 <body>
   <div class="container">
-    <h1>📍 香港地址一撳導航 <span class="badge">v7.3・一撳即導航</span></h1>
+    <h1>📍 香港地址一撳導航 <span class="badge">v7.4・政府 ALS 雙引擎</span></h1>
 
     <div class="card">
-      <label for="apiKeyInput">Google Maps API Key（沿用 v5/v6/v7，自動記住）</label>
-      <div class="btn-row" style="margin-top:0;">
-        <input type="password" id="apiKeyInput" placeholder="貼上 AIzaSy... 開頭嘅 API Key" />
-        <button class="btn-secondary" id="saveKeyBtn">儲存</button>
-      </div>
-      <div class="key-status" id="keyStatus">尚未設定 API Key（只在你手機 localStorage 保存）</div>
-    </div>
-
-    <div class="card">
-      <label for="addrInput">輸入或貼上地址（自動走區名＋室號）</label>
-      <textarea id="addrInput" placeholder="例：沙田大圍金獅花園2期D座2樓3室&#10;或 Flat 6, 3 Floor, Ching Sam House, King Tin Court, Sha Tin"></textarea>
+      <label for="addrInput">輸入或貼上地址（優先查香港政府 ALS 官方地址庫，免 Key）</label>
+      <textarea id="addrInput" placeholder="例：Flat 6, 3 Floor, Ching Sam House, King Tin Court, 12 Chui Tin Street&#10;或 沙田大圍金獅花園2期D座2樓3室"></textarea>
       <div class="cleaned-preview" id="cleanedPreview"></div>
       <div class="btn-row">
-        <button class="btn-primary" id="searchBtn">🔍 即時建議清單</button>
+        <button class="btn-primary" id="searchBtn">🔍 查地址</button>
         <button class="btn-secondary" id="pasteBtn">貼上</button>
         <button class="btn-secondary" id="clearBtn">清除</button>
       </div>
@@ -182,10 +176,12 @@
     </div>
 
     <div class="card" id="resultCard" style="display:none;">
-      <label>Autocomplete 建議（撳一下即刻打開 Google Maps 導航）</label>
+      <label>查詢結果（撳一下即刻打開 Google Maps 導航）</label>
       <div id="statusTag"></div>
       <div id="statusMsg" class="result-sub"></div>
       <div class="suggest-list" id="suggestList"></div>
+
+      <button class="btn-google-fallback" id="googleFallbackBtn" style="display:none;">🔄 改用 Google Places Autocomplete 查</button>
 
       <div id="selectedBox" style="display:none; border-top:1px solid #ececf1; margin-top:10px; padding-top:10px;">
         <div class="result-main" id="finalTitle"></div>
@@ -193,6 +189,15 @@
         <a class="btn-link btn-go" id="mapBtn" href="#" target="_blank" rel="noopener">🧭 再開一次 Google Maps 導航</a>
         <button class="btn-copy" id="copyBtn">📋 複製標準中文名稱</button>
       </div>
+    </div>
+
+    <div class="card">
+      <label for="apiKeyInput">Google Maps API Key（後備用，沿用舊版自動記住）</label>
+      <div class="btn-row" style="margin-top:0;">
+        <input type="password" id="apiKeyInput" placeholder="貼上 AIzaSy... 開頭嘅 API Key（可選）" />
+        <button class="btn-secondary" id="saveKeyBtn">儲存</button>
+      </div>
+      <div class="key-status" id="keyStatus">尚未設定 API Key（政府 ALS 模式唔需要 Key）</div>
     </div>
   </div>
 
@@ -213,6 +218,7 @@
     const statusTag = document.getElementById('statusTag');
     const statusMsg = document.getElementById('statusMsg');
     const suggestList = document.getElementById('suggestList');
+    const googleFallbackBtn = document.getElementById('googleFallbackBtn');
     const selectedBox = document.getElementById('selectedBox');
     const finalTitle = document.getElementById('finalTitle');
     const finalAddr = document.getElementById('finalAddr');
@@ -234,15 +240,12 @@
       '中環', '金鐘', '灣仔', '天后', '炮台山', '北角', '太古', '柴灣', '上環', '赤柱', '石門', '大角咀'
     ];
 
-    // 保護字尾：如果地區名緊接呢啲字（例如「大埔中心」「沙田第一城」「荃灣廣場」），就唔走佢
     const KEEP_NEXT = /^(?:中心|廣場|第一城|邨|花園|苑|城|大廈|閣|樓|站|豪庭|灣|軒|居|工業|道|街|路|市中心)/;
 
     function stripDistrictPrefixes(s) {
-      // 1. 走英文大區/分區尾綴或開頭
       s = s.replace(/\b(HONG KONG|KOWLOON|NEW TERRITORIES|N\.?\s*T\.?|K\.?\s*L\.?N\.?|H\.?\s*K\.?)\b/gi, ' ');
       s = s.replace(/\b(SHA TIN|SHATIN|TAI WAI|MA ON SHAN|FO TAN|TAI PO|FANLING|SHEUNG SHUI|YUEN LONG|TIN SHUI WAI|TUEN MUN|TSUEN WAN|KWAI CHUNG|TSING YI|TSEUNG KWAN O|SAI KUNG|TUNG CHUNG|MONG KOK|YAU MA TEI|TSIM SHA TSUI|SHAM SHUI PO|CHEUNG SHA WAN|LAI CHI KOK|KOWLOON TONG|KOWLOON BAY|WONG TAI SIN|DIAMOND HILL|NGAU TAU KOK|KWUN TONG|LAM TIN|YAU TONG|HUNG HOM|TO KWA WAN|HO MAN TIN|KAI TAK|CENTRAL|ADMIRALTY|WAN CHAI|CAUSEWAY BAY|NORTH POINT|QUARRY BAY|TAI KOO|SAI WAN HO|SHAU KEI WAN|CHAI WAN|ABERDEEN|WONG CHUK HANG|AP LEI CHAU|KENNEDY TOWN|SAI YING PUN|SHEUNG WAN)\b/gi, ' ');
 
-      // 2. 重複走開頭嘅中文大區／分區名（例如「新界沙田大圍金獅花園...」->「金獅花園...」）
       let changed = true;
       while (changed) {
         changed = false;
@@ -265,10 +268,10 @@
       const saved = localStorage.getItem(STORAGE_KEY) || '';
       if (saved) {
         apiKeyInput.value = saved;
-        keyStatus.textContent = '✓ 已記住 API Key（已隱藏顯示）';
+        keyStatus.textContent = '✓ 已記住 Google 後備 API Key（已隱藏顯示）';
         keyStatus.style.color = '#1b7f37';
       } else {
-        keyStatus.textContent = '尚未設定 API Key（只在你手機 localStorage 保存）';
+        keyStatus.textContent = '尚未設定 API Key（政府 ALS 模式唔需要 Key）';
         keyStatus.style.color = '#6e6e73';
       }
     }
@@ -358,25 +361,94 @@
       window.location.href = url;
     }
 
-    async function queryAutocomplete() {
+    function formatAlsAddress(item) {
+      const pa = item.Address && item.Address.PremisesAddress ? item.Address.PremisesAddress : null;
+      if (!pa) return null;
+
+      const chi = pa.ChiPremisesAddress || {};
+      const eng = pa.EngPremisesAddress || {};
+
+      const chiEstate = chi.ChiEstate && chi.ChiEstate.EstateName ? chi.ChiEstate.EstateName : '';
+      const chiPhase = chi.ChiEstate && chi.ChiEstate.ChiPhase && chi.ChiEstate.ChiPhase.PhaseName
+        ? chi.ChiEstate.ChiPhase.PhaseName
+        : '';
+      const chiBlockNo = chi.ChiBlock && chi.ChiBlock.BlockNo ? chi.ChiBlock.BlockNo : '';
+      const chiBlockDesc = chi.ChiBlock && chi.ChiBlock.BlockDescriptor ? chi.ChiBlock.BlockDescriptor : '';
+      const chiBldg = chi.BuildingName || '';
+
+      const chiStreetName = chi.ChiStreet && chi.ChiStreet.StreetName ? chi.ChiStreet.StreetName : '';
+      const chiStreetNo = chi.ChiStreet && chi.ChiStreet.BuildingNoFrom ? chi.ChiStreet.BuildingNoFrom : '';
+      const chiDistrict = chi.ChiDistrict && chi.ChiDistrict.DcDistrict ? chi.ChiDistrict.DcDistrict : '';
+
+      const engEstate = eng.EngEstate && eng.EngEstate.EstateName ? eng.EngEstate.EstateName : '';
+      const engBldg = eng.BuildingName || '';
+
+      // 砌出最乾淨嘅官方中文標題（例：景田苑 正心閣）
+      const parts = [];
+      if (chiEstate) parts.push(chiEstate);
+      if (chiPhase) parts.push(chiPhase);
+      if (chiBlockNo && (!chiBldg || !chiBldg.includes(chiBlockNo))) {
+        parts.push(`${chiBlockNo}${chiBlockDesc || '座'}`);
+      }
+      if (chiBldg && !parts.some(p => p.includes(chiBldg))) {
+        parts.push(chiBldg);
+      }
+
+      let title = parts.join(' ').trim();
+      if (!title && chiStreetName) {
+        title = `${chiStreetName}${chiStreetNo ? chiStreetNo + '號' : ''}`;
+      }
+      if (!title) return null;
+
+      const subParts = [];
+      if (chiStreetName) subParts.push(`${chiStreetName}${chiStreetNo ? chiStreetNo + '號' : ''}`);
+      if (chiDistrict) subParts.push(chiDistrict);
+      const engLabel = [engEstate, engBldg].filter(Boolean).join(' · ');
+      if (engLabel) subParts.push(engLabel);
+
+      return {
+        title,
+        subText: subParts.join('｜'),
+        placeId: ''
+      };
+    }
+
+    function renderSuggestions(items, sourceTagHtml, msgText) {
+      statusTag.innerHTML = sourceTagHtml;
+      statusMsg.textContent = msgText;
+      suggestList.innerHTML = '';
+
+      items.forEach((item) => {
+        const div = document.createElement('div');
+        div.className = 'suggest-item';
+        div.innerHTML = `
+          <div class="suggest-body">
+            <div class="suggest-title">${item.title}</div>
+            <div class="suggest-detail">${item.subText || ''}</div>
+          </div>
+          <div class="suggest-go">導航 ›</div>
+        `;
+        div.addEventListener('click', () => {
+          document.querySelectorAll('.suggest-item').forEach(el => el.classList.remove('active'));
+          div.classList.add('active');
+          openMapsNow(item.placeId || '', item.title, item.subText || '');
+        });
+        suggestList.appendChild(div);
+      });
+    }
+
+    async function queryGoogleAutocomplete(cleaned) {
       const apiKey = (apiKeyInput.value.trim() || localStorage.getItem(STORAGE_KEY) || '');
       if (!apiKey) {
-        showToast('請先填寫並儲存 Google API Key');
-        apiKeyInput.focus();
+        statusTag.innerHTML = '<span class="tag tag-err">需要 Google API Key</span>';
+        statusMsg.textContent = '請喺最底填寫並儲存 API Key，或者用橙色掣直接搜。';
         return;
       }
 
-      const cleaned = updateCleanedPreview();
-      if (!cleaned) {
-        resultCard.style.display = 'none';
-        return;
-      }
-
-      resultCard.style.display = 'block';
-      selectedBox.style.display = 'none';
-      suggestList.innerHTML = '';
       statusTag.innerHTML = '';
-      statusMsg.textContent = `正在搜尋建議：${cleaned}...`;
+      statusMsg.textContent = `正在用 Google Places 搜尋：${cleaned}...`;
+      suggestList.innerHTML = '';
+      googleFallbackBtn.style.display = 'none';
 
       try {
         const res = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
@@ -399,42 +471,98 @@
 
         const suggestions = (data.suggestions || []).filter(s => s.placePrediction);
         if (suggestions.length === 0) {
-          statusTag.innerHTML = '<span class="tag tag-err">搵唔到即時建議</span>';
+          statusTag.innerHTML = '<span class="tag tag-err">Google 都搵唔到建議</span>';
           statusMsg.textContent = '可以試下改用上面橙色掣「交畀 Google Maps App 直接搜」。';
           return;
         }
 
-        statusTag.innerHTML = '<span class="tag tag-ok">✓ Autocomplete 即時建議</span>';
-        statusMsg.textContent = `撳選啱嗰座即刻自動導航（共 ${suggestions.length} 個）：`;
-
-        suggestions.forEach((s) => {
+        const items = suggestions.map((s) => {
           const p = s.placePrediction;
-          const mainText = (p.structuredFormat && p.structuredFormat.mainText && p.structuredFormat.mainText.text)
-            ? p.structuredFormat.mainText.text
-            : (p.text && p.text.text ? p.text.text : '');
-          const subText = (p.structuredFormat && p.structuredFormat.secondaryText && p.structuredFormat.secondaryText.text)
-            ? p.structuredFormat.secondaryText.text
-            : '';
-
-          const div = document.createElement('div');
-          div.className = 'suggest-item';
-          div.innerHTML = `
-            <div class="suggest-body">
-              <div class="suggest-title">${mainText}</div>
-              <div class="suggest-detail">${subText}</div>
-            </div>
-            <div class="suggest-go">導航 ›</div>
-          `;
-          div.addEventListener('click', () => {
-            document.querySelectorAll('.suggest-item').forEach(el => el.classList.remove('active'));
-            div.classList.add('active');
-            openMapsNow(p.placeId, mainText, subText);
-          });
-          suggestList.appendChild(div);
+          return {
+            title: (p.structuredFormat && p.structuredFormat.mainText && p.structuredFormat.mainText.text)
+              ? p.structuredFormat.mainText.text
+              : (p.text && p.text.text ? p.text.text : ''),
+            subText: (p.structuredFormat && p.structuredFormat.secondaryText && p.structuredFormat.secondaryText.text)
+              ? p.structuredFormat.secondaryText.text
+              : '',
+            placeId: p.placeId || ''
+          };
         });
+
+        renderSuggestions(
+          items,
+          '<span class="tag tag-ok">✓ Google Autocomplete（後備）</span>',
+          `撳選啱嗰座即刻自動導航（共 ${items.length} 個）：`
+        );
       } catch (err) {
-        statusTag.innerHTML = '<span class="tag tag-err">⚠ Autocomplete 查詢失敗</span>';
+        statusTag.innerHTML = '<span class="tag tag-err">⚠ Google 查詢失敗</span>';
         statusMsg.textContent = err.message;
+      }
+    }
+
+    async function queryAlsFirst() {
+      const cleaned = updateCleanedPreview();
+      if (!cleaned) {
+        resultCard.style.display = 'none';
+        return;
+      }
+
+      resultCard.style.display = 'block';
+      selectedBox.style.display = 'none';
+      suggestList.innerHTML = '';
+      googleFallbackBtn.style.display = 'none';
+      statusTag.innerHTML = '';
+      statusMsg.textContent = `正在查香港政府官方地址庫 (ALS)：${cleaned}...`;
+
+      try {
+        const res = await fetch(`https://www.als.gov.hk/lookup?q=${encodeURIComponent(cleaned)}&n=8`, {
+          headers: { 'Accept': 'application/json' }
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        const rawList = Array.isArray(data.SuggestedAddress) ? data.SuggestedAddress : [];
+
+        // 去重，避免同一個屋苑座名重複出現
+        const seen = new Set();
+        const items = [];
+        for (const row of rawList) {
+          const parsed = formatAlsAddress(row);
+          if (!parsed) continue;
+          const key = `${parsed.title}|${parsed.subText}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          items.push(parsed);
+        }
+
+        if (items.length === 0) {
+          const hasKey = !!(apiKeyInput.value.trim() || localStorage.getItem(STORAGE_KEY) || '');
+          if (hasKey) {
+            await queryGoogleAutocomplete(cleaned);
+          } else {
+            statusTag.innerHTML = '<span class="tag tag-err">政府 ALS 搵唔到</span>';
+            statusMsg.textContent = '可以試下刪走門牌街號、用橙色掣直接搜，或者填 Google API Key 作後備。';
+          }
+          return;
+        }
+
+        renderSuggestions(
+          items,
+          '<span class="tag tag-als">✓ 香港政府 ALS 官方中文名（免費）</span>',
+          `撳選啱嗰座即刻開 Google Maps 導航（共 ${items.length} 個）：`
+        );
+        googleFallbackBtn.style.display = 'inline-flex';
+      } catch (err) {
+        const hasKey = !!(apiKeyInput.value.trim() || localStorage.getItem(STORAGE_KEY) || '');
+        if (hasKey) {
+          await queryGoogleAutocomplete(cleaned);
+        } else {
+          statusTag.innerHTML = '<span class="tag tag-err">⚠ 政府 ALS 查詢失敗</span>';
+          statusMsg.textContent = `錯誤：${err.message}。可用橙色掣交畀 Google Maps App 直接搜。`;
+        }
       }
     }
 
@@ -442,11 +570,16 @@
       updateCleanedPreview();
       clearTimeout(debounceTimer);
       if (addrInput.value.trim().length >= 3) {
-        debounceTimer = setTimeout(queryAutocomplete, 450);
+        debounceTimer = setTimeout(queryAlsFirst, 500);
       }
     });
 
-    searchBtn.addEventListener('click', queryAutocomplete);
+    searchBtn.addEventListener('click', queryAlsFirst);
+
+    googleFallbackBtn.addEventListener('click', () => {
+      const cleaned = updateCleanedPreview();
+      if (cleaned) queryGoogleAutocomplete(cleaned);
+    });
 
     openAppBtn.addEventListener('click', () => {
       const cleaned = updateCleanedPreview();
@@ -463,7 +596,7 @@
         const text = await navigator.clipboard.readText();
         if (text) {
           addrInput.value = text;
-          queryAutocomplete();
+          queryAlsFirst();
         }
       } catch {
         showToast('請長按輸入框手動貼上');
