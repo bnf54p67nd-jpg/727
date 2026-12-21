@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>香港地址一撳直達導航 v7.1 (自動走區名 + Autocomplete)</title>
+  <title>香港地址一撳直達導航 v7.3 (一撳建議即開 Google Maps)</title>
   <style>
     :root {
       --bg: #f2f2f7;
@@ -103,7 +103,6 @@
     .result-main { font-size: 19px; font-weight: 700; margin: 4px 0 4px; line-height: 1.35; }
     .result-addr { font-size: 14px; color: var(--text); margin-bottom: 6px; line-height: 1.4; }
     .result-sub { font-size: 13px; color: var(--sub); margin-bottom: 6px; line-height: 1.4; }
-    .coord-line { font-size: 12px; color: #1a73e8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 8px; }
     .tag {
       display: inline-block;
       font-size: 11px;
@@ -116,17 +115,29 @@
     .tag-err { background: #ffeaea; color: #c62828; }
     .suggest-list { margin-top: 8px; }
     .suggest-item {
-      padding: 11px 12px;
+      padding: 12px;
       border-radius: 10px;
       border: 1px solid #e5e5ea;
       margin-bottom: 8px;
       background: #fafafa;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
     .suggest-item:active { background: #e5f1ff; }
-    .suggest-item.active { border-color: var(--primary); background: #eef6ff; }
+    .suggest-item.active { border-color: var(--success); background: #eefbf2; }
+    .suggest-body { flex: 1; min-width: 0; }
     .suggest-title { font-size: 15px; font-weight: 600; }
     .suggest-detail { font-size: 12px; color: var(--sub); margin-top: 2px; }
+    .suggest-go {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--success);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
     .toast {
       position: fixed;
       bottom: 24px;
@@ -147,10 +158,10 @@
 </head>
 <body>
   <div class="container">
-    <h1>📍 香港地址一撳導航 <span class="badge">v7.1・自動走區名</span></h1>
+    <h1>📍 香港地址一撳導航 <span class="badge">v7.3・一撳即導航</span></h1>
 
     <div class="card">
-      <label for="apiKeyInput">Google Maps API Key（沿用 v5/v6，自動記住）</label>
+      <label for="apiKeyInput">Google Maps API Key（沿用 v5/v6/v7，自動記住）</label>
       <div class="btn-row" style="margin-top:0;">
         <input type="password" id="apiKeyInput" placeholder="貼上 AIzaSy... 開頭嘅 API Key" />
         <button class="btn-secondary" id="saveKeyBtn">儲存</button>
@@ -171,7 +182,7 @@
     </div>
 
     <div class="card" id="resultCard" style="display:none;">
-      <label>Autocomplete 建議（撳中啱嗰座即刻鎖定 Place ID）</label>
+      <label>Autocomplete 建議（撳一下即刻打開 Google Maps 導航）</label>
       <div id="statusTag"></div>
       <div id="statusMsg" class="result-sub"></div>
       <div class="suggest-list" id="suggestList"></div>
@@ -179,8 +190,7 @@
       <div id="selectedBox" style="display:none; border-top:1px solid #ececf1; margin-top:10px; padding-top:10px;">
         <div class="result-main" id="finalTitle"></div>
         <div class="result-addr" id="finalAddr"></div>
-        <div class="coord-line" id="coordLine"></div>
-        <a class="btn-link btn-go" id="mapBtn" href="#" target="_blank" rel="noopener">🧭 開啟 Google Maps 鎖定導航</a>
+        <a class="btn-link btn-go" id="mapBtn" href="#" target="_blank" rel="noopener">🧭 再開一次 Google Maps 導航</a>
         <button class="btn-copy" id="copyBtn">📋 複製標準中文名稱</button>
       </div>
     </div>
@@ -206,7 +216,6 @@
     const selectedBox = document.getElementById('selectedBox');
     const finalTitle = document.getElementById('finalTitle');
     const finalAddr = document.getElementById('finalAddr');
-    const coordLine = document.getElementById('coordLine');
     const mapBtn = document.getElementById('mapBtn');
     const copyBtn = document.getElementById('copyBtn');
     const toast = document.getElementById('toast');
@@ -231,9 +240,9 @@
     function stripDistrictPrefixes(s) {
       // 1. 走英文大區/分區尾綴或開頭
       s = s.replace(/\b(HONG KONG|KOWLOON|NEW TERRITORIES|N\.?\s*T\.?|K\.?\s*L\.?N\.?|H\.?\s*K\.?)\b/gi, ' ');
-      s = s.replace(/\b(SHA TIN|SHATIN|TAI WAI|MA ON SHAN|FO TAN|TAI PO|FANLING|SHEUNG SHUI|YUEN LONG|TIN SHUI WAI|TUEN MUN|TSUEN WAN|KWAI CHUNG|TSING YI|TSEUNG KWAN O|SAI KUNG|TUNG CHUNG|MONG KOK|YAU MA TEI|TSIM SHA TSUI|SHAM SHUI PO|CHEUNG SHA WAN|LAI CHI KOK|KOWLOON TONG|KOWLOON BAY|WONG TAI SIN|DIAMOND HILL|NGau TAU KOK|KWUN TONG|LAM TIN|YAU TONG|HUNG HOM|TO KWA WAN|HO MAN TIN|KAI TAK|CENTRAL|ADMIRALTY|WAN CHAI|CAUSEWAY BAY|NORTH POINT|QUARRY BAY|TAI KOO|SAI WAN HO|SHAU KEI WAN|CHAI WAN|ABERDEEN|WONG CHUK HANG|AP LEI CHAU|KENNEDY TOWN|SAI YING PUN|SHEUNG WAN)\b/gi, ' ');
+      s = s.replace(/\b(SHA TIN|SHATIN|TAI WAI|MA ON SHAN|FO TAN|TAI PO|FANLING|SHEUNG SHUI|YUEN LONG|TIN SHUI WAI|TUEN MUN|TSUEN WAN|KWAI CHUNG|TSING YI|TSEUNG KWAN O|SAI KUNG|TUNG CHUNG|MONG KOK|YAU MA TEI|TSIM SHA TSUI|SHAM SHUI PO|CHEUNG SHA WAN|LAI CHI KOK|KOWLOON TONG|KOWLOON BAY|WONG TAI SIN|DIAMOND HILL|NGAU TAU KOK|KWUN TONG|LAM TIN|YAU TONG|HUNG HOM|TO KWA WAN|HO MAN TIN|KAI TAK|CENTRAL|ADMIRALTY|WAN CHAI|CAUSEWAY BAY|NORTH POINT|QUARRY BAY|TAI KOO|SAI WAN HO|SHAU KEI WAN|CHAI WAN|ABERDEEN|WONG CHUK HANG|AP LEI CHAU|KENNEDY TOWN|SAI YING PUN|SHEUNG WAN)\b/gi, ' ');
 
-      // 2. 重複走走開頭嘅中文大區／分區名（例如「新界沙田大圍金獅花園...」->「金獅花園...」）
+      // 2. 重複走開頭嘅中文大區／分區名（例如「新界沙田大圍金獅花園...」->「金獅花園...」）
       let changed = true;
       while (changed) {
         changed = false;
@@ -241,7 +250,6 @@
         for (const r of ZH_REGIONS) {
           if (s.startsWith(r)) {
             const rest = s.slice(r.length).trim();
-            // 淨低至少 2 個字，而且唔係「大埔中心」「沙田第一城」呢類專有名詞先會走
             if (rest.length >= 2 && !KEEP_NEXT.test(rest)) {
               s = rest;
               changed = true;
@@ -331,50 +339,23 @@
       return cleaned;
     }
 
-    function buildDirUrl(place) {
-      const lat = place.location.latitude;
-      const lng = place.location.longitude;
-      const placeId = place.id || '';
-      let url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lat},${lng}`)}&travelmode=driving`;
+    function buildDirUrl(title, placeId) {
+      let url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(title)}&travelmode=driving`;
       if (placeId) {
         url += `&destination_place_id=${encodeURIComponent(placeId)}`;
       }
       return url;
     }
 
-    async function fetchPlaceDetails(placeId, fallbackTitle, fallbackAddr) {
-      const apiKey = (apiKeyInput.value.trim() || localStorage.getItem(STORAGE_KEY) || '');
+    function openMapsNow(placeId, title, subText) {
+      const url = buildDirUrl(title, placeId);
+      currentCopyValue = title;
+      finalTitle.textContent = title;
+      finalAddr.textContent = subText || '';
+      mapBtn.href = url;
       selectedBox.style.display = 'block';
-      finalTitle.textContent = fallbackTitle;
-      finalAddr.textContent = fallbackAddr || '正在取得精準座標...';
-      coordLine.textContent = '';
-
-      try {
-        const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}?languageCode=zh-HK&regionCode=HK`, {
-          headers: {
-            'X-Goog-Api-Key': apiKey,
-            'X-Goog-FieldMask': 'id,displayName,formattedAddress,location'
-          }
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error((data.error && data.error.message) ? data.error.message : `HTTP ${res.status}`);
-        }
-        const title = (data.displayName && data.displayName.text) ? data.displayName.text : fallbackTitle;
-        const addr = data.formattedAddress || fallbackAddr || '';
-        const lat = data.location.latitude.toFixed(6);
-        const lng = data.location.longitude.toFixed(6);
-
-        currentCopyValue = title;
-        finalTitle.textContent = title;
-        finalAddr.textContent = addr;
-        coordLine.textContent = `GPS：${lat}, ${lng} · Place ID 已鎖定`;
-        mapBtn.href = buildDirUrl(data);
-      } catch (err) {
-        currentCopyValue = fallbackTitle;
-        coordLine.textContent = `Place ID 直接開啟（詳細資料錯誤：${err.message}）`;
-        mapBtn.href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(fallbackTitle)}&destination_place_id=${encodeURIComponent(placeId)}&travelmode=driving`;
-      }
+      showToast('正在開啟 Google Maps...');
+      window.location.href = url;
     }
 
     async function queryAutocomplete() {
@@ -424,7 +405,7 @@
         }
 
         statusTag.innerHTML = '<span class="tag tag-ok">✓ Autocomplete 即時建議</span>';
-        statusMsg.textContent = `撳選啱嗰座（共 ${suggestions.length} 個）：`;
+        statusMsg.textContent = `撳選啱嗰座即刻自動導航（共 ${suggestions.length} 個）：`;
 
         suggestions.forEach((s) => {
           const p = s.placePrediction;
@@ -438,13 +419,16 @@
           const div = document.createElement('div');
           div.className = 'suggest-item';
           div.innerHTML = `
-            <div class="suggest-title">${mainText}</div>
-            <div class="suggest-detail">${subText}</div>
+            <div class="suggest-body">
+              <div class="suggest-title">${mainText}</div>
+              <div class="suggest-detail">${subText}</div>
+            </div>
+            <div class="suggest-go">導航 ›</div>
           `;
           div.addEventListener('click', () => {
             document.querySelectorAll('.suggest-item').forEach(el => el.classList.remove('active'));
             div.classList.add('active');
-            fetchPlaceDetails(p.placeId, mainText, subText);
+            openMapsNow(p.placeId, mainText, subText);
           });
           suggestList.appendChild(div);
         });
