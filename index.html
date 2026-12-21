@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>導航工具</title>
+  <title>香港地址清洗導航工具</title>
   <style>
     :root {
       --bg: #f2f2f7;
@@ -153,7 +153,7 @@
 
     <div class="card">
       <label for="addrInput">輸入或貼上英文／混雜地址</label>
-      <textarea id="addrInput" placeholder="例：UNIT 9, 10/F, BLOCK B, NEW TRADE PLAZA NO.6, ON PING STREET"></textarea>
+      <textarea id="addrInput" placeholder="例：Flat 6, 3 Floor, Ching Sam House,, King Tin Court, 12 Chui Tin Street,"></textarea>
       <div class="btn-row">
         <button class="btn-primary" id="checkBtn">🔍 檢測並轉標準中文</button>
         <button class="btn-secondary" id="pasteBtn">貼上</button>
@@ -206,12 +206,13 @@
       setTimeout(() => toast.classList.remove('show'), 1800);
     }
 
-    // 過濾室號、樓層及多餘字眼，並保留座數/街號
+    // 過濾室號、樓層（同時支援「3 Floor」同「Floor 3」）及多餘字眼，並保留座數/街號
     function cleanAddress(raw) {
       let s = raw
         .replace(/\r?\n/g, ', ')
         .replace(/\b(UNIT|FLAT|RM|ROOM|SUITE|SHOP|STALL|WORKSHOP|OFFICE|LOT)\s*[:.#-]?\s*[A-Z0-9\/-]+/gi, '')
         .replace(/\b([0-9]{1,3}|G|LG|UG|B|B1|B2|M|P|R)\s*\/\s*F\b\.?/gi, '')
+        .replace(/\b([0-9]{1,3}|G|LG|UG|M|P|R)\s*(?:ST|ND|RD|TH)?\s*(?:FLOOR|FL)\b\.?/gi, '')
         .replace(/\b(FLOOR|FL)\s*[:.#-]?\s*[0-9A-Z-]+/gi, '')
         .replace(/([0-9]{1,3}|地下|天台|閣樓)\s*樓/g, '')
         .replace(/([A-Z0-9-]+)\s*(室|舖|鋪|單位|號舖)/g, '')
@@ -240,6 +241,7 @@
       return '';
     }
 
+    // 自動將「屋苑名（如景田苑）+ 大廈/閣名（如正心閣）」拼埋一齊
     function parseAlsCandidate(item, fallbackBlock) {
       const chiPremises = item?.Address?.PremisesAddress?.ChiPremisesAddress || {};
       const engPremises = item?.Address?.PremisesAddress?.EngPremisesAddress || {};
@@ -260,9 +262,16 @@
         blockText = fallbackBlock;
       }
 
-      // 組合標準中文名稱（優先：屋苑/大廈 + 座數）
+      // 組合標準中文名稱：屋苑名 + 大廈/閣名 + 座數（避免重複）
       let shortTitle = '';
-      if (chiBuilding) {
+      if (chiEstate && chiBuilding) {
+        shortTitle = chiBuilding.includes(chiEstate)
+          ? chiBuilding
+          : `${chiEstate}${chiBuilding}`;
+        if (blockText && !shortTitle.includes(blockText) && !shortTitle.includes('座')) {
+          shortTitle += blockText;
+        }
+      } else if (chiBuilding) {
         shortTitle = chiBuilding;
         if (blockText && !shortTitle.includes(blockText) && !shortTitle.includes('座')) {
           shortTitle += blockText;
@@ -276,7 +285,6 @@
       const fullDetailParts = [
         chiDistrict,
         chiStreetName ? `${chiStreetName}${chiStreetNo ? chiStreetNo + '號' : ''}` : '',
-        chiEstate && chiEstate !== chiBuilding ? chiEstate : '',
         engPremises.BuildingName || ''
       ].filter(Boolean);
 
