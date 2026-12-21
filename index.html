@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>香港地址清洗導航工具 v3</title>
+  <title>香港地址清洗工具 v4（一鍵複製版）</title>
   <style>
     :root {
       --bg: #f2f2f7;
@@ -14,9 +14,7 @@
       --sub: #6e6e73;
       --primary: #007aff;
       --success: #34c759;
-      --indigo: #5856d6;
-      --warn: #ff9500;
-      --danger: #ff3b30;
+      --dark: #1c1c1e;
       --border: #d1d1d6;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -36,12 +34,12 @@
       align-items: center;
       gap: 8px;
     }
-    .ver-badge {
+    .badge {
       font-size: 11px;
       font-weight: 700;
-      background: #007aff;
+      background: var(--success);
       color: #fff;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 10px;
     }
     .card {
@@ -60,7 +58,7 @@
     }
     textarea {
       width: 100%;
-      min-height: 92px;
+      min-height: 96px;
       padding: 12px;
       font-size: 16px;
       border: 1px solid var(--border);
@@ -69,21 +67,16 @@
       font-family: inherit;
     }
     textarea:focus { outline: none; border-color: var(--primary); }
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 10px;
-    }
-    button, .btn-link {
+    .btn-row { display: flex; gap: 10px; margin-top: 10px; }
+    button {
       flex: 1;
       border: none;
       border-radius: 10px;
       padding: 13px 12px;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
-      text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -91,90 +84,23 @@
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-secondary { background: #e5e5ea; color: var(--text); flex: 0 0 auto; padding: 13px 16px; }
-    .btn-map { background: var(--success); color: #fff; width: 100%; margin-top: 10px; }
-    .btn-search { background: var(--indigo); color: #fff; width: 100%; margin-top: 8px; }
-    .btn-copy { background: #1c1c1e; color: #fff; }
-    .cleaned-box {
-      background: #f8f9fa;
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
-      color: var(--sub);
-      margin-top: 10px;
-      word-break: break-word;
-      line-height: 1.5;
-    }
-    .cleaned-box strong { color: var(--text); }
-    .status {
-      font-size: 13px;
-      color: var(--sub);
-      margin: 4px 0 8px;
-      line-height: 1.4;
-    }
-    .source-tag {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 6px;
-      margin-bottom: 6px;
-    }
-    .tag-ok { background: #e8f8ed; color: #1b7f37; }
-    .tag-warn { background: #fff4e5; color: #b25e09; }
-    .tag-err { background: #ffeaea; color: #c62828; }
+    .btn-go { background: var(--success); color: #fff; width: 100%; padding: 16px; font-size: 17px; margin-top: 12px; }
+    .btn-copy { background: var(--dark); color: #fff; width: 100%; margin-top: 8px; }
     .result-main {
-      font-size: 20px;
+      font-size: 24px;
       font-weight: 700;
       color: var(--text);
-      margin: 4px 0 6px;
-      line-height: 1.35;
-    }
-    .result-sub {
-      font-size: 13px;
-      color: var(--sub);
-      margin-bottom: 6px;
-      line-height: 1.4;
-    }
-    .coord-line {
-      font-size: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      margin-bottom: 10px;
-    }
-    .candidate-list {
-      margin-top: 10px;
-      border-top: 1px solid #ececf1;
-      padding-top: 8px;
-    }
-    .candidate-item {
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid #e5e5ea;
-      margin-bottom: 8px;
-      background: #fafafa;
-      cursor: pointer;
-    }
-    .candidate-item.active {
-      border-color: var(--primary);
-      background: #eef6ff;
-    }
-    .candidate-title { font-size: 15px; font-weight: 600; }
-    .candidate-detail { font-size: 12px; color: var(--sub); margin-top: 2px; }
-    .debug-box {
-      margin-top: 12px;
-      padding: 10px;
-      border-radius: 10px;
-      background: #f2f2f7;
-      font-size: 11px;
-      color: #48484a;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      white-space: pre-wrap;
+      margin: 6px 0 8px;
+      line-height: 1.3;
       word-break: break-word;
     }
-    .debug-title {
-      font-weight: 700;
-      margin-bottom: 4px;
-      color: #1c1c1e;
+    .hint {
+      font-size: 13px;
+      color: var(--sub);
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 10px 12px;
+      line-height: 1.5;
     }
     .toast {
       position: fixed;
@@ -196,41 +122,26 @@
 </head>
 <body>
   <div class="container">
-    <h1>📍 香港地址自動更正與導航 <span class="ver-badge">v3</span></h1>
+    <h1>📍 香港地址清洗工具 <span class="badge">方案1・免設定</span></h1>
 
     <div class="card">
       <label for="addrInput">輸入或貼上英文／混雜地址</label>
       <textarea id="addrInput" placeholder="例：沙田大圍金獅花園2期D座2樓3室&#10;或 Flat 6, 3 Floor, Ching Sam House, King Tin Court"></textarea>
       <div class="btn-row">
-        <button class="btn-primary" id="checkBtn">🔍 檢測並轉標準中文</button>
+        <button class="btn-primary" id="cleanBtn">✨ 自動清洗並優化</button>
         <button class="btn-secondary" id="pasteBtn">貼上</button>
         <button class="btn-secondary" id="clearBtn">清除</button>
-      </div>
-      <div class="cleaned-box" id="cleanedBox" style="display:none;">
-        <div><strong>已過濾室號／樓層：</strong><span id="cleanedText"></span></div>
-        <div><strong>地圖優化關鍵字：</strong><span id="shortQueryText"></span></div>
       </div>
     </div>
 
     <div class="card" id="resultCard" style="display:none;">
-      <label>核實結果（點擊下方可切換其他匹配項目）</label>
-      <div id="sourceTagWrap"></div>
-      <div class="status" id="statusText"></div>
-      <div id="selectedResult" style="display:none;">
-        <div class="result-main" id="finalName"></div>
-        <div class="result-sub" id="finalDetail"></div>
-        <div class="coord-line" id="coordLine"></div>
-        <div class="btn-row">
-          <button class="btn-copy" id="copyBtn">📋 複製中文名</button>
-        </div>
-        <a class="btn-link btn-map" id="mapBtn" href="#" target="_blank" rel="noopener">🧭 開啟 Google Maps 導航</a>
-        <a class="btn-link btn-search" id="searchBtn" href="#" target="_blank" rel="noopener">🔎 在 Google Maps 搜尋確認</a>
+      <label>已優化關鍵字（貼入地圖搜尋框即可觸發建議清單）</label>
+      <div class="result-main" id="finalText"></div>
+      <div class="hint">
+        💡 按綠色掣會<strong>自動複製</strong>並<strong>打開 Google Maps App</strong>；入到地圖後點搜尋框 →「貼上」，就會出返你平時手打嘅精準座數建議（唔會導錯隔離座，亦唔會被地產廣告洗版）。
       </div>
-      <div class="candidate-list" id="candidateList"></div>
-      <div class="debug-box" id="debugBox" style="display:none;">
-        <div class="debug-title">🔧 連線診斷紀錄：</div>
-        <div id="debugText"></div>
-      </div>
+      <button class="btn-go" id="copyAndOpenBtn">📋 複製並開啟 Google Maps</button>
+      <button class="btn-copy" id="copyOnlyBtn">只複製文字</button>
     </div>
   </div>
 
@@ -238,28 +149,16 @@
 
   <script>
     const addrInput = document.getElementById('addrInput');
-    const checkBtn = document.getElementById('checkBtn');
+    const cleanBtn = document.getElementById('cleanBtn');
     const pasteBtn = document.getElementById('pasteBtn');
     const clearBtn = document.getElementById('clearBtn');
-    const cleanedBox = document.getElementById('cleanedBox');
-    const cleanedText = document.getElementById('cleanedText');
-    const shortQueryText = document.getElementById('shortQueryText');
     const resultCard = document.getElementById('resultCard');
-    const sourceTagWrap = document.getElementById('sourceTagWrap');
-    const statusText = document.getElementById('statusText');
-    const selectedResult = document.getElementById('selectedResult');
-    const finalName = document.getElementById('finalName');
-    const finalDetail = document.getElementById('finalDetail');
-    const coordLine = document.getElementById('coordLine');
-    const mapBtn = document.getElementById('mapBtn');
-    const searchBtn = document.getElementById('searchBtn');
-    const copyBtn = document.getElementById('copyBtn');
-    const candidateList = document.getElementById('candidateList');
-    const debugBox = document.getElementById('debugBox');
-    const debugText = document.getElementById('debugText');
+    const finalText = document.getElementById('finalText');
+    const copyAndOpenBtn = document.getElementById('copyAndOpenBtn');
+    const copyOnlyBtn = document.getElementById('copyOnlyBtn');
     const toast = document.getElementById('toast');
 
-    let currentCopyValue = '';
+    let currentResult = '';
 
     function showToast(msg) {
       toast.textContent = msg;
@@ -298,7 +197,6 @@
       return normalizePhaseToChinese(s);
     }
 
-    // 移除重疊嘅區名前綴，令 Google Maps 搜尋更貼近手打習慣（例：沙田大圍金獅花園二期D座 -> 金獅花園二期D座）
     function makeShortMapQuery(cleaned) {
       let q = cleaned;
       const prefixes = [
@@ -309,7 +207,6 @@
         '觀塘區', '觀塘', '九龍灣', '油塘', '黃大仙區', '黃大仙', '深水埗區', '深水埗',
         '油尖旺區', '旺角', '尖沙咀', '油麻地', '九龍城區', '紅磡', '土瓜灣'
       ];
-      // 只在前面仲保留咗實際屋苑/大廈字眼時先剝離前綴
       let changed = true;
       while (changed) {
         changed = false;
@@ -323,297 +220,44 @@
       return q;
     }
 
-    function extractBlockLabel(raw) {
-      const enMatch = raw.match(/\b(?:BLOCK|BLK)\s*([A-Z0-9]+)\b/i);
-      if (enMatch) return `${enMatch[1].toUpperCase()}座`;
-      const zhMatch = raw.match(/([第]?\s*[一二三四五六七八九十A-Z0-9]+\s*座)/);
-      if (zhMatch) return zhMatch[1].replace(/\s+/g, '');
-      return '';
-    }
-
-    function hk80ToWgs84(N, E) {
-      const a = 6378388.0;
-      const f = 1 / 297.0;
-      const e2 = 2 * f - f * f;
-      const e4 = e2 * e2;
-      const e6 = e4 * e2;
-      const m0 = 1.0;
-      const N0 = 819069.80;
-      const E0 = 836694.05;
-      const lat0 = (22 + 18 / 60 + 43.68 / 3600) * Math.PI / 180;
-      const lng0 = (114 + 10 / 60 + 42.80 / 3600) * Math.PI / 180;
-
-      const A0 = 1 - e2 / 4 - 3 * e4 / 64 - 5 * e6 / 256;
-      const A2 = 3 / 8 * (e2 + e4 / 4 + 15 * e6 / 128);
-      const A4 = 15 / 256 * (e4 + 3 * e6 / 4);
-      const A6 = 35 * e6 / 3072;
-
-      const M0 = a * (A0 * lat0 - A2 * Math.sin(2 * lat0) + A4 * Math.sin(4 * lat0) - A6 * Math.sin(6 * lat0));
-      const dN = N - N0;
-      const dE = E - E0;
-      const M = M0 + dN / m0;
-
-      let latp = lat0;
-      for (let i = 0; i < 6; i++) {
-        const Mp = a * (A0 * latp - A2 * Math.sin(2 * latp) + A4 * Math.sin(4 * latp) - A6 * Math.sin(6 * latp));
-        const dMp = a * (A0 - 2 * A2 * Math.cos(2 * latp) + 4 * A4 * Math.cos(4 * latp) - 6 * A6 * Math.cos(6 * latp));
-        latp = latp + (M - Mp) / dMp;
-      }
-
-      const sinL = Math.sin(latp);
-      const cosL = Math.cos(latp);
-      const tanL = Math.tan(latp);
-      const nu = a / Math.sqrt(1 - e2 * sinL * sinL);
-      const rho = a * (1 - e2) / Math.pow(1 - e2 * sinL * sinL, 1.5);
-      const psi = nu / rho;
-      const x = dE / (m0 * nu);
-
-      const latHK = latp
-        - (tanL / (m0 * rho)) * (dE * x / 2)
-        + (tanL / (m0 * rho)) * (dE * Math.pow(x, 3) / 24) * (-4 * psi * psi + 9 * psi * (1 - tanL * tanL) + 12 * tanL * tanL);
-
-      const lngHK = lng0
-        + x / cosL
-        - Math.pow(x, 3) / (6 * cosL) * (psi + 2 * tanL * tanL)
-        + Math.pow(x, 5) / (120 * cosL) * (-4 * psi * psi * psi * (1 - 6 * tanL * tanL) + psi * psi * (9 - 68 * tanL * tanL) + 72 * psi * tanL * tanL + 24 * Math.pow(tanL, 4));
-
-      const latWgs = (latHK * 180 / Math.PI) - (5.5 / 3600);
-      const lngWgs = (lngHK * 180 / Math.PI) + (8.8 / 3600);
-      return {
-        lat: Number(latWgs.toFixed(6)),
-        lng: Number(lngWgs.toFixed(6))
-      };
-    }
-
-    function parseAlsCandidate(item, fallbackBlock) {
-      const chiPremises = item?.Address?.PremisesAddress?.ChiPremisesAddress || {};
-      const engPremises = item?.Address?.PremisesAddress?.EngPremisesAddress || {};
-      const geo = item?.Address?.PremisesAddress?.GeospatialInformation || {};
-
-      const chiBuilding = chiPremises.BuildingName || '';
-      const chiBlockNo = chiPremises.ChiBlock?.BlockNo || '';
-      const chiBlockDesc = chiPremises.ChiBlock?.BlockDescriptor || '';
-      const chiEstate = chiPremises.ChiEstate?.EstateName || '';
-      const chiStreetName = chiPremises.ChiStreet?.StreetName || '';
-      const chiStreetNo = chiPremises.ChiStreet?.BuildingNoFrom || '';
-      const chiDistrict = chiPremises.ChiDistrict?.DcDistrict || '';
-
-      let blockText = '';
-      if (chiBlockNo) {
-        blockText = `${chiBlockNo}${chiBlockDesc || '座'}`;
-      } else if (fallbackBlock && !chiBuilding.includes('座')) {
-        blockText = fallbackBlock;
-      }
-
-      let shortTitle = '';
-      if (chiEstate && chiBuilding) {
-        shortTitle = chiBuilding.includes(chiEstate)
-          ? chiBuilding
-          : `${chiEstate}${chiBuilding}`;
-        if (blockText && !shortTitle.includes(blockText) && !shortTitle.includes('座')) {
-          shortTitle += blockText;
-        }
-      } else if (chiBuilding) {
-        shortTitle = chiBuilding;
-        if (blockText && !shortTitle.includes(blockText) && !shortTitle.includes('座')) {
-          shortTitle += blockText;
-        }
-      } else if (chiEstate) {
-        shortTitle = chiEstate + (blockText ? blockText : '');
-      } else if (chiStreetName) {
-        shortTitle = `${chiStreetName}${chiStreetNo ? chiStreetNo + '號' : ''}`;
-      }
-
-      const fullDetailParts = [
-        chiDistrict,
-        chiStreetName ? `${chiStreetName}${chiStreetNo ? chiStreetNo + '號' : ''}` : '',
-        engPremises.BuildingName || ''
-      ].filter(Boolean);
-
-      const lat = geo.Latitude ? Number(geo.Latitude) : null;
-      const lng = geo.Longitude ? Number(geo.Longitude) : null;
-
-      return {
-        shortTitle: shortTitle || '（未有中文大廈名）',
-        fullDetail: fullDetailParts.join(' · '),
-        lat,
-        lng,
-        mapQuery: (lat && lng) ? `${lat},${lng}` : shortTitle,
-        searchQuery: shortTitle,
-        source: '政府 ALS 地址庫'
-      };
-    }
-
-    function parseGeoDataCandidate(item) {
-      const nameZH = item.nameZH || '';
-      const addrZH = item.addressZH || '';
-      const nameEN = item.nameEN || '';
-      const districtZH = item.districtZH || '';
-      let lat = null, lng = null;
-      if (item.x && item.y) {
-        const wgs = hk80ToWgs84(Number(item.y), Number(item.x));
-        lat = wgs.lat;
-        lng = wgs.lng;
-      }
-      const shortTitle = nameZH || addrZH || nameEN || '（未命名地點）';
-      const detailParts = [districtZH, addrZH !== nameZH ? addrZH : '', nameEN].filter(Boolean);
-      return {
-        shortTitle,
-        fullDetail: detailParts.join(' · '),
-        lat,
-        lng,
-        mapQuery: (lat && lng) ? `${lat},${lng}` : shortTitle,
-        searchQuery: shortTitle,
-        source: '地政總署 Geodata'
-      };
-    }
-
-    function selectCandidate(parsed, index) {
-      currentCopyValue = parsed.shortTitle;
-      finalName.textContent = parsed.shortTitle;
-      finalDetail.textContent = parsed.fullDetail || '已核實';
-      if (parsed.lat && parsed.lng) {
-        coordLine.textContent = `GPS 座標：${parsed.lat}, ${parsed.lng}（直達座標，唔會被地圖亂改）`;
-        coordLine.style.color = '#007aff';
-      } else {
-        coordLine.textContent = '⚠ 未有 GPS 座標，建議撳紫色掣「搜尋確認」避免導錯座數';
-        coordLine.style.color = '#b25e09';
-      }
-      mapBtn.href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(parsed.mapQuery)}&travelmode=driving`;
-      searchBtn.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parsed.searchQuery || parsed.shortTitle)}`;
-      selectedResult.style.display = 'block';
-
-      document.querySelectorAll('.candidate-item').forEach((el, i) => {
-        el.classList.toggle('active', i === index);
-      });
-    }
-
-    async function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
+    async function copyText(text) {
       try {
-        return await fetch(url, { ...options, signal: controller.signal });
-      } finally {
-        clearTimeout(timer);
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
       }
     }
 
-    // 自動經多個跨網域通道（先直連，失敗就用 CORS 轉發代理）
-    async function fetchJsonSmart(targetUrl, label, logs, headers = {}) {
-      const attempts = [
-        { name: `${label} (直連)`, url: targetUrl },
-        { name: `${label} (AllOrigins)`, url: `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}` },
-        { name: `${label} (CorsProxy)`, url: `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}` }
-      ];
-
-      for (const a of attempts) {
-        try {
-          const res = await fetchWithTimeout(a.url, { headers }, 6500);
-          logs.push(`${a.name}: HTTP ${res.status}`);
-          if (res.ok) {
-            const data = await res.json();
-            return { data, via: a.name };
-          }
-        } catch (err) {
-          logs.push(`${a.name}: ${err.name} - ${err.message}`);
-        }
-      }
-      return null;
-    }
-
-    function renderCandidates(parsedList) {
-      selectCandidate(parsedList[0], 0);
-      parsedList.forEach((parsed, idx) => {
-        const div = document.createElement('div');
-        div.className = 'candidate-item' + (idx === 0 ? ' active' : '');
-        const coordBadge = (parsed.lat && parsed.lng) ? ' · 📍有座標' : '';
-        div.innerHTML = `
-          <div class="candidate-title">${parsed.shortTitle}</div>
-          <div class="candidate-detail">${parsed.fullDetail || parsed.source}${coordBadge}</div>
-        `;
-        div.addEventListener('click', () => selectCandidate(parsed, idx));
-        candidateList.appendChild(div);
-      });
-    }
-
-    async function lookupAddress() {
+    function processAddress() {
       const raw = addrInput.value.trim();
       if (!raw) {
         showToast('請先輸入地址');
         return;
       }
-
       const cleaned = cleanAddress(raw);
-      const shortQuery = makeShortMapQuery(cleaned);
-      const fallbackBlock = extractBlockLabel(raw);
-
-      cleanedBox.style.display = 'block';
-      cleanedText.textContent = cleaned || raw;
-      shortQueryText.textContent = shortQuery || cleaned || raw;
-
+      currentResult = makeShortMapQuery(cleaned) || cleaned || raw;
+      finalText.textContent = currentResult;
       resultCard.style.display = 'block';
-      selectedResult.style.display = 'none';
-      candidateList.innerHTML = '';
-      sourceTagWrap.innerHTML = '';
-      debugBox.style.display = 'none';
-      statusText.textContent = '正在查詢香港政府地址庫（自動切換 CORS 通道）...';
-
-      const logs = [];
-
-      // 優先查詢 Geodata API
-      const geoUrl = `https://geodata.gov.hk/gs/api/v1.0.0/locationSearch?q=${encodeURIComponent(shortQuery || cleaned)}`;
-      const geoRes = await fetchJsonSmart(geoUrl, 'Geodata', logs);
-      if (geoRes && Array.isArray(geoRes.data) && geoRes.data.length > 0) {
-        const parsedList = geoRes.data.slice(0, 6).map(parseGeoDataCandidate);
-        sourceTagWrap.innerHTML = `<span class="source-tag tag-ok">✓ 已連線：${geoRes.via}（鎖定座標）</span>`;
-        statusText.textContent = `搵到 ${parsedList.length} 個結果，已預設揀選最接近項目：`;
-        renderCandidates(parsedList);
-        debugBox.style.display = 'block';
-        debugText.textContent = logs.join('\n');
-        return;
-      }
-
-      // 其次查詢政府 ALS 地址庫
-      const alsUrl = `https://www.als.ogcio.gov.hk/lookup?q=${encodeURIComponent(shortQuery || cleaned)}&n=5`;
-      const alsRes = await fetchJsonSmart(alsUrl, 'ALS', logs, { 'Accept': 'application/json' });
-      const suggestions = alsRes?.data?.SuggestedAddress || [];
-      if (suggestions.length > 0) {
-        const parsedList = suggestions.map(item => parseAlsCandidate(item, fallbackBlock));
-        sourceTagWrap.innerHTML = `<span class="source-tag tag-ok">✓ 已連線：${alsRes.via}（鎖定座標）</span>`;
-        statusText.textContent = `搵到 ${parsedList.length} 個結果，已預設揀選最接近項目：`;
-        renderCandidates(parsedList);
-        debugBox.style.display = 'block';
-        debugText.textContent = logs.join('\n');
-        return;
-      }
-
-      // 備援模式：用已優化中文期數並去重疊區名嘅短關鍵字
-      const bestText = shortQuery + (fallbackBlock && !shortQuery.includes(fallbackBlock) ? fallbackBlock : '');
-      sourceTagWrap.innerHTML = '<span class="source-tag tag-warn">⚠ 政府地址庫暫時無回應，已優化關鍵字</span>';
-      statusText.textContent = '已自動將期數轉中文並移除重疊區名。建議優先撳「🔎 在 Google Maps 搜尋確認」：';
-      const fallback = {
-        shortTitle: bestText,
-        fullDetail: '備援模式（用搜尋確認掣開 Google Maps 最穩陣）',
-        lat: null,
-        lng: null,
-        mapQuery: bestText,
-        searchQuery: bestText,
-        source: '備援文字'
-      };
-      selectCandidate(fallback, 0);
-      debugBox.style.display = 'block';
-      debugText.textContent = logs.join('\n');
     }
 
-    checkBtn.addEventListener('click', lookupAddress);
+    cleanBtn.addEventListener('click', processAddress);
 
     pasteBtn.addEventListener('click', async () => {
       try {
         const text = await navigator.clipboard.readText();
         if (text) {
           addrInput.value = text;
-          showToast('已貼上');
-          lookupAddress();
+          processAddress();
+          showToast('已貼上並清洗');
         }
       } catch {
         showToast('請長按輸入框手動貼上');
@@ -622,19 +266,26 @@
 
     clearBtn.addEventListener('click', () => {
       addrInput.value = '';
-      cleanedBox.style.display = 'none';
       resultCard.style.display = 'none';
       addrInput.focus();
     });
 
-    copyBtn.addEventListener('click', async () => {
-      if (!currentCopyValue) return;
-      try {
-        await navigator.clipboard.writeText(currentCopyValue);
-        showToast(`已複製：${currentCopyValue}`);
-      } catch {
-        showToast('複製失敗，請長按文字複製');
-      }
+    copyOnlyBtn.addEventListener('click', async () => {
+      if (!currentResult) return;
+      const ok = await copyText(currentResult);
+      showToast(ok ? `已複製：${currentResult}` : '複製失敗，請長按文字複製');
+    });
+
+    copyAndOpenBtn.addEventListener('click', async () => {
+      if (!currentResult) return;
+      await copyText(currentResult);
+      showToast(`已複製：${currentResult}`);
+      setTimeout(() => {
+        window.location.href = 'comgooglemaps://';
+        setTimeout(() => {
+          window.open('https://www.google.com/maps', '_blank');
+        }, 700);
+      }, 200);
     });
   </script>
 </body>
