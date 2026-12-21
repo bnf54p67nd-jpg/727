@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>香港地址清洗導航工具 v2</title>
+  <title>香港地址清洗導航工具 v3</title>
   <style>
     :root {
       --bg: #f2f2f7;
@@ -14,6 +14,7 @@
       --sub: #6e6e73;
       --primary: #007aff;
       --success: #34c759;
+      --indigo: #5856d6;
       --warn: #ff9500;
       --danger: #ff3b30;
       --border: #d1d1d6;
@@ -38,8 +39,8 @@
     .ver-badge {
       font-size: 11px;
       font-weight: 700;
-      background: #e5e5ea;
-      color: var(--sub);
+      background: #007aff;
+      color: #fff;
       padding: 2px 7px;
       border-radius: 10px;
     }
@@ -78,7 +79,7 @@
       border: none;
       border-radius: 10px;
       padding: 13px 12px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
@@ -91,16 +92,18 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-secondary { background: #e5e5ea; color: var(--text); flex: 0 0 auto; padding: 13px 16px; }
     .btn-map { background: var(--success); color: #fff; width: 100%; margin-top: 10px; }
+    .btn-search { background: var(--indigo); color: #fff; width: 100%; margin-top: 8px; }
     .btn-copy { background: #1c1c1e; color: #fff; }
     .cleaned-box {
       background: #f8f9fa;
       border: 1px dashed var(--border);
       border-radius: 10px;
       padding: 10px 12px;
-      font-size: 14px;
+      font-size: 13px;
       color: var(--sub);
       margin-top: 10px;
       word-break: break-word;
+      line-height: 1.5;
     }
     .cleaned-box strong { color: var(--text); }
     .status {
@@ -135,7 +138,6 @@
     }
     .coord-line {
       font-size: 12px;
-      color: var(--primary);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       margin-bottom: 10px;
     }
@@ -163,7 +165,7 @@
       padding: 10px;
       border-radius: 10px;
       background: #f2f2f7;
-      font-size: 12px;
+      font-size: 11px;
       color: #48484a;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       white-space: pre-wrap;
@@ -194,7 +196,7 @@
 </head>
 <body>
   <div class="container">
-    <h1>📍 香港地址自動更正與導航 <span class="ver-badge">v2</span></h1>
+    <h1>📍 香港地址自動更正與導航 <span class="ver-badge">v3</span></h1>
 
     <div class="card">
       <label for="addrInput">輸入或貼上英文／混雜地址</label>
@@ -206,6 +208,7 @@
       </div>
       <div class="cleaned-box" id="cleanedBox" style="display:none;">
         <div><strong>已過濾室號／樓層：</strong><span id="cleanedText"></span></div>
+        <div><strong>地圖優化關鍵字：</strong><span id="shortQueryText"></span></div>
       </div>
     </div>
 
@@ -220,7 +223,8 @@
         <div class="btn-row">
           <button class="btn-copy" id="copyBtn">📋 複製中文名</button>
         </div>
-        <a class="btn-link btn-map" id="mapBtn" href="#" target="_blank" rel="noopener">🗺️ 開啟 Google Maps 導航</a>
+        <a class="btn-link btn-map" id="mapBtn" href="#" target="_blank" rel="noopener">🧭 開啟 Google Maps 導航</a>
+        <a class="btn-link btn-search" id="searchBtn" href="#" target="_blank" rel="noopener">🔎 在 Google Maps 搜尋確認</a>
       </div>
       <div class="candidate-list" id="candidateList"></div>
       <div class="debug-box" id="debugBox" style="display:none;">
@@ -239,6 +243,7 @@
     const clearBtn = document.getElementById('clearBtn');
     const cleanedBox = document.getElementById('cleanedBox');
     const cleanedText = document.getElementById('cleanedText');
+    const shortQueryText = document.getElementById('shortQueryText');
     const resultCard = document.getElementById('resultCard');
     const sourceTagWrap = document.getElementById('sourceTagWrap');
     const statusText = document.getElementById('statusText');
@@ -247,6 +252,7 @@
     const finalDetail = document.getElementById('finalDetail');
     const coordLine = document.getElementById('coordLine');
     const mapBtn = document.getElementById('mapBtn');
+    const searchBtn = document.getElementById('searchBtn');
     const copyBtn = document.getElementById('copyBtn');
     const candidateList = document.getElementById('candidateList');
     const debugBox = document.getElementById('debugBox');
@@ -259,6 +265,13 @@
       toast.textContent = msg;
       toast.classList.add('show');
       setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function normalizePhaseToChinese(str) {
+      const map = { '1': '一', '2': '二', '3': '三', '4': '四', '5': '五', '6': '六', '7': '七', '8': '八', '9': '九', '10': '十' };
+      return str
+        .replace(/([1-9]|10)\s*期/g, (_, n) => `${map[n] || n}期`)
+        .replace(/\bPHASE\s*([1-9]|10)\b/gi, (_, n) => `${map[n] || n}期`);
     }
 
     function cleanAddress(raw) {
@@ -282,7 +295,32 @@
         .replace(/[,，]+/g, ' ')
         .replace(/\s{2,}/g, ' ')
         .trim();
-      return s;
+      return normalizePhaseToChinese(s);
+    }
+
+    // 移除重疊嘅區名前綴，令 Google Maps 搜尋更貼近手打習慣（例：沙田大圍金獅花園二期D座 -> 金獅花園二期D座）
+    function makeShortMapQuery(cleaned) {
+      let q = cleaned;
+      const prefixes = [
+        '香港特別行政區', '新界', '九龍', '香港島', '香港',
+        '沙田區', '沙田', '大圍', '馬鞍山', '火炭', '大埔區', '大埔',
+        '北區', '上水', '粉嶺', '元朗區', '元朗', '天水圍', '屯門區', '屯門',
+        '荃灣區', '荃灣', '葵青區', '葵涌', '青衣', '西貢區', '將軍澳',
+        '觀塘區', '觀塘', '九龍灣', '油塘', '黃大仙區', '黃大仙', '深水埗區', '深水埗',
+        '油尖旺區', '旺角', '尖沙咀', '油麻地', '九龍城區', '紅磡', '土瓜灣'
+      ];
+      // 只在前面仲保留咗實際屋苑/大廈字眼時先剝離前綴
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const p of prefixes) {
+          if (q.startsWith(p) && q.length - p.length >= 4) {
+            q = q.slice(p.length).trim();
+            changed = true;
+          }
+        }
+      }
+      return q;
     }
 
     function extractBlockLabel(raw) {
@@ -293,7 +331,6 @@
       return '';
     }
 
-    // 將香港 1980 方格網座標 (Easting, Northing) 轉成 GPS WGS84 (lat, lng)
     function hk80ToWgs84(N, E) {
       const a = 6378388.0;
       const f = 1 / 297.0;
@@ -340,7 +377,6 @@
         - Math.pow(x, 3) / (6 * cosL) * (psi + 2 * tanL * tanL)
         + Math.pow(x, 5) / (120 * cosL) * (-4 * psi * psi * psi * (1 - 6 * tanL * tanL) + psi * psi * (9 - 68 * tanL * tanL) + 72 * psi * tanL * tanL + 24 * Math.pow(tanL, 4));
 
-      // HK80 -> WGS84 經驗偏移修正（香港市區誤差約 < 3-5 米）
       const latWgs = (latHK * 180 / Math.PI) - (5.5 / 3600);
       const lngWgs = (lngHK * 180 / Math.PI) + (8.8 / 3600);
       return {
@@ -403,6 +439,7 @@
         lat,
         lng,
         mapQuery: (lat && lng) ? `${lat},${lng}` : shortTitle,
+        searchQuery: shortTitle,
         source: '政府 ALS 地址庫'
       };
     }
@@ -426,6 +463,7 @@
         lat,
         lng,
         mapQuery: (lat && lng) ? `${lat},${lng}` : shortTitle,
+        searchQuery: shortTitle,
         source: '地政總署 Geodata'
       };
     }
@@ -438,10 +476,11 @@
         coordLine.textContent = `GPS 座標：${parsed.lat}, ${parsed.lng}（直達座標，唔會被地圖亂改）`;
         coordLine.style.color = '#007aff';
       } else {
-        coordLine.textContent = '⚠ 未有 GPS 座標，Google Maps 將按文字搜尋';
+        coordLine.textContent = '⚠ 未有 GPS 座標，建議撳紫色掣「搜尋確認」避免導錯座數';
         coordLine.style.color = '#b25e09';
       }
       mapBtn.href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(parsed.mapQuery)}&travelmode=driving`;
+      searchBtn.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parsed.searchQuery || parsed.shortTitle)}`;
       selectedResult.style.display = 'block';
 
       document.querySelectorAll('.candidate-item').forEach((el, i) => {
@@ -457,6 +496,29 @@
       } finally {
         clearTimeout(timer);
       }
+    }
+
+    // 自動經多個跨網域通道（先直連，失敗就用 CORS 轉發代理）
+    async function fetchJsonSmart(targetUrl, label, logs, headers = {}) {
+      const attempts = [
+        { name: `${label} (直連)`, url: targetUrl },
+        { name: `${label} (AllOrigins)`, url: `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}` },
+        { name: `${label} (CorsProxy)`, url: `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}` }
+      ];
+
+      for (const a of attempts) {
+        try {
+          const res = await fetchWithTimeout(a.url, { headers }, 6500);
+          logs.push(`${a.name}: HTTP ${res.status}`);
+          if (res.ok) {
+            const data = await res.json();
+            return { data, via: a.name };
+          }
+        } catch (err) {
+          logs.push(`${a.name}: ${err.name} - ${err.message}`);
+        }
+      }
+      return null;
     }
 
     function renderCandidates(parsedList) {
@@ -482,77 +544,60 @@
       }
 
       const cleaned = cleanAddress(raw);
+      const shortQuery = makeShortMapQuery(cleaned);
       const fallbackBlock = extractBlockLabel(raw);
-      const queryStr = cleaned || raw;
 
       cleanedBox.style.display = 'block';
-      cleanedText.textContent = queryStr;
+      cleanedText.textContent = cleaned || raw;
+      shortQueryText.textContent = shortQuery || cleaned || raw;
 
       resultCard.style.display = 'block';
       selectedResult.style.display = 'none';
       candidateList.innerHTML = '';
       sourceTagWrap.innerHTML = '';
       debugBox.style.display = 'none';
-      statusText.textContent = '正在查詢香港政府地址庫與地政總署 API...';
+      statusText.textContent = '正在查詢香港政府地址庫（自動切換 CORS 通道）...';
 
       const logs = [];
 
-      // 方法 1：地政總署 Geodata API（通常對網頁 CORS 最友善，而且支援中英混合搜尋）
-      try {
-        const geoUrl = `https://geodata.gov.hk/gs/api/v1.0.0/locationSearch?q=${encodeURIComponent(queryStr)}`;
-        const res = await fetchWithTimeout(geoUrl);
-        logs.push(`Geodata API: HTTP ${res.status}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            const parsedList = data.slice(0, 6).map(parseGeoDataCandidate);
-            sourceTagWrap.innerHTML = '<span class="source-tag tag-ok">✓ 已連線：地政總署 Geodata API（鎖定座標）</span>';
-            statusText.textContent = `搵到 ${parsedList.length} 個結果，已預設揀選最接近項目：`;
-            renderCandidates(parsedList);
-            debugBox.style.display = 'block';
-            debugText.textContent = logs.join('\n');
-            return;
-          } else {
-            logs.push('Geodata API: 無匹配結果');
-          }
-        }
-      } catch (err) {
-        logs.push(`Geodata API 失敗: ${err.name} - ${err.message}`);
+      // 優先查詢 Geodata API
+      const geoUrl = `https://geodata.gov.hk/gs/api/v1.0.0/locationSearch?q=${encodeURIComponent(shortQuery || cleaned)}`;
+      const geoRes = await fetchJsonSmart(geoUrl, 'Geodata', logs);
+      if (geoRes && Array.isArray(geoRes.data) && geoRes.data.length > 0) {
+        const parsedList = geoRes.data.slice(0, 6).map(parseGeoDataCandidate);
+        sourceTagWrap.innerHTML = `<span class="source-tag tag-ok">✓ 已連線：${geoRes.via}（鎖定座標）</span>`;
+        statusText.textContent = `搵到 ${parsedList.length} 個結果，已預設揀選最接近項目：`;
+        renderCandidates(parsedList);
+        debugBox.style.display = 'block';
+        debugText.textContent = logs.join('\n');
+        return;
       }
 
-      // 方法 2：政府 ALS 地址搜尋服務
-      try {
-        const alsUrl = `https://www.als.ogcio.gov.hk/lookup?q=${encodeURIComponent(queryStr)}&n=5`;
-        const res = await fetchWithTimeout(alsUrl, { headers: { 'Accept': 'application/json' } });
-        logs.push(`ALS API: HTTP ${res.status}`);
-        if (res.ok) {
-          const data = await res.json();
-          const suggestions = data?.SuggestedAddress || [];
-          if (suggestions.length > 0) {
-            const parsedList = suggestions.map(item => parseAlsCandidate(item, fallbackBlock));
-            sourceTagWrap.innerHTML = '<span class="source-tag tag-ok">✓ 已連線：政府 ALS 地址庫（鎖定座標）</span>';
-            statusText.textContent = `搵到 ${parsedList.length} 個結果，已預設揀選最接近項目：`;
-            renderCandidates(parsedList);
-            debugBox.style.display = 'block';
-            debugText.textContent = logs.join('\n');
-            return;
-          } else {
-            logs.push('ALS API: 無匹配結果');
-          }
-        }
-      } catch (err) {
-        logs.push(`ALS API 失敗: ${err.name} - ${err.message}`);
+      // 其次查詢政府 ALS 地址庫
+      const alsUrl = `https://www.als.ogcio.gov.hk/lookup?q=${encodeURIComponent(shortQuery || cleaned)}&n=5`;
+      const alsRes = await fetchJsonSmart(alsUrl, 'ALS', logs, { 'Accept': 'application/json' });
+      const suggestions = alsRes?.data?.SuggestedAddress || [];
+      if (suggestions.length > 0) {
+        const parsedList = suggestions.map(item => parseAlsCandidate(item, fallbackBlock));
+        sourceTagWrap.innerHTML = `<span class="source-tag tag-ok">✓ 已連線：${alsRes.via}（鎖定座標）</span>`;
+        statusText.textContent = `搵到 ${parsedList.length} 個結果，已預設揀選最接近項目：`;
+        renderCandidates(parsedList);
+        debugBox.style.display = 'block';
+        debugText.textContent = logs.join('\n');
+        return;
       }
 
-      // 備援模式（兩條 API 都唔成功時，清楚顯示實際原因）
-      sourceTagWrap.innerHTML = '<span class="source-tag tag-err">⚠ 兩條政府 API 均無法取得座標</span>';
-      statusText.textContent = '已暫時改用清洗後文字做導航（請留意下方診斷紀錄）：';
+      // 備援模式：用已優化中文期數並去重疊區名嘅短關鍵字
+      const bestText = shortQuery + (fallbackBlock && !shortQuery.includes(fallbackBlock) ? fallbackBlock : '');
+      sourceTagWrap.innerHTML = '<span class="source-tag tag-warn">⚠ 政府地址庫暫時無回應，已優化關鍵字</span>';
+      statusText.textContent = '已自動將期數轉中文並移除重疊區名。建議優先撳「🔎 在 Google Maps 搜尋確認」：';
       const fallback = {
-        shortTitle: queryStr + (fallbackBlock && !queryStr.includes(fallbackBlock) ? ` ${fallbackBlock}` : ''),
-        fullDetail: '離線／跨網域備援模式，Google Maps 可能會模糊匹配隔離座數',
+        shortTitle: bestText,
+        fullDetail: '備援模式（用搜尋確認掣開 Google Maps 最穩陣）',
         lat: null,
         lng: null,
-        mapQuery: queryStr,
+        mapQuery: bestText,
+        searchQuery: bestText,
         source: '備援文字'
       };
       selectCandidate(fallback, 0);
