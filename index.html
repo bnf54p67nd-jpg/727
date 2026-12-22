@@ -54,6 +54,10 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-open-ai-config" type="button" class="btn-subtle inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)] text-[var(--foreground)]">
+          <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-[var(--muted-foreground)] shrink-0"></span>
+          <span>AI 驗證</span>
+        </button>
         <button id="btn-use-gps" type="button" class="btn-subtle inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)] text-[var(--foreground)]">
           <svg class="w-3.5 h-3.5 text-[var(--primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
@@ -85,6 +89,40 @@
             <span id="resolver-source-badge" class="text-xs px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">政府 ALS＋離線驗證</span>
           </div>
 
+          <!-- Collapsible AI + Google Maps Live Verification Config -->
+          <div id="ai-config-panel" class="hidden rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-[var(--foreground)]">AI 智能識別 ＋ Google Maps 即時導航實測設定</span>
+              <button id="btn-close-ai-config" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]">收合 ✕</button>
+            </div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              流程：<strong>① Gemini AI</strong> 識別任意香港中英文地址與門牌街號 → <strong>② 政府 ALS</strong> 核實基準座標 → <strong>③ Google Maps Places 實測</strong>檢查能否精準導航及會否彈廣告 → 若大廈名不通過，<strong>④ 自動改用門牌街號（如樂楓徑6號）</strong>。金鑰僅存於本機瀏覽器。
+            </p>
+            <div class="space-y-2">
+              <div class="space-y-1">
+                <label for="gemini-api-key-input" class="text-[var(--muted-foreground)] block">Gemini API Key（AI 地址識別・可於 Google AI Studio 免費取得）</label>
+                <input id="gemini-api-key-input" type="password" placeholder="AIza..." class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
+              </div>
+              <div class="space-y-1">
+                <label for="gmaps-api-key-input" class="text-[var(--muted-foreground)] block">Google Maps API Key（即時實測 Google Maps 導航／Place ID／防廣告）</label>
+                <input id="gmaps-api-key-input" type="password" placeholder="AIza..." class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <label class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]">
+                  <span>模型：</span>
+                  <select id="gemini-model-select" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none">
+                    <option value="gemini-2.5-flash">gemini-2.5-flash（快速）</option>
+                    <option value="gemini-2.5-pro">gemini-2.5-pro（精準）</option>
+                  </select>
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-clear-ai-keys" type="button" class="btn-subtle px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:bg-[var(--accent)]">清除</button>
+                  <button id="btn-save-ai-keys" type="button" class="btn-subtle px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90">儲存並實測</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="flex gap-1.5 items-stretch">
             <div class="flex-1 flex items-center gap-1.5 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 focus-within:border-[var(--primary)] min-w-0">
               <svg class="w-4 h-4 text-[var(--muted-foreground)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -95,7 +133,7 @@
                 id="raw-address-input"
                 type="text"
                 value="沙田大圍金獅花園2期D座2樓3室"
-                placeholder="例：沙田大圍金獅花園2期D座2樓3室、座標或網址..."
+                placeholder="例：17樓A室 政府宿舍, 樂楓徑6號、英文地址或座標..."
                 class="w-full bg-transparent text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none min-w-0"
                 autocomplete="off"
               />
@@ -117,9 +155,9 @@
 
           <!-- Shown automatically only when preview iframe CSP blocks als.gov.hk -->
           <div id="als-blocked-banner" class="hidden rounded-lg border border-[var(--warning)] bg-[var(--background)] p-3 text-xs space-y-2">
-            <div class="font-semibold text-[var(--warning)]">預覽窗格阻擋咗外部連線，未能即時查詢政府 ALS 地址庫</div>
+            <div class="font-semibold text-[var(--warning)]">預覽窗格阻擋咗外部連線，未能即時連線 ALS／AI／Google Maps</div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">
-              呢個工具需要連線香港政府 <code class="font-mono">www.als.gov.hk</code>（免費、免 API Key）先可以查全香港所有大廈。內建預覽窗格限制咗外部連線，所以目前只可查內建核實範例；<strong>請下載本 HTML 檔直接用 Chrome / Safari 開啟</strong>，即可即時查全港所有屋苑！
+              內建預覽窗格會阻擋所有外部 API（香港政府 ALS、Gemini AI、Google Maps Places）。<strong>請下載本 HTML 檔用 Chrome / Safari 開啟</strong>，或部署成線上網頁即可啟用全自動 AI＋Google Maps 實測！
             </p>
             <div class="flex flex-wrap items-center gap-2 pt-0.5">
               <a id="btn-fallback-gmaps-clean" href="#" target="_blank" rel="noopener noreferrer" class="btn-subtle inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
@@ -166,21 +204,17 @@
               </div>
             </div>
 
-            <!-- Google Maps Block Variant Anti-Drift Comparison -->
+            <!-- AI + Google Maps Candidate & Anti-Drift Verification Audit -->
             <div id="variant-audit-wrapper" class="hidden pt-2 border-t border-[var(--border)] space-y-2 text-xs">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[var(--muted-foreground)] font-medium">Google Maps 座數譯名防飄移對比</span>
+                <span class="text-[var(--muted-foreground)] font-medium">AI＋Google Maps 導航對比（防飄移・防廣告）</span>
                 <div class="flex items-center gap-2">
                   <span id="variant-audit-source" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs">譯名庫校驗</span>
-                  <button id="btn-toggle-gmaps-key" type="button" class="text-[var(--link)] hover:underline">API Key</button>
+                  <button id="btn-toggle-gmaps-key" type="button" class="text-[var(--link)] hover:underline">AI／API 設定</button>
                 </div>
               </div>
               <div id="variant-audit-list" class="flex flex-wrap gap-1.5"></div>
               <div id="variant-audit-note" class="text-[var(--muted-foreground)] leading-relaxed"></div>
-              <div id="gmaps-key-box" class="hidden pt-1.5 flex items-center gap-1.5">
-                <input id="gmaps-api-key-input" type="password" placeholder="選填：輸入 Google Maps API Key 啟用即時 Places 實測" class="flex-1 min-w-0 px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
-                <button id="btn-save-gmaps-key" type="button" class="btn-subtle px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium shrink-0">儲存</button>
-              </div>
             </div>
 
             <!-- Official GeoAddress & Coords Row -->
@@ -542,16 +576,16 @@
       ];
 
       const QUICK_EXAMPLES = [
-        '大圍沙田 金獅花園二期D座',
-        '沙田大圍金獅花園2期D座2樓3室',
-        '火炭駿景園7座15樓C室',
-        '上水天平邨天明樓12樓5室',
-        '粉嶺牽晴間5座8樓B室',
+        '17樓A室 政府宿舍, 樂楓徑6號',
+        'Shatin Pui Ying College.RM 307,3/F, Wo Che Estate',
+        'UNIT 9, 10/F, BLOCK B, NEW TRADE PLAZA NO.6, ON PING STREET',
+        'FLAT F,17/F,BLOCK 12, CITY ONE',
         '大圍溱岸8號第一座11樓G室',
-        '大圍金獅花園1期F座15/F A室',
-        '九龍灣德福花園P座12樓A室',
-        '沙田第一城14座8樓D室',
-        '太古城寧安閣18樓B室'
+        '大圍沙田 金獅花園二期D座',
+        '大埔林村新塘村12號地下',
+        'G/F, No. 18, Pai Tau Village, Sha Tin',
+        '火炭駿景園7座15樓C室',
+        '上水天平邨天明樓12樓5室'
       ];
 
       // Simplified HK coastlines for offline map context
@@ -649,12 +683,116 @@
       ].sort((a, b) => b.length - a.length);
 
       const HK_REGIONS_EN = [
-        'new territories', 'hong kong island', 'hong kong', 'kowloon bay', 'kowloon tong', 'kowloon city', 'kowloon',
-        'sha tin', 'shatin', 'tai wai', 'taiwai', 'fo tan', 'fotan', 'sheung shui', 'sheungshui', 'fanling', 'fan ling',
-        'ma on shan', 'shek mun', 'tai po', 'taipo', 'tseung kwan o', 'sai kung', 'tsuen wan', 'kwai chung', 'kwai fong',
-        'tsing yi', 'tuen mun', 'yuen long', 'tin shui wai', 'tung chung', 'kwun tong', 'wong tai sin', 'mong kok', 'mongkok',
-        'tsim sha tsui', 'causeway bay', 'wan chai', 'wanchai', 'north point', 'quarry bay', 'tai koo', 'n.t.', 'nt', 'h.k.', 'hk'
+        'new territories', 'hong kong island', 'hong kong', 'kowloon bay', 'kowloon tong', 'kowloon city', 'west kowloon', 'kowloon',
+        'sha tin wai', 'siu lek yuen', 'ma on shan', 'wu kai sha', 'pak shek kok', 'kau to shan', 'che kung temple', 'shek mun', 'hin keng',
+        'sha tin', 'shatin', 'tai wai', 'taiwai', 'fo tan', 'fotan', 'sheung shui', 'sheungshui', 'luen wo hui', 'kwu tung', 'fanling', 'fan ling',
+        'tai po market', 'tai po', 'taipo', 'lam tsuen', 'tseung kwan o', 'hang hau', 'po lam', 'lohas park', 'sai kung',
+        'tsuen wan', 'kwai chung', 'kwai fong', 'kwai hing', 'tsing yi', 'tuen mun', 'yuen long', 'tin shui wai', 'tung chung',
+        'kwun tong', 'ngau tau kok', 'lam tin', 'yau tong', 'wong tai sin', 'diamond hill', 'san po kong', 'hung hom', 'whampoa', 'kai tak',
+        'ho man tin', 'to kwa wan', 'sham shui po', 'cheung sha wan', 'lai chi kok', 'mei foo', 'mong kok', 'mongkok', 'prince edward',
+        'yau ma tei', 'tai kok tsui', 'jordan', 'tsim sha tsui', 'central', 'admiralty', 'sheung wan', 'sai ying pun', 'kennedy town',
+        'causeway bay', 'happy valley', 'wan chai', 'wanchai', 'tin hau', 'fortress hill', 'north point', 'quarry bay', 'tai koo',
+        'sai wan ho', 'shau kei wan', 'chai wan', 'aberdeen', 'ap lei chau', 'wong chuk hang', 'stanley', 'repulse bay',
+        'n.t.', 'nt', 'h.k.', 'hk', 'kln', 'tko'
       ].sort((a, b) => b.length - a.length);
+
+      // English -> Official Chinese Hong Kong Buildings, Estates, Industrial/Commercial Plazas & Villages
+      const HK_EN_TO_ZH = [
+        // Sha Tin / Shek Mun / Fo Tan / Tai Wai Commercial & Industrial
+        ['new trade plaza', '新貿中心'],
+        ['kings wing plaza 1', '京瑞廣場一期'], ['kings wing plaza i', '京瑞廣場一期'],
+        ['kings wing plaza 2', '京瑞廣場二期'], ['kings wing plaza ii', '京瑞廣場二期'],
+        ['kings wing plaza', '京瑞廣場'],
+        ['metropole square', '都會廣場'],
+        ['shatin industrial centre', '沙田工業中心'], ['sha tin industrial centre', '沙田工業中心'],
+        ['shatin galleria', '沙田商業中心'], ['sha tin galleria', '沙田商業中心'],
+        ['grand central plaza', '新城市中央廣場'], ['new town plaza', '新城市廣場'],
+        ['fo tan industrial centre', '火炭工業中心'], ['fotan industrial centre', '火炭工業中心'],
+        ['wah lok industrial centre', '華樂工業中心'],
+        ['goldfield industrial centre', '金豪工業大廈'],
+        ['century industrial centre', '世紀工業中心'],
+        ['worldwide industrial centre', '環球工業中心'],
+        ['veristrong industrial centre', '威力工業中心'],
+        ['leader industrial centre', '利達工業中心'],
+        ['shing chuen industrial building', '成全工業大廈'],
+        ['shui sum industrial building', '瑞森工業大廈'],
+        ['sui fai factory estate', '穗輝工廠大廈'],
+        ['yue cheung centre', '裕昌中心'],
+        ['enterprise square', '企業廣場'],
+        ['billion centre', '億京中心'],
+        // Sha Tin / Tai Wai / Fo Tan Residential
+        ['golden lion garden', '金獅花園'], ['golden lion', '金獅花園'],
+        ['the riverpark', '溱岸8號'], ['riverpark', '溱岸8號'],
+        ['festival city', '名城'],
+        ['the pavilia farm', '柏傲莊'], ['pavilia farm', '柏傲莊'],
+        ['the wai', '圍方'],
+        ['grandway garden', '富嘉花園'], ['holford garden', '海福花園'],
+        ['julimount garden', '瑞峰花園'], ['world-wide gardens', '世界花園'],
+        ['peak one', '壹號雲頂'],
+        ['hin keng estate', '顯徑邨'], ['lung hang estate', '隆亨邨'],
+        ['sun chui estate', '新翠邨'], ['chun shek estate', '秦石邨'],
+        ['mei lam estate', '美林邨'], ['mei chung court', '美松苑'], ['mei shing court', '美城苑'],
+        ['royal ascot', '駿景園'], ['jubilee garden', '銀禧花園'],
+        ['the palazzo', '御龍山'], ['sui wo court', '穗禾苑'], ['sui wo', '穗禾苑'], ['the arles', '星凱堤岸'],
+        ['city one shatin', '沙田第一城'], ['city one sha tin', '沙田第一城'], ['city one', '沙田第一城'],
+        ['lucky plaza', '好運中心'], ['shatin centre', '沙田中心'], ['sha tin centre', '沙田中心'],
+        ['hilton plaza', '希爾頓中心'], ['wai wah centre', '偉華中心'],
+        ['belair gardens', '富豪花園'], ['garden rivera', '河畔花園'],
+        ['garden vista', '翠湖花園'], ['pictorial garden', '碧濤花園'], ['ravavana garden', '濱景花園'],
+        ['double cove', '迎海'], ['lake silver', '銀湖天峰'], ['sunshine city', '新港城'],
+        ['ma on shan centre', '馬鞍山中心'], ['bayshore towers', '海柏花園'], ['vista paradiso', '聽濤雅苑'],
+        // Sheung Shui / Fanling / Tai Po
+        ['sheung shui town centre', '上水名都'], ['sheung shui centre', '上水中心'],
+        ['landmark north', '上水廣場'], ['metropolis plaza', '新都廣場'], ['lung fung garden', '龍豐花園'],
+        ['tin ping estate', '天平邨'], ['choi yuen estate', '彩園邨'],
+        ['ching ho estate', '清河邨'], ['tai ping estate', '太平邨'],
+        ['fanling town centre', '粉嶺名都'], ['fanling centre', '粉嶺中心'],
+        ['flora plaza', '花都廣場'], ['dawning views', '牽晴間'], ['avon park', '碧湖花園'],
+        ['regentville', '帝庭軒'], ['green code', '逸峯'], ["queen's hill estate", '皇后山邨'], ['queens hill estate', '皇后山邨'],
+        ['wah ming estate', '華明邨'], ['wah sum estate', '華心邨'], ['cheung wah estate', '祥華邨'],
+        ['ka fuk estate', '嘉福邨'], ['yung shing court', '雍盛苑'], ['cheong shing court', '昌盛苑'],
+        ['wing fok centre', '榮福中心'], ['wing fai centre', '榮輝中心'], ['belair monte', '綠悠軒'],
+        ['tai po mega mall', '大埔超級城'], ['tai po centre', '大埔中心'], ['uptown plaza', '新達廣場'], ['serenity park', '太湖花園'],
+        // Kowloon / HK Island / NT West
+        ['telford gardens', '德福花園'], ['telford garden', '德福花園'], ['telford plaza', '德福廣場'],
+        ['taikoo shing', '太古城'], ['tai koo shing', '太古城'],
+        ['discovery park', '愉景新城'], ['d park', '愉景新城'],
+        ['langham place', '朗豪坊'], ['festival walk', '又一城'], ['grand century place', '新世紀廣場'],
+        ['olympian city', '奧海城'], ['harbour city', '海港城'], ['times square', '時代廣場'],
+        ['pacific place', '太古廣場'], ['hysan place', '希慎廣場'], ['international finance centre', '國際金融中心'],
+        ['international commerce centre', '環球貿易廣場'], ['metroplaza', '新都會廣場'], ['maritime square', '青衣城'],
+        ['tierra verde', '盈翠半島'], ['tuen mun town plaza', '屯門市廣場'], ['nina tower', '如心廣場'], ['citywalk', '荃新天地'],
+        ['ocean shores', '維景灣畔'], ['metro town', '都會駅'], ['park central', '將軍澳中心'], ['the wings', '天晉'],
+        ['mei foo sun chuen', '美孚新邨'], ['whampoa garden', '黃埔花園'],
+        ['laguna city', '麗港城'], ['metro city', '新都城'], ['lohas park', '日出康城'],
+        ['yoho town', 'YOHO Town'], ['kingswood villas', '嘉湖山莊'],
+        // Common Schools, Hospitals & Public Estates
+        ['shatin pui ying college', '沙田培英中學'], ['sha tin pui ying college', '沙田培英中學'],
+        ['shatin government secondary school', '沙田官立中學'], ['sha tin government secondary school', '沙田官立中學'],
+        ['shatin methodist college', '沙田循道衛理中學'], ['sha tin methodist college', '沙田循道衛理中學'],
+        ['shatin tsung tsin secondary school', '沙田崇真中學'], ['sha tin tsung tsin secondary school', '沙田崇真中學'],
+        ['baptist lui ming choi secondary school', '浸信會呂明才中學'],
+        ['immaculate heart of mary college', '聖母無玷聖心書院'],
+        ["st. rose of lima's college", '聖羅撒書院'], ["st rose of lima's college", '聖羅撒書院'],
+        ['prince of wales hospital', '威爾斯親王醫院'], ['north district hospital', '北區醫院'],
+        ['alice ho miu ling nethersole hospital', '雅麗氏何妙齡那打素醫院'],
+        ['wo che estate', '禾輋邨'], ['lek yuen estate', '瀝源邨'], ['sha kok estate', '沙角邨'],
+        ['jat min chuen', '乙明邨'], ['pok hong estate', '博康邨'], ['chun yeung estate', '駿洋邨'], ['shui chuen o estate', '水泉澳邨'],
+        // Common Villages (村屋 -> 村名)
+        ['pai tau village', '排頭村'], ['tin sam village', '田心村'], ['tsang tai uk', '曾大屋'],
+        ['tai wai village', '大圍村'], ['chik chuen wai', '大圍村'], ['kwei tei new village', '桂地新村'],
+        ['wo che village', '禾輋村'], ['siu lek yuen village', '小瀝源村'], ['yin kong village', '燕崗村'],
+        ['ho sheung heung', '河上鄉'], ['kwu tung village', '古洞村'], ['sheung shui wai', '上水圍'],
+        ['fanling wai', '粉嶺圍'], ['kwan tei north village', '軍地北村'], ['kwan tei village', '軍地村'],
+        ['lung yeuk tau', '龍躍頭'], ['san tong village', '新塘村'], ['shui tau village', '水頭村'],
+        ['pak kong new village', '北港新村'], ['pak kong village', '北港村']
+      ].sort((a, b) => b[0].length - a[0].length);
+
+      // Standalone institution / facility suffixes that take priority over surrounding housing estates (e.g. Shatin Pui Ying College inside Wo Che Estate)
+      const INSTITUTION_EN_RE = /\b(?:college|secondary school|primary school|school|kindergarten|nursery|academy|institute|university|hospital|clinic|church|chapel|community hall|community centre|community center|sports centre|sports center|public library|library|elderly home|care home|social centre|youth centre)\b/i;
+      const INSTITUTION_ZH_RE = /(?:中學|小學|學校|幼稚園|幼兒園|書院|學院|大學|醫院|診所|醫務所|教會|教堂|社區會堂|社區中心|體育館|圖書館|游泳池|護老院|安老院|護理安老院|青年中心|長者中心|綜合服務中心|政府合署|市政大廈|消防局|警署)$/;
+      const SURROUNDING_ESTATE_EN_RE = /\b[a-z][a-z'\-\s]{1,28}\s+(?:estate|chuen)\b/i;
+      const SURROUNDING_ESTATE_ZH_RE = /[\u4e00-\u9fff]{1,6}(?:新邨|邨)$/;
 
       // If a district token is immediately followed by one of these suffixes, it is part of the building/estate/street name itself
       // (e.g., 沙田第一城, 上水中心, 粉嶺名都, 火炭工業中心, 太古城, 顯徑邨, 大圍道)
@@ -695,8 +833,10 @@
             const after = rest.slice(reg.length);
             const afterTrim = after.replace(/^[\s,，、·/／\-]+/, '');
             if (!afterTrim) continue; // Never strip if nothing remains
-            // Protect proper estate/building/street names like 上水中心, 粉嶺名都, 沙田第一城, 太古城, 火炭工業中心
+            // Protect proper estate/building/street/institution names (e.g. 上水中心, 粉嶺名都, 沙田第一城, 沙田培英中學, 沙田官立中學)
             if (!/^[\s,，、·/／\-]/.test(after) && DISTRICT_BINDING_SUFFIX_RE.test(after)) continue;
+            const firstSegZh = rest.split(/[\s,，]+/)[0];
+            if (!/^[\s,，、·/／\-]/.test(after) && INSTITUTION_ZH_RE.test(firstSegZh)) continue;
             if (/^(?:中心|廣場|名都|第一城|市廣場|時代廣場)/.test(afterTrim)) continue;
             addRegion(reg);
             rest = afterTrim;
@@ -733,17 +873,24 @@
           }
         }
 
-        // 4. Also strip leading English region/district tokens if separated by comma
+        // 4. Also strip leading English region/district tokens (separated by comma or space, unless part of building/institution name)
         changed = true;
         while (changed && rest.length > 0) {
           changed = false;
           for (const regEn of HK_REGIONS_EN) {
             const esc = regEn.replace(/\./g, '\\.');
-            const re = new RegExp(`^(${esc})\\s*,\\s*`, 'i');
+            const re = new RegExp(`^(${esc})(?:(\\s*,\\s*)|(\\s+))(.+)$`, 'i');
             const m = rest.match(re);
-            if (m && rest.slice(m[0].length).trim().length > 0) {
+            if (m && m[4].trim().length > 0) {
+              const usedComma = Boolean(m[2]);
+              const remainder = m[4].trim();
+              const firstClause = remainder.split(',')[0].trim();
+              // Protect official institution/building names like "Shatin Pui Ying College", "Sha Tin Industrial Centre", "Sheung Shui Centre"
+              if (!usedComma && (INSTITUTION_EN_RE.test(firstClause) || /^(?:industrial|centre|center|plaza|galleria|town|village|garden|estate|court|mansion|tower|building|road|street|way)\b/i.test(remainder))) {
+                continue;
+              }
               addRegion(m[1]);
-              rest = rest.slice(m[0].length).trim();
+              rest = remainder;
               changed = true;
               break;
             }
@@ -751,6 +898,148 @@
         }
 
         return { cleaned: rest || String(input || '').trim(), strippedRegions };
+      }
+
+      const GENERIC_BUILDING_ZH_RE = /^(?:政府宿舍|公務員宿舍|紀律部隊宿舍|警察宿舍|警務處宿舍|消防宿舍|消防處宿舍|懲教署宿舍|海關宿舍|入境處宿舍|醫管局宿舍|醫院宿舍|職員宿舍|員工宿舍|護士宿舍|已婚宿舍|已婚人員宿舍|單身宿舍|學生宿舍|教職員宿舍|宿舍|唐樓|洋樓|單幢樓|獨立屋|村屋|貨倉|倉庫|地盤|寫字樓|商廈|商業大廈|工業大廈|工廠大廈|住宅大廈|住宅)$/;
+      const GENERIC_BUILDING_EN_RE = /^(?:government quarters|civil servant quarters|disciplined services quarters|police quarters|fire services quarters|staff quarters|married quarters|nurses quarters|student quarters|quarters|warehouse|construction site|site office|tenement|walk-up|residential building|commercial building|industrial building)$/i;
+
+      function isGenericBuildingName(name) {
+        const s = String(name || '').trim().replace(/^[,，\s]+|[,，\s]+$/g, '');
+        if (!s) return true;
+        // Strip block tokens to test base generic name (e.g. "政府宿舍A座" -> "政府宿舍")
+        const base = stripBlockToken(s);
+        return GENERIC_BUILDING_ZH_RE.test(s) || GENERIC_BUILDING_ZH_RE.test(base)
+          || GENERIC_BUILDING_EN_RE.test(s) || GENERIC_BUILDING_EN_RE.test(base);
+      }
+
+      function stripHKStreets(input) {
+        let rest = String(input || '').trim();
+        const strippedStreets = [];
+        const strippedGenericLabels = [];
+        let streetFallback = '';
+        let keptStreetAsPrimary = false;
+        const addStreet = (tok) => {
+          const t = String(tok || '').trim().replace(/^[,，\s]+|[,，\s]+$/g, '');
+          if (t && !strippedStreets.includes(t)) strippedStreets.push(t);
+        };
+        const recordStreetFallback = (tok) => {
+          const t = String(tok || '').trim().replace(/^[,，\s]+|[,，\s]+$/g, '');
+          if (t && !streetFallback) streetFallback = t;
+        };
+
+        const applyIfRemainder = (re, isNumbered) => {
+          rest = rest.replace(re, (match) => {
+            const cleanMatch = match.trim().replace(/^[,，\s]+|[,，\s]+$/g, '');
+            if (isNumbered) recordStreetFallback(cleanMatch);
+            const candidate = rest.replace(match, ' ').replace(/[,，]+/g, ' ').replace(/\s+/g, ' ').trim();
+            const coreCand = stripHKRegions(candidate).cleaned;
+            if (coreCand.length >= 2) {
+              // If the ONLY remaining building label is generic (e.g. 政府宿舍, 唐樓), KEEP the numbered street as primary!
+              if (isNumbered && isGenericBuildingName(coreCand)) {
+                if (!strippedGenericLabels.includes(coreCand)) strippedGenericLabels.push(coreCand);
+                keptStreetAsPrimary = true;
+                return cleanMatch;
+              }
+              addStreet(match);
+              return ' ';
+            }
+            return match;
+          }).replace(/\s+/g, ' ').trim();
+        };
+
+        // 1. English numbered street e.g. "NO.6, ON PING STREET", "No. 1-3 Kak Tin St", "8 Che Kung Miu Road"
+        applyIfRemainder(/(?:,?\s*)(?:no\.?\s*)?\d+(?:\s*[-–—&]\s*\d+)?[a-z]?(?:\s*,\s*|\s+)(?:[a-z][a-z'\-]*\s+){1,4}(?:street|st\.?|road|rd\.?|avenue|ave\.?|lane|ln\.?|drive|dr\.?|way|path|terrace|crescent|cres\.?|circuit|close|place|pl\.?|boulevard|blvd\.?|highway|hwy\.?|promenade|square|sq\.?)\b\.?/gi, true);
+
+        // 2. English unnumbered street suffix e.g. ", ON PING STREET" or "ON PING ST" (exclude Place/Square/Terrace without number)
+        applyIfRemainder(/(?:,\s*|\s+)(?:[a-z][a-z'\-]*\s+){1,4}(?:street|st\.?|road|rd\.?|avenue|ave\.?|lane|ln\.?|drive|dr\.?|path|crescent|cres\.?|highway|hwy\.?)\b\.?/gi, false);
+
+        // 3. Chinese numbered street e.g. "安平街6號", "樂楓徑6號", "隔田街1-3號", "青山公路荃灣段398號", "車公廟路8號"
+        applyIfRemainder(/(?:[,，\s]*)(?:[\u4e00-\u9fff]{1,10}(?:大道|公路(?:[\u4e00-\u9fff]{1,6}段)?|正街|大街|新街|舊街|橫街|東街|西街|南街|北街|道|街|路|徑|里|巷|坊))\s*\d+(?:\s*[-–—至及&]\s*\d+)?[A-Za-z]?號[A-Za-z]?/g, true);
+
+        // 4. Chinese unnumbered street when building/estate name remains e.g. "安平街 新貿中心"
+        applyIfRemainder(/(?:[,，\s]*)(?:[\u4e00-\u9fff]{2,8}(?:大道|公路(?:[\u4e00-\u9fff]{1,6}段)?|正街|大街|新街|舊街|橫街|道|街|路|徑|里|巷))(?=\s|[,，]|$)/g, false);
+
+        // If we kept a numbered street because the building label was generic (e.g. 政府宿舍, 樂楓徑6號), strip the generic label from rest!
+        if (keptStreetAsPrimary && strippedGenericLabels.length) {
+          for (const g of strippedGenericLabels) {
+            rest = rest.replace(g, ' ');
+          }
+        }
+
+        rest = rest.replace(/^[,，\s]+|[,，\s]+$/g, '').replace(/\s+/g, ' ').trim();
+        return {
+          cleaned: rest || String(input || '').trim(),
+          strippedStreets,
+          strippedGenericLabels,
+          streetFallback,
+          keptStreetAsPrimary
+        };
+      }
+
+      function translateEnglishAddress(cleaned, blockId, phaseNum) {
+        let text = String(cleaned || '').trim();
+        let translatedEstate = '';
+        let translatedFromEn = false;
+
+        // Only run English dictionary translation if Latin characters exist
+        if (/[A-Za-z]{2,}/.test(text)) {
+          const low = text.toLowerCase();
+          for (const [en, zh] of HK_EN_TO_ZH) {
+            const esc = en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const re = new RegExp(`\\b${esc}\\b`, 'i');
+            if (re.test(low)) {
+              translatedEstate = zh;
+              translatedFromEn = true;
+              text = text.replace(re, ' ').trim();
+              break;
+            }
+          }
+        }
+
+        if (translatedEstate) {
+          // If it's a village (村屋), return ONLY the village name (drop block/house number)
+          if (/(?:新村|圍村|村|圍|鄉|屋|頭)$/.test(translatedEstate) && !/邨$/.test(translatedEstate)) {
+            return {
+              cleaned: translatedEstate,
+              estateGuess: translatedEstate,
+              translatedFromEn: true,
+              isVillage: true
+            };
+          }
+          // Rebuild clean Chinese: Estate + Phase + Block
+          const ph = phaseNum ? formatPhaseNice(`${phaseNum}期`) : '';
+          const blk = blockId ? `${blockId}座` : '';
+          const rebuilt = `${translatedEstate}${ph}${blk}`;
+          return {
+            cleaned: rebuilt,
+            estateGuess: translatedEstate,
+            translatedFromEn: true,
+            isVillage: false
+          };
+        }
+
+        return {
+          cleaned: text,
+          estateGuess: '',
+          translatedFromEn: false,
+          isVillage: false
+        };
+      }
+
+      function extractChineseVillageHouse(cleaned) {
+        const s = String(cleaned || '').trim();
+        // Match Chinese village name like 排頭村, 新塘村, 軍地北村, 燕崗村, 桂地新村, 田心村, 水頭村, 大圍村, 上水圍
+        // Exclude 邨 (public housing estate) and street suffixes (村道/村路/圍道/圍街/圍方)
+        const m = s.match(/([\u4e00-\u9fff]{1,6}(?:新村|圍村|村))(?!道|路|街|里|巷|花園|廣場|中心|大廈|邨)/);
+        if (m) {
+          const vName = m[1];
+          // Confirm it looks like a village house (nothing else major, or followed by house no / block / floor)
+          const rest = s.slice(m.index + vName.length).trim();
+          if (!rest || /^(?:第?\s*\d+[A-Za-z]?號?|第?[0-9A-Za-z一二三四五六七八九十]+座|屋|[A-Za-z0-9\-]+號?|\s)*$/.test(rest)) {
+            return { isVillage: true, villageName: vName, strippedHouse: rest };
+          }
+        }
+        return { isVillage: false, villageName: '', strippedHouse: '' };
       }
 
       function stripHKRegionsTokensOnly(str) {
@@ -843,17 +1132,76 @@
         return String(s).replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/\u3000/g, ' ');
       }
 
+      function normalizeAddressDelimiters(str) {
+        // Don't touch URLs or direct decimal coordinates
+        if (/^https?:\/\//i.test(str) || /geo:/i.test(str) || /^\s*-?\d+\.\d+\s*[,\s，]\s*-?\d+\.\d+\s*$/.test(str)) {
+          return str;
+        }
+        // Protect common abbreviations (No., Rm., St., Rd., Ave., Dr., Blk., Bldg., Flat., Unit., N.T., H.K., Kln.)
+        const abbrRe = /\b(no|rm|st|rd|ave|dr|ln|pl|sq|blk|bldg|flat|unit|apt|fl|n\.t|h\.k|kln)\./gi;
+        const marks = [];
+        let s = String(str).replace(abbrRe, (m) => {
+          const idx = marks.length;
+          marks.push(m);
+          return `__ABBR${idx}__`;
+        });
+        // Replace period used as a separator between words/clauses (e.g. "College.RM 307") with ", "
+        s = s.replace(/([A-Za-z\u4e00-\u9fff])\.(?=[A-Za-z\u4e00-\u9fff])/g, '$1, ');
+        s = s.replace(/\s*\.\s+/g, ', ');
+        s = s.replace(/__ABBR(\d+)__/g, (_, i) => marks[Number(i)]);
+        return s;
+      }
+
+      function extractPrimaryInstitution(input) {
+        const s = String(input || '').trim();
+        const strippedContextEstates = [];
+        // Split on commas or multiple spaces
+        const clauses = s.split(/[,，]+/).map(x => x.trim()).filter(Boolean);
+        if (clauses.length >= 2) {
+          const instClauses = clauses.filter(c => INSTITUTION_EN_RE.test(c) || INSTITUTION_ZH_RE.test(c));
+          const nonInstClauses = clauses.filter(c => !(INSTITUTION_EN_RE.test(c) || INSTITUTION_ZH_RE.test(c)));
+          const estateClauses = nonInstClauses.filter(c => SURROUNDING_ESTATE_EN_RE.test(c) || SURROUNDING_ESTATE_ZH_RE.test(c));
+          if (instClauses.length > 0 && estateClauses.length > 0) {
+            estateClauses.forEach(e => strippedContextEstates.push(e));
+            return {
+              cleaned: instClauses.join(' ').trim(),
+              strippedContextEstates,
+              isInstitution: true
+            };
+          }
+        }
+        // Also handle Chinese without comma: "沙田禾輋邨沙田培英中學" or "禾輋邨沙田培英中學" or "沙田培英中學 禾輋邨"
+        const sClean = s.replace(/^[,，\s]+|[,，\s]+$/g, '');
+        const zhEstThenInst = sClean.match(/^([\u4e00-\u9fff]{2,10}(?:新邨|邨))\s*([\u4e00-\u9fff]{2,14}(?:中學|小學|學校|幼稚園|幼兒園|書院|學院|大學|醫院|診所|教會|教堂|社區會堂|社區中心|體育館|圖書館|護老院|安老院))$/);
+        if (zhEstThenInst) {
+          strippedContextEstates.push(zhEstThenInst[1]);
+          return { cleaned: zhEstThenInst[2], strippedContextEstates, isInstitution: true };
+        }
+        const zhInstThenEst = sClean.match(/^([\u4e00-\u9fff]{2,14}(?:中學|小學|學校|幼稚園|幼兒園|書院|學院|大學|醫院|診所|教會|教堂|社區會堂|社區中心|體育館|圖書館|護老院|安老院))\s+([\u4e00-\u9fff]{2,10}(?:新邨|邨))$/);
+        if (zhInstThenEst) {
+          strippedContextEstates.push(zhInstThenEst[2]);
+          return { cleaned: zhInstThenEst[1], strippedContextEstates, isInstitution: true };
+        }
+        return {
+          cleaned: s,
+          strippedContextEstates,
+          isInstitution: INSTITUTION_EN_RE.test(s) || INSTITUTION_ZH_RE.test(s)
+        };
+      }
+
       function parseHKAddress(raw) {
         const original = raw.trim();
-        let cleaned = toHalfWidth(original);
+        let cleaned = normalizeAddressDelimiters(toHalfWidth(original));
         const strippedFloorUnits = [];
 
         const stripPatterns = [
-          // English floor/unit e.g. "2/F Flat 3", "Flat 3, 2/F", "15/F, Unit A"
-          /(?:,?\s*)(?:g|ug|lg|m|b\d?|\d{1,3})\s*\/\s*f\b/gi,
-          /(?:,?\s*)(?:flat|unit|rm|room|suite|apt|shop)\.?\s*[0-9A-Za-z\-]+(?:\s*(?:&|,)\s*(?!(?:block|blk|tower|twr|phase|wing|house|court|garden|estate)\b)[0-9A-Za-z\-]{1,4}\b)*/gi,
+          // English floor/unit e.g. "2/F Flat 3", "Flat 3, 2/F", "UNIT 9, 10/F", "RM 307, 3/F", "Workshop 5"
+          /(?:,?\s*)\b(?:g|ug|lg|m|b\d?|\d{1,3})\s*\/\s*f\b/gi,
+          /(?:,?\s*)\b(?:flat|unit|rm|room|suite|apt|shop|workshop|office)\.?\s*[0-9A-Za-z\-]+(?:\s*(?:&|,)\s*(?!(?:block|blk|tower|twr|phase|wing|house|court|garden|estate|no)\b)[0-9A-Za-z\-]{1,4}\b)*/gi,
           // Chinese floor + optional unit e.g. "2樓3室", "15樓A室", "地下2號舖"
           /(?:,?\s*)(?:\d{1,3}|[一二三四五六七八九十百]+|地下|平台|高層|低層|中層|閣樓|地下上層|天台)\s*(?:樓|層)\s*(?:[0-9A-Za-z\-]+\s*(?:室|號室|單位|號舖|舖|號))?/g,
+          // Standalone 地下 / 天台 / 閣樓
+          /(?:,?\s*)(?:地下|天台|閣樓)\s*(?:[0-9A-Za-z\-]+\s*(?:室|號室|單位|號舖|舖|號))?/g,
           // Trailing unit e.g. "3室", "12A單位", "302室"
           /(?:,?\s*)(?:[0-9A-Za-z\-]+)\s*(?:室|號室|單位|號舖|舖)\s*$/g,
           // Trailing floor shortcut e.g. "12樓"
@@ -864,36 +1212,100 @@
           cleaned = cleaned.replace(re, (match) => {
             const m = match.trim().replace(/^,+/, '').trim();
             if (m && !strippedFloorUnits.includes(m)) strippedFloorUnits.push(m);
-            return ' ';
+            return ', ';
           });
         }
 
-        // Clean extra whitespace & commas, then strip HK region/district names (沙田大圍、上水、粉嶺、火炭等)
-        cleaned = cleaned.replace(/[,，]+/g, ' ').replace(/\s+/g, ' ').trim();
-        const regionResult = stripHKRegions(cleaned);
-        cleaned = regionResult.cleaned;
-        const strippedRegions = regionResult.strippedRegions;
-        const strippedParts = [...strippedRegions, ...strippedFloorUnits];
+        // 1. Standalone institution priority over surrounding housing estate (e.g. Shatin Pui Ying College vs Wo Che Estate)
+        const instResult = extractPrimaryInstitution(cleaned);
+        cleaned = instResult.cleaned;
+        const strippedContextEstates = instResult.strippedContextEstates;
+        const isInstitution = instResult.isInstitution;
 
-        const phaseNum = extractPhaseNum(cleaned);
-        const blockId = extractBlockId(cleaned);
+        // 2. Strip leading/trailing HK regions first so region prefixes (e.g. 沙田石門) are separated cleanly from street names
+        const preRegion = stripHKRegions(cleaned);
+        cleaned = preRegion.cleaned;
+        const strippedRegions = [...preRegion.strippedRegions];
+
+        // 3. Strip street names & street numbers (both Chinese & English), keeping numbered street if building label is generic (e.g. 政府宿舍)
+        const streetResult = stripHKStreets(cleaned);
+        cleaned = streetResult.cleaned;
+        const strippedStreets = streetResult.strippedStreets;
+        const strippedGenericLabels = streetResult.strippedGenericLabels || [];
+        const streetFallback = streetResult.streetFallback || '';
+        const keptStreetAsPrimary = Boolean(streetResult.keptStreetAsPrimary);
+
+        // 4. Clean extra commas/spaces and strip any newly exposed HK region/district names
+        cleaned = cleaned.replace(/[,，]+/g, ' ').replace(/\s+/g, ' ').trim();
+        const postRegion = stripHKRegions(cleaned);
+        cleaned = postRegion.cleaned;
+        for (const r of postRegion.strippedRegions) {
+          if (!strippedRegions.includes(r)) strippedRegions.push(r);
+        }
+
+        // 5. Extract phase & block before English->Chinese translation
+        let phaseNum = extractPhaseNum(cleaned);
+        let blockId = extractBlockId(cleaned);
         const rawBlockMatch = cleaned.match(/第?\s*(?:\d{1,2}[A-Za-z]?|[A-Za-z]\d?|[一二三四五六七八九十]{1,3})\s*(?:座|棟|幢)/)
           || cleaned.match(/(?:block|blk|tower|twr)\s*(?:\d{1,2}[A-Za-z]?|[A-Za-z]\d?)\b/i);
         const rawBlockToken = rawBlockMatch ? rawBlockMatch[0].replace(/\s+/g, '') : '';
-        const floorUnit = strippedFloorUnits.join(' ');
+
+        // 6. Translate English building/estate/institution/village names to official Chinese
+        const tr = translateEnglishAddress(cleaned, blockId, phaseNum);
+        cleaned = tr.cleaned;
+        let estateGuess = tr.estateGuess;
+        let isVillage = tr.isVillage;
+        const translatedFromEn = tr.translatedFromEn;
+
+        // 7. Village house handling (村屋僅保留村名，剝離門牌號／座數)
+        if (!isVillage && !isInstitution && !keptStreetAsPrimary) {
+          const vh = extractChineseVillageHouse(cleaned);
+          if (vh.isVillage) {
+            isVillage = true;
+            estateGuess = vh.villageName;
+            cleaned = vh.villageName;
+            blockId = '';
+            phaseNum = '';
+            if (vh.strippedHouse) strippedStreets.push(vh.strippedHouse);
+          }
+        } else if (isVillage) {
+          // English village house: also strip standalone "No. 18" / "House 8" from note/streets
+          const noMatch = original.match(/\b(?:no\.?|house)\s*\d+[A-Za-z]?\b/i);
+          if (noMatch && !strippedStreets.includes(noMatch[0])) strippedStreets.push(noMatch[0]);
+          blockId = '';
+          phaseNum = '';
+        }
+
+        // If Chinese estateGuess not yet set, derive it by stripping phase & block from cleaned
+        if (!estateGuess && cleaned && !/[A-Za-z]{3,}/.test(cleaned)) {
+          estateGuess = stripBlockToken(cleaned).replace(/第?\s*(?:\d{1,2}|[一二三四五六七八九十]+|XII|XI|VIII|VII|VI|IV|IX|III|II|I|V|X)\s*期/gi, '').trim();
+        }
+
+        const strippedParts = [...strippedRegions, ...strippedStreets, ...strippedContextEstates, ...strippedGenericLabels, ...strippedFloorUnits];
+        const floorUnitParts = [...strippedFloorUnits, ...strippedGenericLabels];
+        const floorUnit = floorUnitParts.join(' ');
         const coreQuery = cleaned || original;
 
         return {
           original,
           cleaned: cleaned || original,
           coreQuery,
+          estateGuess,
           strippedParts,
           strippedRegions,
+          strippedStreets,
+          strippedContextEstates,
+          strippedGenericLabels,
           strippedFloorUnits,
+          streetFallback,
+          keptStreetAsPrimary,
           floorUnit,
           phaseNum,
           blockId,
-          rawBlockToken
+          rawBlockToken,
+          translatedFromEn,
+          isVillage,
+          isInstitution
         };
       }
 
@@ -1134,17 +1546,22 @@
             });
           }
         }
-        return hits.map(r => scoreCandidate(r, parsed)).sort((a, b) => b.rankScore - a.rankScore);
+        const scored = hits.map(r => scoreCandidate(r, parsed)).sort((a, b) => b.rankScore - a.rankScore);
+        if (scored.length > 0) {
+          if (parsed.blockId && scored[0].flags.blockMismatch) return [];
+          if (parsed.phaseNum && scored[0].flags.phaseMismatch) return [];
+        }
+        return scored;
       }
 
-      async function resolveHKAddress(rawInput) {
-        const parsed = parseHKAddress(rawInput);
+      async function resolveHKAddress(rawInput, onProgress) {
+        const localParsed = parseHKAddress(rawInput);
 
         // First check if user pasted a direct URL or coordinates
         const direct = parseDirectCoordOrUrl(rawInput);
         if (direct) {
           return {
-            parsed,
+            parsed: localParsed,
             best: {
               canonical: direct.label,
               eng: '',
@@ -1163,14 +1580,26 @@
           };
         }
 
-        // Try live HK Government ALS API first (free, official, CORS: *)
+        // Step 1: Optional Gemini AI smart analysis (handles arbitrary irregular HK buildings, typos, English, villages, quarters)
+        let parsed = localParsed;
+        const geminiKey = getSavedGeminiKey();
+        let aiResult = null;
+        if (geminiKey) {
+          if (onProgress) onProgress('① Gemini AI 分析地址中...');
+          aiResult = await analyzeAddressWithAI(rawInput, localParsed, geminiKey);
+          if (aiResult && aiResult.primaryName) {
+            parsed = mergeAIAnalysisIntoParsed(localParsed, aiResult);
+          }
+        }
+
+        // Step 2: Query live HK Government ALS API (free, official, CORS: *) for ground-truth coordinates & official street
+        if (onProgress) onProgress(geminiKey ? '② 查詢香港政府 ALS 基準座標...' : '查詢香港政府 ALS...');
         let allItems = [];
         let usedSource = 'live';
         let alsBlocked = false;
         try {
           const ctrl = new AbortController();
           const timer = setTimeout(() => ctrl.abort(), 6500);
-          // Query with cleaned address (district names & floor/unit stripped!) and ask for 30 candidates to re-rank all blocks
           const url = `https://www.als.gov.hk/lookup?q=${encodeURIComponent(parsed.coreQuery)}&n=30`;
           const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: ctrl.signal });
           clearTimeout(timer);
@@ -1196,7 +1625,16 @@
             }
           }
 
-          // If clean building query returned nothing at all and we had a stripped region, retry once with last region for coordinate lookup only
+          // If primary query returned nothing and we have a streetFallback (e.g. 樂楓徑6號 / 安平街6號), query ALS by street number!
+          if (allItems.length === 0 && parsed.streetFallback && parsed.streetFallback !== parsed.coreQuery) {
+            const resSt = await fetch(`https://www.als.gov.hk/lookup?q=${encodeURIComponent(parsed.streetFallback)}&n=20`, { headers: { Accept: 'application/json' } });
+            if (resSt.ok) {
+              const dSt = await resSt.json();
+              allItems = (dSt?.SuggestedAddress || []).map(normalizeALSItem).filter(Boolean);
+            }
+          }
+
+          // If still empty and we had a stripped region, retry once with last region for coordinate lookup only
           if (allItems.length === 0 && parsed.strippedRegions.length > 0) {
             const withRegion = `${parsed.strippedRegions[parsed.strippedRegions.length - 1]}${parsed.coreQuery}`;
             const res2 = await fetch(`https://www.als.gov.hk/lookup?q=${encodeURIComponent(withRegion)}&n=30`, { headers: { Accept: 'application/json' } });
@@ -1233,7 +1671,7 @@
         }
 
         if (ranked.length === 0) {
-          return { parsed, best: null, siblings: [], others: [], mode: usedSource, alsBlocked };
+          return { parsed, best: null, siblings: [], others: [], mode: usedSource, alsBlocked, aiResult };
         }
 
         let best = ranked[0];
@@ -1261,9 +1699,12 @@
           }
         }
 
-        // Verify all block-number naming variants (1座/一座/第1座/第一座) against Google Maps / geocoder
-        // BEFORE showing the final extracted result, so we never output a drifting variant like 溱岸8號1座!
+        // Step 3: Verify building/block variants + street fallback against Google Maps BEFORE showing final result!
+        if (onProgress) onProgress(getSavedGmapsKey() ? '③ Google Maps 導航實測（防飄移・防廣告）...' : '③ 校驗座數譯名與街號後備...');
         best = await verifyBlockVariants(best, parsed);
+        if (aiResult) {
+          best.source = best.source.includes('AI') ? best.source : `AI＋${best.source}`;
+        }
 
         // Collect sibling blocks from same estate + phase for anti-drift visual check
         const siblings = ranked
@@ -1273,16 +1714,125 @@
         const sibSet = new Set(siblings.map(s => s.canonical + '|' + s.lat));
         const others = ranked.filter(r => !sibSet.has(r.canonical + '|' + r.lat) && r.canonical !== best.canonical).slice(0, 6);
 
-        return { parsed, best, siblings, others, mode: usedSource, alsBlocked };
+        return { parsed, best, siblings, others, mode: usedSource, alsBlocked, aiResult };
       }
 
       // ============================================================
-      // 4B. Google Maps Block-Variant Anti-Drift Comparison Engine
-      //     Compares 1座 / 一座 / 第1座 / 第一座 BEFORE showing result
+      // 4B. Gemini AI Address Analyzer + Google Maps Verification Engine
+      //     ① Gemini AI extracts Chinese name, variants & street fallback
+      //     ② Google Maps Places checks navigability, zero drift & zero ads
+      //     ③ Auto-falls back to street+number (e.g. 樂楓徑6號) if building fails
       // ============================================================
       const GMAPS_KEY_STORAGE = 'hk_antidrift_gmaps_api_key_v1';
+      const GEMINI_KEY_STORAGE = 'hk_antidrift_gemini_api_key_v1';
+      const GEMINI_MODEL_STORAGE = 'hk_antidrift_gemini_model_v1';
       function getSavedGmapsKey() { try { return (localStorage.getItem(GMAPS_KEY_STORAGE) || '').trim(); } catch (_) { return ''; } }
       function saveGmapsKey(k) { try { if (k) localStorage.setItem(GMAPS_KEY_STORAGE, k); else localStorage.removeItem(GMAPS_KEY_STORAGE); } catch (_) {} }
+      function getSavedGeminiKey() { try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim(); } catch (_) { return ''; } }
+      function saveGeminiKey(k) { try { if (k) localStorage.setItem(GEMINI_KEY_STORAGE, k); else localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (_) {} }
+      function getSavedGeminiModel() { try { return (localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-2.5-flash').trim(); } catch (_) { return 'gemini-2.5-flash'; } }
+      function saveGeminiModel(m) { try { if (m) localStorage.setItem(GEMINI_MODEL_STORAGE, m); } catch (_) {} }
+
+      const AI_SYSTEM_PROMPT = `你是香港派送與 Google Maps 防飄移地址專家。請把用戶輸入的原始香港地址（中文、英文、混合、錯別字、簡寫均可）解析為最精準、在 Google Maps 香港可以直接導航且不會彈出廣告或飄移的繁體中文候選清單。
+
+必須嚴格遵守以下香港規則：
+1. 地區名（沙田、大圍、上水、粉嶺、火炭、九龍灣、新界、Sha Tin、Tai Wai 等）、街名門牌、樓層室號一律不應留在最終屋苑大廈名中（但若地區名是正式專名一部分，例如「沙田第一城」「沙田培英中學」「上水中心」「粉嶺名都」「火炭工業中心」，必須保留）。
+2. 英文屋苑／大廈／學校／村屋必須轉譯為香港官方繁體中文（如 NEW TRADE PLAZA -> 新貿中心、CITY ONE -> 沙田第一城、Shatin Pui Ying College -> 沙田培英中學、Pai Tau Village -> 排頭村）。
+3. 若數字或英文座數有對應中文座名（如金獅花園二期D座 -> 金獅花園二期D座金寧閣），請補足中文座名。
+4. 獨立機構／學校／醫院／教堂若位於公共屋邨內（如 Shatin Pui Ying College, Wo Che Estate），只保留機構名（沙田培英中學），刪去外圍屋邨。
+5. 村屋一律只保留村名（如新塘村、排頭村），去掉門牌號與樓層。
+6. 若建築名稱只是非唯一泛稱（如「政府宿舍」「公務員宿舍」「員工宿舍」「唐樓」「貨倉」「地盤」），不可單獨用該泛稱搜尋，必須改用唯一的「街名＋門牌號」（如「樂楓徑6號」），並將泛稱移入 floorUnitNote。
+7. 商貿／工業大廈（如「新貿中心B座」）在 Google Maps 加座數易彈出廣告，候選清單請把去座數的「新貿中心」排前面。
+8. 數字座數屋苑（如「溱岸8號第一座」「沙田第一城12座」），請按 Google Maps 香港實際索引習慣排最準的寫法在第一位。
+9. 若原始地址含街道門牌（例如「樂楓徑6號」「安平街6號」），無論如何都必須在 streetFallback 填入清洗後（無地區名）的中文街名門牌，並放在 candidates 最後作為導航失敗時的自動後備。
+
+只輸出純 JSON，不要 markdown 標記，格式如下：
+{
+  "primaryName": "最推薦的最終繁體中文搜尋名稱",
+  "estateName": "主體屋苑／大廈／機構名（不含座數，純街號可留空）",
+  "phase": "期數如二期，無則空字串",
+  "blockNo": "座數代碼如1、12、D，無或需刪座數則空字串",
+  "chineseBlockName": "座數中文名如金寧閣，無則空字串",
+  "streetFallback": "純中文門牌街名如樂楓徑6號，無則空字串",
+  "floorUnitNote": "被剝離的樓層、單位或泛稱備註如17樓A室 政府宿舍",
+  "addressType": "residential | commercial | institution | village | street_only",
+  "candidates": [
+    { "query": "候選1", "style": "ai_primary", "label": "短標籤" }
+  ],
+  "reason": "一句繁體中文說明為何這樣提取"
+}`;
+
+      async function analyzeAddressWithAI(rawInput, localParsed, apiKey) {
+        if (!apiKey) return null;
+        const model = getSavedGeminiModel() || 'gemini-2.5-flash';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 8500);
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: ctrl.signal,
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: AI_SYSTEM_PROMPT }] },
+              contents: [{
+                role: 'user',
+                parts: [{ text: `原始香港地址：${rawInput}\n本機初步提取參考：${localParsed.cleaned}${localParsed.streetFallback ? `\n偵測到門牌街名：${localParsed.streetFallback}` : ''}` }]
+              }],
+              generationConfig: {
+                temperature: 0.1,
+                responseMimeType: 'application/json'
+              }
+            })
+          });
+          if (!res.ok) return null;
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (!txt) return null;
+          const jsonText = txt.replace(/^```json\s*|\s*```$/g, '').trim();
+          const parsedAI = JSON.parse(jsonText);
+          if (!parsedAI || typeof parsedAI.primaryName !== 'string' || !parsedAI.primaryName.trim()) return null;
+          return {
+            primaryName: parsedAI.primaryName.trim(),
+            estateName: String(parsedAI.estateName || '').trim(),
+            phase: String(parsedAI.phase || '').trim(),
+            blockNo: normalizeBlockToken(parsedAI.blockNo || ''),
+            chineseBlockName: String(parsedAI.chineseBlockName || '').trim(),
+            streetFallback: String(parsedAI.streetFallback || '').trim(),
+            floorUnitNote: String(parsedAI.floorUnitNote || '').trim(),
+            addressType: String(parsedAI.addressType || '').trim(),
+            candidates: Array.isArray(parsedAI.candidates) ? parsedAI.candidates.filter(c => c && c.query).slice(0, 6) : [],
+            reason: String(parsedAI.reason || '').trim(),
+            model
+          };
+        } catch (_) {
+          return null;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function mergeAIAnalysisIntoParsed(localParsed, ai) {
+        const merged = { ...localParsed, aiAnalysis: ai };
+        merged.cleaned = ai.primaryName || localParsed.cleaned;
+        merged.coreQuery = ai.primaryName || localParsed.coreQuery;
+        if (ai.estateName) merged.estateGuess = ai.estateName;
+        if (ai.streetFallback) merged.streetFallback = ai.streetFallback;
+        if (ai.floorUnitNote) merged.floorUnit = ai.floorUnitNote;
+        if (ai.addressType === 'village') {
+          merged.isVillage = true;
+          merged.blockId = '';
+          merged.phaseNum = '';
+        } else if (ai.addressType === 'street_only') {
+          merged.keptStreetAsPrimary = true;
+          merged.blockId = '';
+        } else {
+          if (ai.blockNo) merged.blockId = ai.blockNo;
+          if (ai.phase) merged.phaseNum = extractPhaseNum(ai.phase) || merged.phaseNum;
+        }
+        if (ai.addressType === 'institution') merged.isInstitution = true;
+        return merged;
+      }
 
       function numToChinese(n) {
         const num = parseInt(n, 10);
@@ -1295,22 +1845,44 @@
         return String(num);
       }
 
-      // Verified non-drifting Google Maps block-naming styles for common HK estates
-      // style: 'di_cn' (第一座), 'di_num' (第1座), 'num' (1座), 'letter_chi' (D座金寧閣), 'letter' (P座)
+      // Verified non-drifting Google Maps block-naming styles for common HK estates & commercial/industrial buildings
+      // style: 'di_cn' (第一座), 'di_num' (第1座), 'num' (1座), 'letter_chi' (D座金寧閣), 'letter' (P座), 'no_block' (刪去座數防彈廣告)
       const GMAPS_VERIFIED_BLOCK_STYLE = {
         '溱岸8號': { style: 'di_cn', driftStyles: ['num', 'cn'], note: 'Google Maps 以「第一座／第二座」索引，裸數字「1座」易飄移至屋苑中心並彈出廣告搜尋頁' },
         '名城': { style: 'di_num', driftStyles: ['num', 'cn'], note: 'Google Maps 以「第1座」格式索引，避免裸數字飄移' },
-        '沙田第一城': { style: 'di_num', driftStyles: ['cn'], note: 'Google Maps 以「第14座」格式索引' },
+        '沙田第一城': { style: 'num', driftStyles: ['di_num', 'di_cn', 'cn'], note: 'Google Maps 直接以「沙田第一城12座」索引（不加「第」字），加「第」字反而會飄移' },
         '愉景新城': { style: 'di_num', driftStyles: ['cn'], note: 'Google Maps 以「第8座」格式索引' },
         '駿景園': { style: 'di_num', driftStyles: ['num', 'cn'], note: 'Google Maps 以「第7座」格式索引' },
         '牽晴間': { style: 'di_num', driftStyles: ['num', 'cn'], note: 'Google Maps 以「第5座」格式索引' },
         '銀禧花園': { style: 'di_num', driftStyles: ['num', 'cn'], note: 'Google Maps 以「第3座」格式索引' },
         '御龍山': { style: 'di_num', driftStyles: ['num', 'cn'], note: 'Google Maps 以「第9座」格式索引' },
         '金獅花園': { style: 'letter_chi', driftStyles: [], note: '帶中文座名（如 D座金寧閣）可直達大廈卡片不飄移' },
-        '德福花園': { style: 'letter', driftStyles: [], note: '英文座數直接鎖定座數位置' }
+        '德福花園': { style: 'letter', driftStyles: [], note: '英文座數直接鎖定座數位置' },
+        // Commercial / Industrial complexes where adding Block A/B pops up Google Maps Ads
+        '新貿中心': { style: 'no_block', driftStyles: ['letter', 'di_letter', 'num', 'di_num'], note: 'Google Maps 搜尋「新貿中心B座」會彈出廣告，已自動刪去座數改為「新貿中心」' },
+        '沙田工業中心': { style: 'no_block', driftStyles: ['letter', 'di_letter', 'num', 'di_num'], note: 'Google Maps 僅索引大廈主體，已自動刪去座數避免彈出廣告' },
+        '火炭工業中心': { style: 'no_block', driftStyles: ['letter', 'di_letter', 'num', 'di_num'], note: 'Google Maps 僅索引大廈主體，已自動刪去座數避免彈出廣告' },
+        '華樂工業中心': { style: 'no_block', driftStyles: ['letter', 'di_letter', 'num', 'di_num'], note: 'Google Maps 僅索引大廈主體，已自動刪去座數避免彈出廣告' },
+        '金豪工業大廈': { style: 'no_block', driftStyles: ['letter', 'di_letter', 'num', 'di_num'], note: 'Google Maps 僅索引大廈主體，已自動刪去座數避免彈出廣告' },
+        '世紀工業中心': { style: 'no_block', driftStyles: ['letter', 'di_letter', 'num', 'di_num'], note: 'Google Maps 僅索引大廈主體，已自動刪去座數避免彈出廣告' },
+        '環球工業中心': { style: 'no_block', driftStyles: ['letter', 'di_letter', 'num', 'di_num'], note: 'Google Maps 僅索引大廈主體，已自動刪去座數避免彈出廣告' },
+        '都會廣場': { style: 'no_block', driftStyles: ['letter', 'di_letter', 'num', 'di_num'], note: 'Google Maps 僅索引大廈主體，已自動刪去座數避免彈出廣告' },
+        '京瑞廣場': { style: 'no_block', driftStyles: ['letter', 'di_letter', 'num', 'di_num'], note: 'Google Maps 僅索引大廈主體，已自動刪去座數避免彈出廣告' },
+        '企業廣場': { style: 'no_block', driftStyles: ['letter', 'di_letter', 'num', 'di_num'], note: 'Google Maps 僅索引大廈主體，已自動刪去座數避免彈出廣告' },
+        '億京中心': { style: 'no_block', driftStyles: ['letter', 'di_letter', 'num', 'di_num'], note: 'Google Maps 僅索引大廈主體，已自動刪去座數避免彈出廣告' },
+        '新城市中央廣場': { style: 'no_block', driftStyles: ['letter', 'di_letter', 'num', 'di_num'], note: 'Google Maps 僅索引大廈主體，已自動刪去座數避免彈出廣告' }
       };
 
-      function generateBlockVariants(rec) {
+      const COMMERCIAL_INDUSTRIAL_NO_BLOCK_RE = /(?:工業中心|工業大廈|工廈|工廠大廈|商貿中心|貿易中心|商業中心|商業大廈|貿易廣場|新貿中心)$/;
+
+      function isCommercialNoBlockBuilding(estateName) {
+        if (!estateName) return false;
+        const rule = GMAPS_VERIFIED_BLOCK_STYLE[estateName];
+        if (rule) return rule.style === 'no_block';
+        return COMMERCIAL_INDUSTRIAL_NO_BLOCK_RE.test(estateName);
+      }
+
+      function generateBlockVariants(rec, parsed) {
         const est = (rec.estate || '').trim();
         const ph = formatPhaseNice(rec.phaseRaw || '');
         const blkRaw = normalizeBlockToken(rec.blockNo);
@@ -1319,27 +1891,62 @@
         const rawBld = (rec.building || '').trim();
         const suffix = chiName || (rawBld && rawBld !== (blkRaw + desc) ? rawBld : '');
         const base = `${est}${ph}`;
-        if (!base || !blkRaw) return [];
+        const streetFb = (parsed?.streetFallback || rec.streetShort || '').trim();
+        const ai = parsed?.aiAnalysis || null;
 
         const variants = [];
-        const pushVar = (style, blockLabel) => {
-          const query = `${base}${blockLabel}${suffix}`;
-          if (!variants.some(v => v.query === query)) {
-            variants.push({ style, blockLabel, query, status: 'pending', driftMeters: null, placeId: '', matchedName: '' });
-          }
+        const pushVar = (style, blockLabel, customQuery, kind = 'building') => {
+          const query = (customQuery || `${base}${blockLabel}${suffix}`).trim();
+          if (!query || variants.some(v => v.query === query)) return;
+          variants.push({ style, blockLabel: blockLabel || query, query, kind, status: 'pending', driftMeters: null, placeId: '', matchedName: '', lat: null, lng: null, rejectReason: '' });
         };
 
-        if (/^\d+$/.test(blkRaw)) {
-          const numStr = String(parseInt(blkRaw, 10));
-          const cnStr = numToChinese(numStr);
-          // Generate all 4 numeric block naming forms: 1座 / 一座 / 第1座 / 第一座
-          pushVar('di_cn', cnStr ? `第${cnStr}${desc}` : `第${numStr}${desc}`);
-          pushVar('di_num', `第${numStr}${desc}`);
-          pushVar('num', `${numStr}${desc}`);
-          if (cnStr) pushVar('cn', `${cnStr}${desc}`);
-        } else if (/^[A-Z]\d?$/.test(blkRaw)) {
-          pushVar(chiName ? 'letter_chi' : 'letter', `${blkRaw}${desc}`);
-          pushVar('di_letter', `第${blkRaw}${desc}`);
+        // Case A: Generic building label replaced by street number (e.g. 政府宿舍 -> 樂楓徑6號)
+        if (parsed?.keptStreetAsPrimary && streetFb) {
+          pushVar('street_fallback', `${streetFb}（門牌街號）`, streetFb, 'street');
+          for (const g of (parsed.strippedGenericLabels || [])) {
+            pushVar('generic_rejected', `${g}（泛稱）`, g, 'generic');
+          }
+          return variants;
+        }
+
+        // Case B: AI supplied custom candidate queries
+        if (ai && Array.isArray(ai.candidates) && ai.candidates.length > 0) {
+          for (const c of ai.candidates) {
+            const q = String(c.query || '').trim();
+            if (!q) continue;
+            const isSt = (c.style === 'street_fallback' || c.kind === 'street' || q === streetFb);
+            pushVar(isSt ? 'street_fallback' : (c.style || 'ai_candidate'), c.label || q, q, isSt ? 'street' : 'building');
+          }
+        }
+
+        // Case C: Standard block variants when estate + blockNo exist
+        if (base && blkRaw) {
+          if (isCommercialNoBlockBuilding(est)) {
+            pushVar('no_block', `${base}（刪座數）`, base, 'no_block');
+          }
+          if (/^\d+$/.test(blkRaw)) {
+            const numStr = String(parseInt(blkRaw, 10));
+            const cnStr = numToChinese(numStr);
+            pushVar('di_cn', cnStr ? `第${cnStr}${desc}` : `第${numStr}${desc}`, null, 'block');
+            pushVar('di_num', `第${numStr}${desc}`, null, 'block');
+            pushVar('num', `${numStr}${desc}`, null, 'block');
+            if (cnStr) pushVar('cn', `${cnStr}${desc}`, null, 'block');
+          } else if (/^[A-Z]\d?$/.test(blkRaw)) {
+            pushVar(chiName ? 'letter_chi' : 'letter', `${blkRaw}${desc}`, null, 'block');
+            pushVar('di_letter', `第${blkRaw}${desc}`, null, 'block');
+          }
+          // Include no-block building fallback for Google Maps live ad-check if not already added
+          if (getSavedGmapsKey() && !variants.some(v => v.query === base)) {
+            pushVar('no_block', `${base}（主體）`, base, 'no_block');
+          }
+        } else if (rec.canonical) {
+          pushVar('primary', rec.canonical, rec.canonical, 'building');
+        }
+
+        // Always append numbered street fallback (e.g. 樂楓徑6號 / 安平街6號) as safety net for Google Maps live verification
+        if (streetFb && !parsed?.isVillage && !variants.some(v => v.query === streetFb)) {
+          pushVar('street_fallback', `${streetFb}（街號後備）`, streetFb, 'street');
         }
         return variants;
       }
@@ -1378,6 +1985,50 @@
         return new RegExp(`(?:第?\\s*${blk}\\s*座|(?:block|tower|blk)\\s*${blk}\\b)`, 'i').test(returnedName);
       }
 
+      // Reject random shop / business ad results when searching for a building or street address
+      const SHOP_AD_TYPES = new Set([
+        'store', 'restaurant', 'cafe', 'food', 'bakery', 'bar', 'beauty_salon', 'hair_care',
+        'clothing_store', 'electronics_store', 'furniture_store', 'real_estate_agency',
+        'lawyer', 'accounting', 'insurance_agency', 'dentist', 'doctor', 'gym', 'spa', 'travel_agency'
+      ]);
+      const VALID_PLACE_TYPES = new Set([
+        'premise', 'subpremise', 'street_address', 'route', 'school', 'secondary_school', 'primary_school',
+        'university', 'hospital', 'church', 'place_of_worship', 'local_government_office', 'neighborhood', 'sublocality'
+      ]);
+
+      function evaluateGooglePlaceResult(v, top, rec) {
+        const hasRef = Number.isFinite(rec.lat) && Number.isFinite(rec.lng);
+        const glat = typeof top.geometry?.location?.lat === 'function' ? top.geometry.location.lat() : top.geometry?.location?.lat;
+        const glng = typeof top.geometry?.location?.lng === 'function' ? top.geometry.location.lng() : top.geometry?.location?.lng;
+        const drift = (hasRef && Number.isFinite(glat) && Number.isFinite(glng))
+          ? Math.round(haversineMeters(rec.lat, rec.lng, glat, glng))
+          : null;
+        const types = Array.isArray(top.types) ? top.types : [];
+        const hasValidBuildingType = types.some(t => VALID_PLACE_TYPES.has(t));
+        const looksLikeRandomShop = !hasValidBuildingType && types.some(t => SHOP_AD_TYPES.has(t));
+        const topName = String(top.name || '');
+
+        if (v.kind === 'generic') {
+          return { ok: false, drift, glat, glng, reason: '非唯一泛稱' };
+        }
+        if (looksLikeRandomShop && !topName.includes(rec.estate || '__NO__')) {
+          return { ok: false, drift, glat, glng, reason: '彈出商戶／廣告' };
+        }
+        if (v.kind === 'street') {
+          const ok = Boolean(top.place_id) && (drift === null || drift <= 70);
+          return { ok, drift, glat, glng, reason: ok ? '' : '街號座標偏移' };
+        }
+        if (v.kind === 'block') {
+          const isBlockLevel = nameMatchesBlock(topName, rec.blockNo, rec.chineseBlockName);
+          const ok = isBlockLevel && (drift === null || drift <= 50);
+          return { ok, drift, glat, glng, reason: !isBlockLevel ? '飄移至屋苑中心／彈廣告' : (ok ? '' : `飄移 ${drift}m`) };
+        }
+        // no_block / building / institution / village
+        const maxDrift = 75;
+        const ok = Boolean(top.place_id) && (drift === null || drift <= maxDrift);
+        return { ok, drift, glat, glng, reason: ok ? '' : `飄移 ${drift}m` };
+      }
+
       async function verifyWithGooglePlaces(variants, rec, apiKey) {
         const gmaps = await loadGooglePlacesSDK(apiKey);
         if (!gmaps?.places) return null;
@@ -1386,32 +2037,33 @@
         const hasRef = Number.isFinite(rec.lat) && Number.isFinite(rec.lng);
 
         const tested = await Promise.all(variants.map(v => new Promise((resolve) => {
+          if (v.kind === 'generic') {
+            resolve({ ...v, status: 'drift', rejectReason: '非唯一泛稱' });
+            return;
+          }
           const req = {
             query: v.query,
-            fields: ['place_id', 'name', 'geometry']
+            fields: ['place_id', 'name', 'geometry', 'types', 'formatted_address']
           };
           if (hasRef) {
-            req.locationBias = { center: { lat: rec.lat, lng: rec.lng }, radius: 400 };
+            req.locationBias = { center: { lat: rec.lat, lng: rec.lng }, radius: 450 };
           }
           service.findPlaceFromQuery(req, (results, status) => {
             if (status === gmaps.places.PlacesServiceStatus.OK && results && results.length > 0) {
               const top = results[0];
-              const glat = top.geometry?.location?.lat?.();
-              const glng = top.geometry?.location?.lng?.();
-              const drift = (hasRef && Number.isFinite(glat) && Number.isFinite(glng))
-                ? Math.round(haversineMeters(rec.lat, rec.lng, glat, glng))
-                : null;
-              const isBlockLevel = nameMatchesBlock(top.name, rec.blockNo, rec.chineseBlockName);
-              const ok = isBlockLevel && (drift === null || drift <= 45);
+              const ev = evaluateGooglePlaceResult(v, top, rec);
               resolve({
                 ...v,
-                status: ok ? 'verified' : 'drift',
-                driftMeters: drift,
-                placeId: ok ? (top.place_id || '') : '',
-                matchedName: top.name || ''
+                status: ev.ok ? 'verified' : 'drift',
+                driftMeters: ev.drift,
+                placeId: ev.ok ? (top.place_id || '') : '',
+                matchedName: top.name || '',
+                lat: Number.isFinite(ev.glat) ? ev.glat : null,
+                lng: Number.isFinite(ev.glng) ? ev.glng : null,
+                rejectReason: ev.reason
               });
             } else {
-              resolve({ ...v, status: 'drift', driftMeters: null, placeId: '', matchedName: '' });
+              resolve({ ...v, status: 'drift', driftMeters: null, placeId: '', matchedName: '', rejectReason: '搵唔到精確地點' });
             }
           });
         })));
@@ -1424,22 +2076,22 @@
         const timer = setTimeout(() => ctrl.abort(), 3500);
         try {
           const tested = await Promise.all(variants.map(async (v) => {
+            if (v.kind === 'generic') return { ...v, status: 'drift', rejectReason: '非唯一泛稱' };
             const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=hk&limit=3&accept-language=zh-HK&q=${encodeURIComponent(v.query)}`;
             const res = await fetch(url, { signal: ctrl.signal });
             if (!res.ok) return { ...v, status: 'unverified' };
             const arr = await res.json();
             if (!Array.isArray(arr) || arr.length === 0) return { ...v, status: 'drift', driftMeters: null, matchedName: '' };
-            // Pick closest result
             let bestHit = null, bestDist = Infinity;
             for (const item of arr) {
               const d = Math.round(haversineMeters(rec.lat, rec.lng, parseFloat(item.lat), parseFloat(item.lon)));
               if (d < bestDist) { bestDist = d; bestHit = item; }
             }
             const mName = bestHit?.name || bestHit?.display_name?.split(',')[0] || '';
-            const isBlock = nameMatchesBlock(mName, rec.blockNo, rec.chineseBlockName);
+            const isBlock = v.kind === 'block' ? nameMatchesBlock(mName, rec.blockNo, rec.chineseBlockName) : true;
             return {
               ...v,
-              status: (isBlock && bestDist <= 45) ? 'verified' : (bestDist <= 35 ? 'approx' : 'drift'),
+              status: (isBlock && bestDist <= 50) ? 'verified' : (bestDist <= 35 ? 'approx' : 'drift'),
               driftMeters: bestDist,
               matchedName: mName
             };
@@ -1452,28 +2104,67 @@
         }
       }
 
+      function pickWinningVariant(audited, allowStreetFallback) {
+        const verifiedAll = audited.filter(v => v.status === 'verified');
+        // Prefer verified non-street building/block first unless street is explicitly primary or all buildings failed!
+        const nonStreetWinners = verifiedAll.filter(v => v.kind !== 'street');
+        const streetWinners = verifiedAll.filter(v => v.kind === 'street');
+
+        let pool = nonStreetWinners.length > 0 ? nonStreetWinners : (allowStreetFallback ? streetWinners : []);
+        const fellBackToStreet = nonStreetWinners.length === 0 && streetWinners.length > 0 && audited.some(v => v.kind !== 'street');
+
+        if (pool.length > 1) {
+          pool = pool.slice().sort((a, b) => {
+            if (Boolean(b.placeId) !== Boolean(a.placeId)) return b.placeId ? 1 : -1;
+            const da = a.driftMeters ?? 999, db = b.driftMeters ?? 999;
+            return da - db;
+          });
+        }
+        return { chosen: pool[0] || audited[0], fellBackToStreet };
+      }
+
       async function verifyBlockVariants(best, parsed) {
-        if (!best || !best.blockNo || !best.estate) return best;
-        const variants = generateBlockVariants(best);
-        if (variants.length <= 1) return best;
+        if (!best) return best;
+        const variants = generateBlockVariants(best, parsed);
+        if (variants.length === 0) return best;
 
         let audited = null;
         let auditSource = '';
         let auditNote = '';
+        let fellBackToStreet = false;
+        const ai = parsed?.aiAnalysis || null;
 
-        // 1. Live Google Maps Places API verification if user configured an API key
+        // 1. Live Google Maps Places API verification if user configured a Google Maps API Key
         const apiKey = getSavedGmapsKey();
         if (apiKey) {
           const gRes = await verifyWithGooglePlaces(variants, best, apiKey);
           if (gRes && gRes.some(v => v.status === 'verified')) {
             audited = gRes;
-            auditSource = 'Google Places 即時實測';
-            auditNote = '已直接對比 Google Maps 所有座數譯名，鎖定不飄移且具 Place ID 的精確座數（直開唔會彈廣告搜尋頁）。';
+            const pick = pickWinningVariant(audited, true);
+            fellBackToStreet = pick.fellBackToStreet;
+            auditSource = ai ? 'Gemini AI＋Google Places 實測' : 'Google Places 即時實測';
+            auditNote = fellBackToStreet
+              ? `大廈名在 Google Maps 無法精準導航或易彈出廣告，已自動改用門牌街號「${pick.chosen.query}」（已鎖定 Place ID）。`
+              : `已於 Google Maps 逐一實測候選並鎖定「${pick.chosen.query}」（具 Place ID，直開零飄移、無廣告）。${ai?.reason ? ` AI：${ai.reason}` : ''}`;
           }
         }
 
-        // 2. Built-in Google Maps verified registry + optional live Nominatim distance cross-check
+        // 2. Generic building -> street fallback (works immediately offline too, e.g. 政府宿舍, 樂楓徑6號 -> 樂楓徑6號)
+        if (!audited && parsed?.keptStreetAsPrimary && parsed?.streetFallback) {
+          audited = variants.map(v => ({
+            ...v,
+            status: v.kind === 'street' ? 'verified' : 'drift',
+            rejectReason: v.kind === 'street' ? '' : '非唯一泛稱'
+          }));
+          fellBackToStreet = true;
+          auditSource = ai ? 'Gemini AI＋街號自動後備' : '非唯一泛稱自動改用街號';
+          const genList = (parsed.strippedGenericLabels || []).join('、');
+          auditNote = `「${genList || '原建築名'}」屬全港重複泛稱，直接搜尋必飄移或彈廣告；已自動改用唯一門牌街號「${parsed.streetFallback}」。`;
+        }
+
+        // 3. Built-in Google Maps verified registry + AI guidance + optional Nominatim cross-check
         const regRule = GMAPS_VERIFIED_BLOCK_STYLE[best.estate] || null;
+        const autoNoBlock = !regRule && isCommercialNoBlockBuilding(best.estate);
         if (!audited) {
           const nomRes = await verifyWithNominatim(variants, best);
           const userRawBlk = parsed?.rawBlockToken || '';
@@ -1481,16 +2172,27 @@
             ? (/\d/.test(userRawBlk) ? 'di_num' : 'di_cn')
             : (/\d/.test(userRawBlk) ? 'num' : (/^[一二三四五六七八九十]+座$/.test(userRawBlk) ? 'cn' : ''));
 
-          const preferredStyle = regRule
-            ? regRule.style
-            : (best.chineseBlockName
-                ? (variants[0]?.style || 'di_num')
-                : (userStyle === 'di_cn' || userStyle === 'di_num' ? userStyle : 'di_num'));
+          const preferredStyle = ai
+            ? (variants[0]?.style || 'ai_primary')
+            : regRule
+              ? regRule.style
+              : autoNoBlock
+                ? 'no_block'
+                : (best.chineseBlockName
+                    ? (variants[0]?.style || 'di_num')
+                    : (userStyle === 'di_cn' || userStyle === 'di_num' ? userStyle : 'di_num'));
 
           audited = variants.map((v, idx) => {
             const nom = nomRes ? nomRes[idx] : null;
+            if (v.kind === 'street') {
+              return { ...v, status: 'standby', driftMeters: nom ? nom.driftMeters : null, matchedName: nom ? nom.matchedName : '' };
+            }
             const isPreferred = v.style === preferredStyle;
-            const isKnownDrift = regRule ? regRule.driftStyles.includes(v.style) : (v.style === 'num' || v.style === 'cn');
+            const isKnownDrift = regRule
+              ? regRule.driftStyles.includes(v.style)
+              : autoNoBlock
+                ? (v.style !== 'no_block')
+                : (v.kind === 'block' && (v.style === 'num' || v.style === 'cn'));
             let status = 'unverified';
             if (isPreferred) status = 'verified';
             else if (nom && nom.status === 'verified' && !isKnownDrift) status = 'verified';
@@ -1504,34 +2206,43 @@
             };
           });
 
-          if (regRule) {
+          if (ai) {
+            auditSource = `Gemini AI (${ai.model})`;
+            auditNote = `${ai.reason || '已由 AI 智能識別地址'}（設定 Google Maps API Key 可再加即時 Places 實測與自動降級街號）`;
+          } else if (regRule) {
             auditSource = nomRes ? 'Google Maps 譯名庫＋即時校驗' : 'Google Maps 譯名庫校驗';
             auditNote = regRule.note + '（開啟 Google Maps 時已預設座標鎖定／Place 直達，杜絕廣告彈窗）';
+          } else if (autoNoBlock) {
+            auditSource = '商貿／工廈防廣告規則';
+            auditNote = `Google Maps 通常僅索引「${best.estate}」主體，加座數易彈出廣告，已自動刪去座數改為「${best.estate}」。`;
           } else if (nomRes && nomRes.some(x => x.status === 'verified')) {
             auditSource = '即時地圖座標校驗';
-            auditNote = '已對比「1座／一座／第1座／第一座」與政府座標距離，自動選用不飄移譯名（輸入 Google Maps API Key 可直接查 Google Places Place ID）。';
+            auditNote = '已對比各座數譯名與政府座標距離，自動選用不飄移譯名（設定 AI／Google Maps API Key 可啟用全自動實測與街號降級）。';
           } else {
-            auditSource = '香港防飄移譯名規則';
-            auditNote = '香港 Google Maps 數字座數通常以「第1座／第一座」索引，已避開易飄移的裸數字寫法（輸入 Google Maps API Key 可即時實測 Google Places）。';
+            auditSource = '本機防飄移規則';
+            auditNote = '已套用本機防飄移規則；如遇冷門樓盤，點右上角「AI 驗證」填入 Gemini 與 Google Maps API Key 即可自動實測並降級街號。';
           }
         }
 
-        // Pick winning non-drifting variant (prefer verified with placeId, then lowest drift, then first verified)
-        const winners = audited.filter(v => v.status === 'verified');
-        let chosen = winners[0] || audited[0];
-        if (winners.length > 1) {
-          winners.sort((a, b) => {
-            if (Boolean(b.placeId) !== Boolean(a.placeId)) return b.placeId ? 1 : -1;
-            const da = a.driftMeters ?? 999, db = b.driftMeters ?? 999;
-            return da - db;
-          });
-          chosen = winners[0];
-        }
+        const pick = pickWinningVariant(audited, true);
+        const chosen = pick.chosen;
+        fellBackToStreet = fellBackToStreet || pick.fellBackToStreet;
 
+        const outLat = Number.isFinite(best.lat) ? best.lat : (Number.isFinite(chosen.lat) ? chosen.lat : null);
+        const outLng = Number.isFinite(best.lng) ? best.lng : (Number.isFinite(chosen.lng) ? chosen.lng : null);
+
+        const hasOutCoords = Number.isFinite(outLat) && Number.isFinite(outLng);
+        const nextFlags = { ...(best.flags || {}), textOnly: !hasOutCoords };
         return {
           ...best,
+          lat: outLat,
+          lng: outLng,
+          baseLat: Number.isFinite(best.baseLat) ? best.baseLat : outLat,
+          baseLng: Number.isFinite(best.baseLng) ? best.baseLng : outLng,
           canonical: chosen.query,
           gmapsPlaceId: chosen.placeId || '',
+          fellBackToStreet,
+          flags: nextFlags,
           variantAudit: {
             source: auditSource,
             note: auditNote,
@@ -1799,8 +2510,11 @@
       function renderDiffRaw() {
         const raw = state.rawInput || '';
         const regions = (state.parsed?.strippedRegions || []).filter(Boolean);
+        const streets = (state.parsed?.strippedStreets || []).filter(Boolean);
+        const ctxEstates = (state.parsed?.strippedContextEstates || []).filter(Boolean);
+        const genericLabels = (state.parsed?.strippedGenericLabels || []).filter(Boolean);
         const floorUnits = (state.parsed?.strippedFloorUnits || []).filter(Boolean);
-        const parts = [...regions, ...floorUnits];
+        const parts = [...regions, ...streets, ...ctxEstates, ...genericLabels, ...floorUnits];
         let html = escapeHtml(raw);
         for (const p of parts) {
           const ep = escapeHtml(p);
@@ -1810,8 +2524,11 @@
 
         const notes = [];
         if (regions.length) notes.push(`地區名：${regions.join('、')}（不提取）`);
+        if (streets.length) notes.push(`街道／門牌：${streets.join('、')}（不提取）`);
+        if (ctxEstates.length) notes.push(`外圍屋邨：${ctxEstates.join('、')}（主體為獨立機構，不提取）`);
+        if (genericLabels.length) notes.push(`泛稱建築：${genericLabels.join('、')}（非唯一名稱，改用門牌街號並移入備註）`);
         if (floorUnits.length) notes.push(`樓層／單位：${floorUnits.join('、')}（已移入備註）`);
-        $('diff-stripped').textContent = notes.length ? notes.join(' ｜ ') : '無需剝離地區名或樓層單位';
+        $('diff-stripped').textContent = notes.length ? notes.join(' ｜ ') : '無需剝離地區、街道或樓層單位';
       }
 
       function renderSiblings() {
@@ -1927,9 +2644,16 @@
 
         const f = d.flags || {};
         const suppSuffix = suppName ? '・已補足中文名' : '';
-        if (f.textOnly) {
-          $('match-confidence').textContent = '已提取純大廈名（未連 ALS）';
-          $('verify-dot').className = 'w-2.5 h-2.5 rounded-full bg-[var(--warning)] shrink-0';
+        if (d.fellBackToStreet) {
+          $('match-confidence').textContent = d.gmapsPlaceId
+            ? '✓ Google Maps 實測已改用街號'
+            : hasCoords
+              ? '✓ 已改用門牌街號（含座標）'
+              : '✓ 已自動改用唯一街號';
+          $('verify-dot').className = 'w-2.5 h-2.5 rounded-full bg-[var(--success)] shrink-0';
+        } else if (f.textOnly) {
+          $('match-confidence').textContent = d.gmapsPlaceId ? '✓ Place ID 鎖定' : '已提取純大廈名（未連 ALS）';
+          $('verify-dot').className = `w-2.5 h-2.5 rounded-full ${d.gmapsPlaceId ? 'bg-[var(--success)]' : 'bg-[var(--warning)]'} shrink-0`;
         } else if (f.blockExact && f.phaseExact) {
           $('match-confidence').textContent = `✓ 期數＋座數精確鎖定${suppSuffix}`;
           $('verify-dot').className = 'w-2.5 h-2.5 rounded-full bg-[var(--success)] shrink-0';
@@ -1949,7 +2673,7 @@
 
         // Buttons & Links
         $('link-gmaps-dir').href = urls.gmapsDir;
-        $('btn-dir-label').textContent = hasCoords ? '座標鎖定導航（零飄移・無廣告）' : `以純大廈名導航（${d.canonical}）`;
+        $('btn-dir-label').textContent = hasCoords ? '座標鎖定導航（零飄移・無廣告）' : `以提取地址導航（${d.canonical}）`;
         $('link-gmaps-name').href = urls.gmapsName;
         $('btn-name-label').textContent = d.gmapsPlaceId ? `直開「${d.canonical}」（Place ID）` : `直開「${d.canonical}」`;
         $('link-gmaps-pin').href = urls.gmapsPin;
@@ -2023,12 +2747,18 @@
         const wrap = $('variant-audit-wrapper');
         const list = $('variant-audit-list');
         const audit = state.dest?.variantAudit;
-        if (!audit || !Array.isArray(audit.variants) || audit.variants.length <= 1) {
+        const shouldShow = audit && Array.isArray(audit.variants) && (
+          audit.variants.length > 1
+          || state.dest?.fellBackToStreet
+          || String(audit.source || '').includes('Gemini')
+          || String(audit.source || '').includes('Google Places')
+        );
+        if (!shouldShow) {
           wrap.classList.add('hidden');
           return;
         }
         wrap.classList.remove('hidden');
-        $('variant-audit-source').textContent = audit.source || '座數譯名校驗';
+        $('variant-audit-source').textContent = audit.source || 'AI＋Google Maps 校驗';
         $('variant-audit-note').textContent = audit.note || '';
 
         list.innerHTML = audit.variants.map((v, idx) => {
@@ -2037,13 +2767,16 @@
           let badge = '';
           let cls = 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--accent)]';
           if (isCur) {
-            badge = '✓ 選用';
+            badge = v.kind === 'street' ? '✓ 改用街號' : '✓ 選用';
             cls = 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold';
           } else if (v.status === 'verified') {
             badge = `✓ 可用${distTag}`;
             cls = 'bg-[var(--card)] text-[var(--success)] border-[var(--success)] hover:bg-[var(--accent)]';
+          } else if (v.status === 'standby') {
+            badge = `後備街號${distTag}`;
+            cls = 'bg-[var(--card)] text-[var(--muted-foreground)] border-dashed border-[var(--border)] hover:bg-[var(--accent)]';
           } else if (v.status === 'drift') {
-            badge = `✗ 易飄移${distTag}`;
+            badge = `✗ ${v.rejectReason || '易飄移'}${distTag}`;
             cls = 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] line-through opacity-75 hover:opacity-100';
           } else {
             badge = distTag ? distTag.trim() : '候補';
@@ -2057,8 +2790,18 @@
             if (!v) return;
             state.dest.canonical = v.query;
             state.dest.gmapsPlaceId = v.placeId || '';
+            state.dest.fellBackToStreet = v.kind === 'street';
+            if (Number.isFinite(v.lat) && Number.isFinite(v.lng)) {
+              state.dest.lat = v.lat;
+              state.dest.lng = v.lng;
+              state.dest.baseLat = v.lat;
+              state.dest.baseLng = v.lng;
+              state.map.centerLat = v.lat;
+              state.map.centerLng = v.lng;
+              if (state.dest.flags) state.dest.flags.textOnly = false;
+            }
             updateAll();
-            showToast(`已切換譯名：${v.query}`);
+            showToast(`已切換候選：${v.query}`);
           });
         });
       }
@@ -2309,9 +3052,11 @@
         state.rawInput = text;
         $('btn-extract').disabled = true;
         $('btn-extract').textContent = '解析中...';
-        $('resolver-source-badge').textContent = '查詢香港政府 ALS...';
+        $('resolver-source-badge').textContent = getSavedGeminiKey() ? 'Gemini AI 解析中...' : '查詢香港政府 ALS...';
 
-        const result = await resolveHKAddress(text);
+        const result = await resolveHKAddress(text, (msg) => {
+          $('resolver-source-badge').textContent = msg;
+        });
         $('btn-extract').disabled = false;
         $('btn-extract').textContent = '提取定位';
 
@@ -2324,37 +3069,84 @@
         if (result.alsBlocked) {
           banner.classList.remove('hidden');
           const cleanQ = result.parsed.cleaned || text;
-          $('btn-fallback-gmaps-clean').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cleanQ)}`;
-          $('fallback-clean-label').textContent = `將搜尋：${cleanQ}`;
+          $('btn-fallback-gmaps-clean').href = `https://www.google.com/maps/place/${encodeURIComponent(cleanQ)}`;
+          $('fallback-clean-label').textContent = `將直開：${cleanQ}`;
         } else {
           banner.classList.add('hidden');
         }
 
         if (!result.best) {
-          const cleanName = result.parsed.cleaned || text;
-          state.dest = {
-            canonical: cleanName,
-            eng: '',
-            street: '',
+          const ai = result.aiResult || null;
+          let fallbackDest = {
+            estate: result.parsed.estateGuess || ai?.estateName || '',
+            phaseRaw: result.parsed.phaseNum ? `${result.parsed.phaseNum}期` : (ai?.phase || ''),
+            phaseNum: result.parsed.phaseNum || '',
+            blockNo: result.parsed.blockId || ai?.blockNo || '',
+            blockDesc: '座',
+            building: '',
+            chineseBlockName: ai?.chineseBlockName || '',
+            supplementedChineseName: ai?.chineseBlockName || '',
+            canonical: result.parsed.cleaned || text,
+            eng: ai?.reason
+              ? `AI：${ai.reason}`
+              : result.parsed.keptStreetAsPrimary
+                ? '（非唯一泛稱建築，已改用唯一門牌街號）'
+                : result.parsed.translatedFromEn
+                  ? `英文已轉譯為中文${result.parsed.isVillage ? '（村屋僅保留村名）' : ''}`
+                  : (result.parsed.isVillage ? '（村屋僅保留村名）' : ''),
+            street: result.parsed.streetFallback || '',
             lat: null,
             lng: null,
             baseLat: null,
             baseLng: null,
             e: '', n: '', geo: '',
-            source: result.alsBlocked ? '純大廈名提取（預覽阻擋 ALS）' : '純大廈名提取（未搵到座標）',
+            source: result.parsed.isVillage
+              ? '村屋村名提取'
+              : ai
+                ? 'Gemini AI 智能提取'
+                : result.parsed.keptStreetAsPrimary
+                  ? '門牌街號自動後備'
+                  : result.alsBlocked
+                    ? '純中文地址提取（預覽阻擋外部 API）'
+                    : '純地址提取（未搵到座標）',
             flags: { phaseExact: false, blockExact: false, textOnly: true }
           };
+          if (!result.parsed.isVillage) {
+            fallbackDest = await verifyBlockVariants(fallbackDest, result.parsed);
+          }
+          if (Number.isFinite(fallbackDest.lat) && Number.isFinite(fallbackDest.lng)) {
+            fallbackDest.source = ai ? 'Gemini AI＋Google Places 實測' : 'Google Places 實測鎖定';
+            state.map.centerLat = fallbackDest.lat;
+            state.map.centerLng = fallbackDest.lng;
+            state.map.zoom = 18;
+          } else if (fallbackDest.fellBackToStreet && !ai) {
+            fallbackDest.source = '泛稱自動降級街號';
+          }
+          if (result.alsBlocked) {
+            $('btn-fallback-gmaps-clean').href = `https://www.google.com/maps/place/${encodeURIComponent(fallbackDest.canonical)}`;
+            $('fallback-clean-label').textContent = `將直開：${fallbackDest.canonical}`;
+          }
+          state.dest = fallbackDest;
           state.siblings = [];
           state.others = [];
           updateAll();
-          if (result.alsBlocked) {
-            showToast(`已提取「${cleanName}」（預覽窗格阻擋 ALS 座標）`);
+          if (fallbackDest.fellBackToStreet) {
+            showToast(`已自動改用門牌街號：${fallbackDest.canonical}`);
+          } else if (result.alsBlocked) {
+            showToast(`已提取「${fallbackDest.canonical}」（預覽窗格阻擋外部 API）`);
           } else {
-            showToast(`已提取「${cleanName}」，但未搵到政府座標`);
+            showToast(`已提取「${fallbackDest.canonical}」`);
           }
           return;
         }
-        state.dest = { ...result.best, baseLat: result.best.lat, baseLng: result.best.lng };
+        state.dest = {
+          ...result.best,
+          baseLat: result.best.lat,
+          baseLng: result.best.lng,
+          source: result.aiResult
+            ? `${result.best.source || '已驗證'}＋Gemini AI`
+            : result.best.source
+        };
         state.siblings = result.siblings;
         state.others = result.others;
         state.map.centerLat = result.best.lat;
@@ -2362,7 +3154,9 @@
         state.map.zoom = result.siblings.length > 1 ? 18 : 17;
         updateAll();
 
-        if (result.mode === 'offline') {
+        if (result.best.fellBackToStreet) {
+          showToast(`Google Maps 實測後已改用街號：${result.best.canonical}`);
+        } else if (result.mode === 'offline') {
           showToast(`已透過離線政府驗證庫鎖定：${result.best.canonical}`);
         } else if (result.mode === 'live') {
           showToast(`已透過政府 ALS 鎖定：${result.best.canonical}`);
@@ -2394,17 +3188,65 @@
       $('btn-copy-url').addEventListener('click', () => copyText(buildUrls().gmapsDir, '已複製 Google Maps 零飄移導航連結'));
       $('btn-copy-share').addEventListener('click', () => copyText($('share-text').value, '已複製分享訊息卡'));
 
+      // AI + Google Maps Live Verification Config Panel
+      function updateAiStatusDot() {
+        const hasGemini = Boolean(getSavedGeminiKey());
+        const hasGmaps = Boolean(getSavedGmapsKey());
+        const dot = $('ai-status-dot');
+        if (hasGemini && hasGmaps) {
+          dot.className = 'w-2 h-2 rounded-full bg-[var(--success)] shrink-0';
+          $('btn-open-ai-config').title = 'Gemini AI ＋ Google Maps 實測已啟用';
+        } else if (hasGemini || hasGmaps) {
+          dot.className = 'w-2 h-2 rounded-full bg-[var(--warning)] shrink-0';
+          $('btn-open-ai-config').title = hasGemini ? '已啟用 Gemini AI（未設 Google Maps Key）' : '已啟用 Google Maps 實測（未設 Gemini Key）';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-[var(--muted-foreground)] shrink-0';
+          $('btn-open-ai-config').title = '設定 Gemini AI 與 Google Maps API Key';
+        }
+      }
+      function openAiConfigPanel(toggle = true) {
+        const panel = $('ai-config-panel');
+        if (toggle) panel.classList.toggle('hidden');
+        else panel.classList.remove('hidden');
+        if (!panel.classList.contains('hidden')) {
+          $('gemini-api-key-input').value = getSavedGeminiKey();
+          $('gmaps-api-key-input').value = getSavedGmapsKey();
+          $('gemini-model-select').value = getSavedGeminiModel();
+          panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          if (!$('gemini-api-key-input').value) $('gemini-api-key-input').focus();
+          else $('gmaps-api-key-input').focus();
+        }
+      }
+      $('gemini-api-key-input').value = getSavedGeminiKey();
       $('gmaps-api-key-input').value = getSavedGmapsKey();
-      $('btn-toggle-gmaps-key').addEventListener('click', () => {
-        $('gmaps-key-box').classList.toggle('hidden');
-        if (!$('gmaps-key-box').classList.contains('hidden')) $('gmaps-api-key-input').focus();
-      });
-      $('btn-save-gmaps-key').addEventListener('click', () => {
-        const key = $('gmaps-api-key-input').value.trim();
-        saveGmapsKey(key);
-        $('gmaps-key-box').classList.add('hidden');
-        showToast(key ? '已儲存 Google Maps API Key，重新對比中...' : '已清除 Google Maps API Key');
+      $('gemini-model-select').value = getSavedGeminiModel();
+      updateAiStatusDot();
+
+      $('btn-open-ai-config').addEventListener('click', () => openAiConfigPanel(true));
+      $('btn-toggle-gmaps-key').addEventListener('click', () => openAiConfigPanel(false));
+      $('btn-close-ai-config').addEventListener('click', () => $('ai-config-panel').classList.add('hidden'));
+      $('btn-save-ai-keys').addEventListener('click', () => {
+        const gKey = $('gemini-api-key-input').value.trim();
+        const mKey = $('gmaps-api-key-input').value.trim();
+        const model = $('gemini-model-select').value;
+        saveGeminiKey(gKey);
+        saveGmapsKey(mKey);
+        saveGeminiModel(model);
+        updateAiStatusDot();
+        $('ai-config-panel').classList.add('hidden');
+        if (gKey && mKey) showToast('已儲存 Gemini AI 與 Google Maps Key，重新實測中...');
+        else if (gKey) showToast('已儲存 Gemini AI Key，重新解析中...');
+        else if (mKey) showToast('已儲存 Google Maps Key，重新實測中...');
+        else showToast('已清除 API Key，改用離線防飄移引擎');
         runExtraction();
+      });
+      $('btn-clear-ai-keys').addEventListener('click', () => {
+        $('gemini-api-key-input').value = '';
+        $('gmaps-api-key-input').value = '';
+        saveGeminiKey('');
+        saveGmapsKey('');
+        updateAiStatusDot();
+        showToast('已清除本機儲存的 API Key');
       });
 
       $('btn-toggle-route-opts').addEventListener('click', () => {
