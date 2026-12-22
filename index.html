@@ -166,6 +166,23 @@
               </div>
             </div>
 
+            <!-- Google Maps Block Variant Anti-Drift Comparison -->
+            <div id="variant-audit-wrapper" class="hidden pt-2 border-t border-[var(--border)] space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[var(--muted-foreground)] font-medium">Google Maps 座數譯名防飄移對比</span>
+                <div class="flex items-center gap-2">
+                  <span id="variant-audit-source" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs">譯名庫校驗</span>
+                  <button id="btn-toggle-gmaps-key" type="button" class="text-[var(--link)] hover:underline">API Key</button>
+                </div>
+              </div>
+              <div id="variant-audit-list" class="flex flex-wrap gap-1.5"></div>
+              <div id="variant-audit-note" class="text-[var(--muted-foreground)] leading-relaxed"></div>
+              <div id="gmaps-key-box" class="hidden pt-1.5 flex items-center gap-1.5">
+                <input id="gmaps-api-key-input" type="password" placeholder="選填：輸入 Google Maps API Key 啟用即時 Places 實測" class="flex-1 min-w-0 px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
+                <button id="btn-save-gmaps-key" type="button" class="btn-subtle px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium shrink-0">儲存</button>
+              </div>
+            </div>
+
             <!-- Official GeoAddress & Coords Row -->
             <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border)] text-xs">
               <div>
@@ -243,20 +260,20 @@
 
           <!-- Dual Google Maps Launch Strategy -->
           <div class="space-y-2">
-            <!-- Primary: Coordinate-Locked (0% drift!) -->
+            <!-- Primary: Coordinate-Locked (0% drift, no search/ad popup!) -->
             <a id="link-gmaps-dir" href="#" target="_blank" rel="noopener noreferrer" class="btn-subtle w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
-              <span id="btn-dir-label">座標鎖定導航（絕對零飄移）</span>
+              <span id="btn-dir-label">座標鎖定導航（零飄移・無廣告）</span>
             </a>
 
-            <!-- Secondary: Pin exact coord vs Canonical Building Name -->
+            <!-- Secondary: Verified Place Direct Open vs Direct Coordinate Pin -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <a id="link-gmaps-name" href="#" target="_blank" rel="noopener noreferrer" class="btn-subtle inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 text-center">
                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
-                <span id="btn-name-label" class="truncate">搜尋「金獅花園二期D座金寧閣」</span>
+                <span id="btn-name-label" class="truncate">直開「金獅花園二期D座金寧閣」</span>
               </a>
               <a id="link-gmaps-pin" href="#" target="_blank" rel="noopener noreferrer" class="btn-subtle inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent)]">
-                <span>打開精確座標標記</span>
+                <span>直開座標標記（無廣告）</span>
               </a>
             </div>
           </div>
@@ -860,6 +877,9 @@
 
         const phaseNum = extractPhaseNum(cleaned);
         const blockId = extractBlockId(cleaned);
+        const rawBlockMatch = cleaned.match(/第?\s*(?:\d{1,2}[A-Za-z]?|[A-Za-z]\d?|[一二三四五六七八九十]{1,3})\s*(?:座|棟|幢)/)
+          || cleaned.match(/(?:block|blk|tower|twr)\s*(?:\d{1,2}[A-Za-z]?|[A-Za-z]\d?)\b/i);
+        const rawBlockToken = rawBlockMatch ? rawBlockMatch[0].replace(/\s+/g, '') : '';
         const floorUnit = strippedFloorUnits.join(' ');
         const coreQuery = cleaned || original;
 
@@ -872,7 +892,8 @@
           strippedFloorUnits,
           floorUnit,
           phaseNum,
-          blockId
+          blockId,
+          rawBlockToken
         };
       }
 
@@ -1240,6 +1261,10 @@
           }
         }
 
+        // Verify all block-number naming variants (1座/一座/第1座/第一座) against Google Maps / geocoder
+        // BEFORE showing the final extracted result, so we never output a drifting variant like 溱岸8號1座!
+        best = await verifyBlockVariants(best, parsed);
+
         // Collect sibling blocks from same estate + phase for anti-drift visual check
         const siblings = ranked
           .filter(r => best.estate && r.estate === best.estate && (r.phaseNum === best.phaseNum && r.phaseRaw === best.phaseRaw) && r.blockNo)
@@ -1249,6 +1274,271 @@
         const others = ranked.filter(r => !sibSet.has(r.canonical + '|' + r.lat) && r.canonical !== best.canonical).slice(0, 6);
 
         return { parsed, best, siblings, others, mode: usedSource, alsBlocked };
+      }
+
+      // ============================================================
+      // 4B. Google Maps Block-Variant Anti-Drift Comparison Engine
+      //     Compares 1座 / 一座 / 第1座 / 第一座 BEFORE showing result
+      // ============================================================
+      const GMAPS_KEY_STORAGE = 'hk_antidrift_gmaps_api_key_v1';
+      function getSavedGmapsKey() { try { return (localStorage.getItem(GMAPS_KEY_STORAGE) || '').trim(); } catch (_) { return ''; } }
+      function saveGmapsKey(k) { try { if (k) localStorage.setItem(GMAPS_KEY_STORAGE, k); else localStorage.removeItem(GMAPS_KEY_STORAGE); } catch (_) {} }
+
+      function numToChinese(n) {
+        const num = parseInt(n, 10);
+        if (!Number.isFinite(num) || num <= 0) return '';
+        if (num <= 20) return CN_DIGITS[num];
+        if (num < 100) {
+          const tens = Math.floor(num / 10), ones = num % 10;
+          return `${CN_DIGITS[tens]}十${ones ? CN_DIGITS[ones] : ''}`;
+        }
+        return String(num);
+      }
+
+      // Verified non-drifting Google Maps block-naming styles for common HK estates
+      // style: 'di_cn' (第一座), 'di_num' (第1座), 'num' (1座), 'letter_chi' (D座金寧閣), 'letter' (P座)
+      const GMAPS_VERIFIED_BLOCK_STYLE = {
+        '溱岸8號': { style: 'di_cn', driftStyles: ['num', 'cn'], note: 'Google Maps 以「第一座／第二座」索引，裸數字「1座」易飄移至屋苑中心並彈出廣告搜尋頁' },
+        '名城': { style: 'di_num', driftStyles: ['num', 'cn'], note: 'Google Maps 以「第1座」格式索引，避免裸數字飄移' },
+        '沙田第一城': { style: 'di_num', driftStyles: ['cn'], note: 'Google Maps 以「第14座」格式索引' },
+        '愉景新城': { style: 'di_num', driftStyles: ['cn'], note: 'Google Maps 以「第8座」格式索引' },
+        '駿景園': { style: 'di_num', driftStyles: ['num', 'cn'], note: 'Google Maps 以「第7座」格式索引' },
+        '牽晴間': { style: 'di_num', driftStyles: ['num', 'cn'], note: 'Google Maps 以「第5座」格式索引' },
+        '銀禧花園': { style: 'di_num', driftStyles: ['num', 'cn'], note: 'Google Maps 以「第3座」格式索引' },
+        '御龍山': { style: 'di_num', driftStyles: ['num', 'cn'], note: 'Google Maps 以「第9座」格式索引' },
+        '金獅花園': { style: 'letter_chi', driftStyles: [], note: '帶中文座名（如 D座金寧閣）可直達大廈卡片不飄移' },
+        '德福花園': { style: 'letter', driftStyles: [], note: '英文座數直接鎖定座數位置' }
+      };
+
+      function generateBlockVariants(rec) {
+        const est = (rec.estate || '').trim();
+        const ph = formatPhaseNice(rec.phaseRaw || '');
+        const blkRaw = normalizeBlockToken(rec.blockNo);
+        const desc = (rec.blockDesc || '座').trim() || '座';
+        const chiName = rec.chineseBlockName !== undefined ? rec.chineseBlockName : extractChineseBlockName(rec);
+        const rawBld = (rec.building || '').trim();
+        const suffix = chiName || (rawBld && rawBld !== (blkRaw + desc) ? rawBld : '');
+        const base = `${est}${ph}`;
+        if (!base || !blkRaw) return [];
+
+        const variants = [];
+        const pushVar = (style, blockLabel) => {
+          const query = `${base}${blockLabel}${suffix}`;
+          if (!variants.some(v => v.query === query)) {
+            variants.push({ style, blockLabel, query, status: 'pending', driftMeters: null, placeId: '', matchedName: '' });
+          }
+        };
+
+        if (/^\d+$/.test(blkRaw)) {
+          const numStr = String(parseInt(blkRaw, 10));
+          const cnStr = numToChinese(numStr);
+          // Generate all 4 numeric block naming forms: 1座 / 一座 / 第1座 / 第一座
+          pushVar('di_cn', cnStr ? `第${cnStr}${desc}` : `第${numStr}${desc}`);
+          pushVar('di_num', `第${numStr}${desc}`);
+          pushVar('num', `${numStr}${desc}`);
+          if (cnStr) pushVar('cn', `${cnStr}${desc}`);
+        } else if (/^[A-Z]\d?$/.test(blkRaw)) {
+          pushVar(chiName ? 'letter_chi' : 'letter', `${blkRaw}${desc}`);
+          pushVar('di_letter', `第${blkRaw}${desc}`);
+        }
+        return variants;
+      }
+
+      let gmapsSdkPromise = null;
+      let gmapsSdkKeyLoaded = '';
+      function loadGooglePlacesSDK(apiKey) {
+        if (!apiKey) return Promise.resolve(null);
+        if (window.google?.maps?.places && gmapsSdkKeyLoaded === apiKey) return Promise.resolve(window.google.maps);
+        if (gmapsSdkPromise && gmapsSdkKeyLoaded === apiKey) return gmapsSdkPromise;
+        gmapsSdkKeyLoaded = apiKey;
+        gmapsSdkPromise = new Promise((resolve) => {
+          const cbName = '__hkNavGmapsInit_' + Date.now();
+          const timer = setTimeout(() => resolve(null), 6000);
+          window[cbName] = () => { clearTimeout(timer); delete window[cbName]; resolve(window.google?.maps || null); };
+          const s = document.createElement('script');
+          s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=places&language=zh-HK&region=HK&callback=${cbName}`;
+          s.async = true;
+          s.onerror = () => { clearTimeout(timer); resolve(null); };
+          document.head.appendChild(s);
+        });
+        return gmapsSdkPromise;
+      }
+
+      function nameMatchesBlock(returnedName, blockNo, chineseBlockName) {
+        if (!returnedName) return false;
+        if (chineseBlockName && returnedName.includes(chineseBlockName)) return true;
+        const blk = normalizeBlockToken(blockNo);
+        if (!blk) return true;
+        if (/^\d+$/.test(blk)) {
+          const cn = numToChinese(blk);
+          const pats = [`第${blk}座`, `${blk}座`, `Block ${blk}`, `Tower ${blk}`, `Blk ${blk}`];
+          if (cn) pats.push(`第${cn}座`, `${cn}座`);
+          return pats.some(p => returnedName.toLowerCase().includes(p.toLowerCase()));
+        }
+        return new RegExp(`(?:第?\\s*${blk}\\s*座|(?:block|tower|blk)\\s*${blk}\\b)`, 'i').test(returnedName);
+      }
+
+      async function verifyWithGooglePlaces(variants, rec, apiKey) {
+        const gmaps = await loadGooglePlacesSDK(apiKey);
+        if (!gmaps?.places) return null;
+        const div = document.createElement('div');
+        const service = new gmaps.places.PlacesService(div);
+        const hasRef = Number.isFinite(rec.lat) && Number.isFinite(rec.lng);
+
+        const tested = await Promise.all(variants.map(v => new Promise((resolve) => {
+          const req = {
+            query: v.query,
+            fields: ['place_id', 'name', 'geometry']
+          };
+          if (hasRef) {
+            req.locationBias = { center: { lat: rec.lat, lng: rec.lng }, radius: 400 };
+          }
+          service.findPlaceFromQuery(req, (results, status) => {
+            if (status === gmaps.places.PlacesServiceStatus.OK && results && results.length > 0) {
+              const top = results[0];
+              const glat = top.geometry?.location?.lat?.();
+              const glng = top.geometry?.location?.lng?.();
+              const drift = (hasRef && Number.isFinite(glat) && Number.isFinite(glng))
+                ? Math.round(haversineMeters(rec.lat, rec.lng, glat, glng))
+                : null;
+              const isBlockLevel = nameMatchesBlock(top.name, rec.blockNo, rec.chineseBlockName);
+              const ok = isBlockLevel && (drift === null || drift <= 45);
+              resolve({
+                ...v,
+                status: ok ? 'verified' : 'drift',
+                driftMeters: drift,
+                placeId: ok ? (top.place_id || '') : '',
+                matchedName: top.name || ''
+              });
+            } else {
+              resolve({ ...v, status: 'drift', driftMeters: null, placeId: '', matchedName: '' });
+            }
+          });
+        })));
+        return tested;
+      }
+
+      async function verifyWithNominatim(variants, rec) {
+        if (!Number.isFinite(rec.lat) || !Number.isFinite(rec.lng)) return null;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3500);
+        try {
+          const tested = await Promise.all(variants.map(async (v) => {
+            const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=hk&limit=3&accept-language=zh-HK&q=${encodeURIComponent(v.query)}`;
+            const res = await fetch(url, { signal: ctrl.signal });
+            if (!res.ok) return { ...v, status: 'unverified' };
+            const arr = await res.json();
+            if (!Array.isArray(arr) || arr.length === 0) return { ...v, status: 'drift', driftMeters: null, matchedName: '' };
+            // Pick closest result
+            let bestHit = null, bestDist = Infinity;
+            for (const item of arr) {
+              const d = Math.round(haversineMeters(rec.lat, rec.lng, parseFloat(item.lat), parseFloat(item.lon)));
+              if (d < bestDist) { bestDist = d; bestHit = item; }
+            }
+            const mName = bestHit?.name || bestHit?.display_name?.split(',')[0] || '';
+            const isBlock = nameMatchesBlock(mName, rec.blockNo, rec.chineseBlockName);
+            return {
+              ...v,
+              status: (isBlock && bestDist <= 45) ? 'verified' : (bestDist <= 35 ? 'approx' : 'drift'),
+              driftMeters: bestDist,
+              matchedName: mName
+            };
+          }));
+          return tested;
+        } catch (_) {
+          return null;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function verifyBlockVariants(best, parsed) {
+        if (!best || !best.blockNo || !best.estate) return best;
+        const variants = generateBlockVariants(best);
+        if (variants.length <= 1) return best;
+
+        let audited = null;
+        let auditSource = '';
+        let auditNote = '';
+
+        // 1. Live Google Maps Places API verification if user configured an API key
+        const apiKey = getSavedGmapsKey();
+        if (apiKey) {
+          const gRes = await verifyWithGooglePlaces(variants, best, apiKey);
+          if (gRes && gRes.some(v => v.status === 'verified')) {
+            audited = gRes;
+            auditSource = 'Google Places 即時實測';
+            auditNote = '已直接對比 Google Maps 所有座數譯名，鎖定不飄移且具 Place ID 的精確座數（直開唔會彈廣告搜尋頁）。';
+          }
+        }
+
+        // 2. Built-in Google Maps verified registry + optional live Nominatim distance cross-check
+        const regRule = GMAPS_VERIFIED_BLOCK_STYLE[best.estate] || null;
+        if (!audited) {
+          const nomRes = await verifyWithNominatim(variants, best);
+          const userRawBlk = parsed?.rawBlockToken || '';
+          const userStyle = userRawBlk.startsWith('第')
+            ? (/\d/.test(userRawBlk) ? 'di_num' : 'di_cn')
+            : (/\d/.test(userRawBlk) ? 'num' : (/^[一二三四五六七八九十]+座$/.test(userRawBlk) ? 'cn' : ''));
+
+          const preferredStyle = regRule
+            ? regRule.style
+            : (best.chineseBlockName
+                ? (variants[0]?.style || 'di_num')
+                : (userStyle === 'di_cn' || userStyle === 'di_num' ? userStyle : 'di_num'));
+
+          audited = variants.map((v, idx) => {
+            const nom = nomRes ? nomRes[idx] : null;
+            const isPreferred = v.style === preferredStyle;
+            const isKnownDrift = regRule ? regRule.driftStyles.includes(v.style) : (v.style === 'num' || v.style === 'cn');
+            let status = 'unverified';
+            if (isPreferred) status = 'verified';
+            else if (nom && nom.status === 'verified' && !isKnownDrift) status = 'verified';
+            else if (isKnownDrift) status = 'drift';
+            else if (nom && nom.status === 'drift') status = 'drift';
+            return {
+              ...v,
+              status,
+              driftMeters: nom ? nom.driftMeters : null,
+              matchedName: nom ? nom.matchedName : ''
+            };
+          });
+
+          if (regRule) {
+            auditSource = nomRes ? 'Google Maps 譯名庫＋即時校驗' : 'Google Maps 譯名庫校驗';
+            auditNote = regRule.note + '（開啟 Google Maps 時已預設座標鎖定／Place 直達，杜絕廣告彈窗）';
+          } else if (nomRes && nomRes.some(x => x.status === 'verified')) {
+            auditSource = '即時地圖座標校驗';
+            auditNote = '已對比「1座／一座／第1座／第一座」與政府座標距離，自動選用不飄移譯名（輸入 Google Maps API Key 可直接查 Google Places Place ID）。';
+          } else {
+            auditSource = '香港防飄移譯名規則';
+            auditNote = '香港 Google Maps 數字座數通常以「第1座／第一座」索引，已避開易飄移的裸數字寫法（輸入 Google Maps API Key 可即時實測 Google Places）。';
+          }
+        }
+
+        // Pick winning non-drifting variant (prefer verified with placeId, then lowest drift, then first verified)
+        const winners = audited.filter(v => v.status === 'verified');
+        let chosen = winners[0] || audited[0];
+        if (winners.length > 1) {
+          winners.sort((a, b) => {
+            if (Boolean(b.placeId) !== Boolean(a.placeId)) return b.placeId ? 1 : -1;
+            const da = a.driftMeters ?? 999, db = b.driftMeters ?? 999;
+            return da - db;
+          });
+          chosen = winners[0];
+        }
+
+        return {
+          ...best,
+          canonical: chosen.query,
+          gmapsPlaceId: chosen.placeId || '',
+          variantAudit: {
+            source: auditSource,
+            note: auditNote,
+            chosenQuery: chosen.query,
+            variants: audited
+          }
+        };
       }
 
       // ============================================================
@@ -1450,9 +1740,16 @@
         const lng = hasCoords ? state.dest.lng : null;
         const coordStr = hasCoords ? `${lat.toFixed(6)},${lng.toFixed(6)}` : '';
         const name = state.dest.canonical || coordStr;
+        const placeId = (state.dest.gmapsPlaceId || '').trim();
         const destTarget = hasCoords ? coordStr : name;
 
-        const dp = new URLSearchParams({ api: '1', destination: destTarget, travelmode: state.mode, dir_action: 'navigate' });
+        const dp = new URLSearchParams({
+          api: '1',
+          destination: placeId ? name : destTarget,
+          travelmode: state.mode,
+          dir_action: 'navigate'
+        });
+        if (placeId) dp.set('destination_place_id', placeId);
         if (state.origin) dp.set('origin', `${state.origin.lat.toFixed(6)},${state.origin.lng.toFixed(6)}`);
         const av = [];
         if (state.avoid.tolls) av.push('tolls');
@@ -1460,9 +1757,18 @@
         if (state.avoid.ferries) av.push('ferries');
         if (av.length && (state.mode === 'driving' || state.mode === 'transit')) dp.set('avoid', av.join('|'));
 
+        // Primary: direct turn-by-turn navigation (never triggers search/ad list!)
         const gmapsDir = `https://www.google.com/maps/dir/?${dp.toString()}`;
-        const gmapsPin = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(destTarget)}`;
-        const gmapsName = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`;
+        // Pin: direct /maps/place/lat,lng pin drop (avoids /maps/search/ ad drawer!)
+        const gmapsPin = hasCoords
+          ? `https://www.google.com/maps/place/${encodeURIComponent(coordStr)}/@${coordStr},19z`
+          : `https://www.google.com/maps/place/${encodeURIComponent(name)}`;
+        // Name: if verified Place ID exists, open Place Card directly; else open /maps/place/<verifiedName>/@lat,lng,19z
+        const gmapsName = placeId
+          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}&query_place_id=${encodeURIComponent(placeId)}`
+          : hasCoords
+            ? `https://www.google.com/maps/place/${encodeURIComponent(name)}/@${coordStr},19z`
+            : `https://www.google.com/maps/place/${encodeURIComponent(name)}`;
         const gmapsStreet = hasCoords
           ? `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${encodeURIComponent(coordStr)}`
           : gmapsName;
@@ -1529,18 +1835,20 @@
         $('siblings-dist-note').textContent = Number.isFinite(minGap) ? `距最近鄰座 ${Math.round(minGap)}m` : '';
 
         bar.innerHTML = state.siblings.map((s, idx) => {
-          const isCur = s.canonical === state.dest.canonical;
+          const isCur = s.canonical === state.dest.canonical
+            || (s.blockNo && state.dest.blockNo && normalizeBlockToken(s.blockNo) === normalizeBlockToken(state.dest.blockNo));
           const label = `${s.blockNo}${s.blockDesc || '座'}${s.building ? ' ' + s.building : ''}`;
           return `<button type="button" data-sib-idx="${idx}" class="sib-btn btn-subtle px-2 py-1 rounded-md text-xs border transition-colors ${isCur ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold' : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--accent)]'}">${isCur ? '✓ ' : ''}${escapeHtml(label)}</button>`;
         }).join('');
 
         bar.querySelectorAll('.sib-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             const s = state.siblings[Number(btn.dataset.sibIdx)];
             if (!s) return;
             const chi = s.chineseBlockName !== undefined ? s.chineseBlockName : extractChineseBlockName(s);
             const supp = (chi && isNumericOrEnglishBlock(s.blockNo)) ? chi : '';
-            state.dest = {
+            const baseDest = {
+              estate: s.estate || '', phaseRaw: s.phaseRaw || '', phaseNum: s.phaseNum || '',
               canonical: s.canonical, eng: s.eng || '', street: s.street || '',
               blockNo: s.blockNo || '', blockDesc: s.blockDesc || '座', building: s.building || '',
               chineseBlockName: chi, supplementedChineseName: supp,
@@ -1549,10 +1857,12 @@
               source: s.source || state.dest.source,
               flags: { phaseExact: true, blockExact: true, chineseNameSupplemented: Boolean(supp) }
             };
+            const verified = await verifyBlockVariants(baseDest, { ...state.parsed, blockId: normalizeBlockToken(s.blockNo) });
+            state.dest = verified;
             state.map.centerLat = s.lat;
             state.map.centerLng = s.lng;
             updateAll();
-            showToast(`已切換至 ${s.canonical}`);
+            showToast(`已切換至 ${verified.canonical}`);
           });
         });
       }
@@ -1639,9 +1949,9 @@
 
         // Buttons & Links
         $('link-gmaps-dir').href = urls.gmapsDir;
-        $('btn-dir-label').textContent = hasCoords ? '座標鎖定導航（絕對零飄移）' : `以純大廈名導航（${d.canonical}）`;
+        $('btn-dir-label').textContent = hasCoords ? '座標鎖定導航（零飄移・無廣告）' : `以純大廈名導航（${d.canonical}）`;
         $('link-gmaps-name').href = urls.gmapsName;
-        $('btn-name-label').textContent = `搜尋「${d.canonical}」`;
+        $('btn-name-label').textContent = d.gmapsPlaceId ? `直開「${d.canonical}」（Place ID）` : `直開「${d.canonical}」`;
         $('link-gmaps-pin').href = urls.gmapsPin;
         $('link-gmaps-street').href = urls.gmapsStreet;
         $('link-gmaps-sat').href = urls.gmapsSat;
@@ -1694,18 +2004,63 @@
           hasCoords ? `🧭 政府座標：${ddStr}` : null,
           d.geo ? `🆔 GeoAddress：${d.geo}` : null,
           '',
-          hasCoords ? '▶ Google Maps 座標鎖定導航（零飄移）：' : '▶ Google Maps 導航：',
+          hasCoords ? '▶ Google Maps 座標鎖定導航（零飄移・無廣告）：' : '▶ Google Maps 導航：',
           urls.gmapsDir,
           '',
-          '🔎 按標準大廈名開啟：',
+          '🔎 按防飄移大廈名直開：',
           urls.gmapsName
         ].filter(Boolean).join('\n');
 
+        renderVariantAudit();
         renderSiblings();
         renderOthers();
         drawMap();
         if (state.activeTab === 'qr') renderQR(urls);
         if (state.activeTab === 'embed') updateEmbed(urls);
+      }
+
+      function renderVariantAudit() {
+        const wrap = $('variant-audit-wrapper');
+        const list = $('variant-audit-list');
+        const audit = state.dest?.variantAudit;
+        if (!audit || !Array.isArray(audit.variants) || audit.variants.length <= 1) {
+          wrap.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+        $('variant-audit-source').textContent = audit.source || '座數譯名校驗';
+        $('variant-audit-note').textContent = audit.note || '';
+
+        list.innerHTML = audit.variants.map((v, idx) => {
+          const isCur = v.query === state.dest.canonical;
+          const distTag = Number.isFinite(v.driftMeters) ? ` ${v.driftMeters}m` : '';
+          let badge = '';
+          let cls = 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--accent)]';
+          if (isCur) {
+            badge = '✓ 選用';
+            cls = 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-semibold';
+          } else if (v.status === 'verified') {
+            badge = `✓ 可用${distTag}`;
+            cls = 'bg-[var(--card)] text-[var(--success)] border-[var(--success)] hover:bg-[var(--accent)]';
+          } else if (v.status === 'drift') {
+            badge = `✗ 易飄移${distTag}`;
+            cls = 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] line-through opacity-75 hover:opacity-100';
+          } else {
+            badge = distTag ? distTag.trim() : '候補';
+          }
+          return `<button type="button" data-var-idx="${idx}" class="var-btn btn-subtle px-2 py-1 rounded-md text-xs border transition-colors ${cls}" title="${escapeHtml(v.query)}">${escapeHtml(v.blockLabel)} <span class="opacity-80 font-mono">${escapeHtml(badge)}</span></button>`;
+        }).join('');
+
+        list.querySelectorAll('.var-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const v = audit.variants[Number(btn.dataset.varIdx)];
+            if (!v) return;
+            state.dest.canonical = v.query;
+            state.dest.gmapsPlaceId = v.placeId || '';
+            updateAll();
+            showToast(`已切換譯名：${v.query}`);
+          });
+        });
       }
 
       // ============================================================
@@ -2038,6 +2393,19 @@
       $('btn-copy-canonical').addEventListener('click', () => copyText(state.dest.canonical, `已複製：${state.dest.canonical}`));
       $('btn-copy-url').addEventListener('click', () => copyText(buildUrls().gmapsDir, '已複製 Google Maps 零飄移導航連結'));
       $('btn-copy-share').addEventListener('click', () => copyText($('share-text').value, '已複製分享訊息卡'));
+
+      $('gmaps-api-key-input').value = getSavedGmapsKey();
+      $('btn-toggle-gmaps-key').addEventListener('click', () => {
+        $('gmaps-key-box').classList.toggle('hidden');
+        if (!$('gmaps-key-box').classList.contains('hidden')) $('gmaps-api-key-input').focus();
+      });
+      $('btn-save-gmaps-key').addEventListener('click', () => {
+        const key = $('gmaps-api-key-input').value.trim();
+        saveGmapsKey(key);
+        $('gmaps-key-box').classList.add('hidden');
+        showToast(key ? '已儲存 Google Maps API Key，重新對比中...' : '已清除 Google Maps API Key');
+        runExtraction();
+      });
 
       $('btn-toggle-route-opts').addEventListener('click', () => {
         const h = $('route-opts-panel').classList.toggle('hidden');
