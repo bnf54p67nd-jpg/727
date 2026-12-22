@@ -96,19 +96,39 @@
               <button id="btn-close-ai-config" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)]">收合 ✕</button>
             </div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">
-              流程：<strong>① Gemini AI</strong> 識別任意香港中英文地址與門牌街號 → <strong>② 政府 ALS</strong> 核實基準座標 → <strong>③ Google Maps Places 實測</strong>檢查能否精準導航及會否彈廣告 → 若大廈名不通過，<strong>④ 自動改用門牌街號（如樂楓徑6號）</strong>。金鑰僅存於本機瀏覽器。
+              流程：<strong>① AI</strong> 識別任意香港中英文地址與門牌街號 → <strong>② 政府 ALS</strong> 核實基準座標 → <strong>③ Google Maps Places 實測</strong>檢查能否精準導航及會否彈廣告 → 若大廈名不通過，<strong>④ 自動改用門牌街號（如樂楓徑6號）</strong>。香港免 VPN 推薦用 <strong>Vertex AI Express</strong> 或 <strong>DeepSeek</strong>。
             </p>
             <div class="space-y-2">
               <div class="space-y-1">
-                <label for="gemini-api-key-input" class="text-[var(--muted-foreground)] block">Gemini API Key（AI 地址識別・可於 Google AI Studio 免費取得）</label>
-                <input id="gemini-api-key-input" type="password" placeholder="AIza..." class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
+                <label for="ai-provider-select" class="text-[var(--muted-foreground)] block">AI 服務商（香港直連免 VPN 推薦前 3 項）</label>
+                <select id="ai-provider-select" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+                  <option value="vertex_express">Google Cloud Vertex AI Express（香港免 VPN・Gemini 免費試用）</option>
+                  <option value="deepseek">DeepSeek（香港免 VPN・繁中香港地址極準）</option>
+                  <option value="qwen_intl">阿里雲 Qwen 通義千問國際版（香港免 VPN）</option>
+                  <option value="gemini_studio">Google AI Studio（需海外 IP／VPN）</option>
+                  <option value="custom_openai">自訂 OpenAI 相容端點（中轉站／OpenRouter）</option>
+                </select>
               </div>
               <div class="space-y-1">
-                <label for="gmaps-api-key-input" class="text-[var(--muted-foreground)] block">Google Maps API Key（即時實測 Google Maps 導航／Place ID／防廣告）</label>
+                <label id="ai-key-label" for="gemini-api-key-input" class="text-[var(--muted-foreground)] block">AI API Key（Vertex AI Express Key，香港免 VPN 可用）</label>
+                <input id="gemini-api-key-input" type="password" placeholder="貼上 AI API Key..." class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
+              </div>
+              <div id="ai-custom-row" class="hidden space-y-2">
+                <div class="space-y-1">
+                  <label for="ai-custom-url-input" class="text-[var(--muted-foreground)] block">自訂 API Endpoint（OpenAI `/chat/completions` 格式）</label>
+                  <input id="ai-custom-url-input" type="text" placeholder="https://openrouter.ai/api/v1/chat/completions" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
+                </div>
+                <div class="space-y-1">
+                  <label for="ai-custom-model-input" class="text-[var(--muted-foreground)] block">自訂模型名稱</label>
+                  <input id="ai-custom-model-input" type="text" placeholder="例：google/gemini-2.5-flash 或 deepseek-chat" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
+                </div>
+              </div>
+              <div class="space-y-1">
+                <label for="gmaps-api-key-input" class="text-[var(--muted-foreground)] block">Google Maps API Key（可選・即時實測 Google Maps 防飄移／防廣告）</label>
                 <input id="gmaps-api-key-input" type="password" placeholder="AIza..." class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
               </div>
               <div class="flex items-center justify-between gap-2 pt-0.5">
-                <label class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]">
+                <label id="ai-model-select-wrap" class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]">
                   <span>模型：</span>
                   <select id="gemini-model-select" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none">
                     <option value="gemini-2.5-flash">gemini-2.5-flash（快速）</option>
@@ -766,6 +786,19 @@
         ['mei foo sun chuen', '美孚新邨'], ['whampoa garden', '黃埔花園'],
         ['laguna city', '麗港城'], ['metro city', '新都城'], ['lohas park', '日出康城'],
         ['yoho town', 'YOHO Town'], ['kingswood villas', '嘉湖山莊'],
+        // Pak Shek Kok (白石角) & Ma On Shan / Sha Tin New Estates
+        ['centra horizon', '海日灣II'], ['the horizon', '海日灣'],
+        ['st. martin', '雲滙'], ['st martin', '雲滙'],
+        ['the graces - providence bay', '海鑽・天賦海灣'], ['the graces', '海鑽・天賦海灣'],
+        ['providence peak', '溋玥・天賦海灣'], ['providence bay', '天賦海灣'],
+        ['mayfair by the sea 8', '逸瓏灣8'], ['mayfair by the sea ii', '逸瓏灣II'],
+        ['mayfair by the sea i', '逸瓏灣I'], ['mayfair by the sea', '逸瓏灣'],
+        ['solaria', '嘉熙'], ['ontolo', '朗濤'],
+        ['silicon hill', 'Silicon Hill'], ['university hill', 'University Hill'],
+        ['double cove', '迎海'], ['lake silver', '銀湖・天峰'], ['the pavilia farm', '柏傲莊'],
+        // Kau To Shan (九肚山) Estates
+        ['mount regalia', '富豪山峯'], ['el futuro', '名日・九肚山'], ['kau to highland', '玖瓏山'],
+        ['la vetta', '澐灃'], ['the cavaridge', '澐瀚'], ['le cap', '尚珩'], ['the crest', '駿嶺薈'],
         // Common Schools, Hospitals & Public Estates
         ['shatin pui ying college', '沙田培英中學'], ['sha tin pui ying college', '沙田培英中學'],
         ['shatin government secondary school', '沙田官立中學'], ['sha tin government secondary school', '沙田官立中學'],
@@ -976,7 +1009,35 @@
         };
       }
 
-      function translateEnglishAddress(cleaned, blockId, phaseNum) {
+      function expandEnglishAbbreviations(str) {
+        if (!/[A-Za-z]{2,}/.test(str)) return str;
+        if (/^https?:\/\//i.test(str) || /geo:/i.test(str)) return str;
+        return String(str)
+          .replace(/\bTWR\.?(?=\s|\d|,|$)/gi, 'Tower')
+          .replace(/\bCRT\.?(?=\s+[A-Za-z0-9]|\s|,|$)/gi, 'Court')
+          .replace(/\bBLK\.?(?=\s|\d|[A-Za-z]\b|,|$)/gi, 'Block')
+          .replace(/\bPH\.?(?=\s*(?:\d|I|II|III|IV|V)\b)/gi, 'Phase')
+          .replace(/\bHSE\.?(?=\s|\d|,|$)/gi, 'House')
+          .replace(/\bBLDG\.?(?=\s|,|$)/gi, 'Building')
+          .replace(/\bGDNS\.?(?=\s|,|$)/gi, 'Gardens')
+          .replace(/\bGDN\.?(?=\s|,|$)/gi, 'Garden')
+          .replace(/\bEST\.?(?=\s|,|$)/gi, 'Estate')
+          .replace(/\bCTR\.?(?=\s|,|$)/gi, 'Centre')
+          .replace(/\bPLZ\.?(?=\s|,|$)/gi, 'Plaza')
+          .replace(/\bMNSN\.?(?=\s|,|$)/gi, 'Mansion')
+          .replace(/\bIND\.?(?=\s|,|$)/gi, 'Industrial')
+          .replace(/\bCOMM\.?(?=\s|,|$)/gi, 'Commercial')
+          .replace(/\b(?:VLG|VIL)\.?(?=\s|,|$)/gi, 'Village');
+      }
+
+      function extractSubZone(str) {
+        // Match double-layer sub-zone like "Court B", "Court A", "Court 1" (NOT HOS estate suffix like "Choi Wo Court")
+        const m = String(str || '').match(/\b(?:court|crt)\.?\s+([A-Za-z]|\d{1,2})\b/i);
+        if (m) return `Court ${m[1].toUpperCase()}`;
+        return '';
+      }
+
+      function translateEnglishAddress(cleaned, blockId, phaseNum, subZone = '') {
         let text = String(cleaned || '').trim();
         let translatedEstate = '';
         let translatedFromEn = false;
@@ -1006,10 +1067,11 @@
               isVillage: true
             };
           }
-          // Rebuild clean Chinese: Estate + Phase + Block
+          // Rebuild clean Chinese: Estate + optional Court subZone + Phase + Block
+          const sz = subZone ? ` ${subZone} ` : '';
           const ph = phaseNum ? formatPhaseNice(`${phaseNum}期`) : '';
           const blk = blockId ? `${blockId}座` : '';
-          const rebuilt = `${translatedEstate}${ph}${blk}`;
+          const rebuilt = `${translatedEstate}${sz}${ph}${blk}`.replace(/\s+/g, ' ').trim();
           return {
             cleaned: rebuilt,
             estateGuess: translatedEstate,
@@ -1138,7 +1200,7 @@
           return str;
         }
         // Protect common abbreviations (No., Rm., St., Rd., Ave., Dr., Blk., Bldg., Flat., Unit., N.T., H.K., Kln.)
-        const abbrRe = /\b(no|rm|st|rd|ave|dr|ln|pl|sq|blk|bldg|flat|unit|apt|fl|n\.t|h\.k|kln)\./gi;
+        const abbrRe = /\b(no|rm|st|rd|ave|dr|ln|pl|sq|blk|bldg|twr|crt|ph|hse|gdn|gdns|est|ctr|plz|flat|unit|apt|fl|n\.t|h\.k|kln)\./gi;
         const marks = [];
         let s = String(str).replace(abbrRe, (m) => {
           const idx = marks.length;
@@ -1191,7 +1253,7 @@
 
       function parseHKAddress(raw) {
         const original = raw.trim();
-        let cleaned = normalizeAddressDelimiters(toHalfWidth(original));
+        let cleaned = expandEnglishAbbreviations(normalizeAddressDelimiters(toHalfWidth(original)));
         const strippedFloorUnits = [];
 
         const stripPatterns = [
@@ -1204,6 +1266,8 @@
           /(?:,?\s*)(?:地下|天台|閣樓)\s*(?:[0-9A-Za-z\-]+\s*(?:室|號室|單位|號舖|舖|號))?/g,
           // Trailing unit e.g. "3室", "12A單位", "302室"
           /(?:,?\s*)(?:[0-9A-Za-z\-]+)\s*(?:室|號室|單位|號舖|舖)\s*$/g,
+          // Shorthand floor+unit after block/tower/棟 e.g. "3棟 6B", "第3座 12A", "Tower 2 15C"
+          /(?<=(?:座|棟|幢|\b(?:block|blk|tower|twr)\s*[0-9A-Za-z]+)\s*,?\s*)\b\d{1,2}[A-Za-z]\b(?=\s*(?:[,，]|$))/gi,
           // Trailing floor shortcut e.g. "12樓"
           /(?:,?\s*)(?:高層|低層|中層)\s*$/g
         ];
@@ -1243,7 +1307,8 @@
           if (!strippedRegions.includes(r)) strippedRegions.push(r);
         }
 
-        // 5. Extract phase & block before English->Chinese translation
+        // 5. Extract subZone (e.g. Court B), phase & block before English->Chinese translation
+        const subZone = extractSubZone(cleaned);
         let phaseNum = extractPhaseNum(cleaned);
         let blockId = extractBlockId(cleaned);
         const rawBlockMatch = cleaned.match(/第?\s*(?:\d{1,2}[A-Za-z]?|[A-Za-z]\d?|[一二三四五六七八九十]{1,3})\s*(?:座|棟|幢)/)
@@ -1251,7 +1316,7 @@
         const rawBlockToken = rawBlockMatch ? rawBlockMatch[0].replace(/\s+/g, '') : '';
 
         // 6. Translate English building/estate/institution/village names to official Chinese
-        const tr = translateEnglishAddress(cleaned, blockId, phaseNum);
+        const tr = translateEnglishAddress(cleaned, blockId, phaseNum, subZone);
         cleaned = tr.cleaned;
         let estateGuess = tr.estateGuess;
         let isVillage = tr.isVillage;
@@ -1276,9 +1341,13 @@
           phaseNum = '';
         }
 
-        // If Chinese estateGuess not yet set, derive it by stripping phase & block from cleaned
-        if (!estateGuess && cleaned && !/[A-Za-z]{3,}/.test(cleaned)) {
-          estateGuess = stripBlockToken(cleaned).replace(/第?\s*(?:\d{1,2}|[一二三四五六七八九十]+|XII|XI|VIII|VII|VI|IV|IX|III|II|I|V|X)\s*期/gi, '').trim();
+        // If Chinese estateGuess not yet set, derive it by stripping subZone, phase & block from cleaned
+        if (!estateGuess && cleaned && !/[A-Za-z]{3,}/.test(cleaned.replace(/\bcourt\s+[A-Za-z0-9]+\b/gi, ''))) {
+          estateGuess = stripBlockToken(cleaned)
+            .replace(/\bcourt\s+[A-Za-z0-9]+\b/gi, ' ')
+            .replace(/第?\s*(?:\d{1,2}|[一二三四五六七八九十]+|XII|XI|VIII|VII|VI|IV|IX|III|II|I|V|X)\s*期/gi, '')
+            .replace(/\s+/g, ' ')
+            .trim();
         }
 
         const strippedParts = [...strippedRegions, ...strippedStreets, ...strippedContextEstates, ...strippedGenericLabels, ...strippedFloorUnits];
@@ -1291,6 +1360,7 @@
           cleaned: cleaned || original,
           coreQuery,
           estateGuess,
+          subZone,
           strippedParts,
           strippedRegions,
           strippedStreets,
@@ -1726,12 +1796,87 @@
       const GMAPS_KEY_STORAGE = 'hk_antidrift_gmaps_api_key_v1';
       const GEMINI_KEY_STORAGE = 'hk_antidrift_gemini_api_key_v1';
       const GEMINI_MODEL_STORAGE = 'hk_antidrift_gemini_model_v1';
+      const AI_PROVIDER_STORAGE = 'hk_antidrift_ai_provider_v1';
+      const AI_CUSTOM_URL_STORAGE = 'hk_antidrift_ai_custom_url_v1';
+
+      const AI_PROVIDERS = {
+        vertex_express: {
+          name: 'Vertex AI Express',
+          kind: 'gemini',
+          keyLabel: 'Vertex AI Express API Key（香港免 VPN 直連 Gemini，免費試用 90 日）',
+          placeholder: 'AQ.Ab8RN6... 或 AIza...',
+          models: [
+            { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash（快速・推薦）' },
+            { id: 'gemini-2.5-pro', label: 'gemini-2.5-pro（精準）' }
+          ],
+          buildUrl: (model, key) => `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`
+        },
+        deepseek: {
+          name: 'DeepSeek',
+          kind: 'openai',
+          keyLabel: 'DeepSeek API Key（香港免 VPN・platform.deepseek.com）',
+          placeholder: 'sk-...',
+          endpoint: 'https://api.deepseek.com/chat/completions',
+          models: [
+            { id: 'deepseek-chat', label: 'deepseek-chat（快速・推薦）' },
+            { id: 'deepseek-reasoner', label: 'deepseek-reasoner（深度推理）' }
+          ]
+        },
+        qwen_intl: {
+          name: '阿里雲 Qwen',
+          kind: 'openai',
+          keyLabel: '阿里雲 Model Studio API Key（香港免 VPN・國際版）',
+          placeholder: 'sk-...',
+          endpoint: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions',
+          models: [
+            { id: 'qwen-plus', label: 'qwen-plus（平衡・推薦）' },
+            { id: 'qwen-turbo', label: 'qwen-turbo（極速）' },
+            { id: 'qwen-max', label: 'qwen-max（精準）' }
+          ]
+        },
+        gemini_studio: {
+          name: 'Google AI Studio',
+          kind: 'gemini',
+          keyLabel: 'Google AI Studio API Key（香港需開 VPN 先用到）',
+          placeholder: 'AIza...',
+          models: [
+            { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash（快速）' },
+            { id: 'gemini-2.5-pro', label: 'gemini-2.5-pro（精準）' }
+          ],
+          buildUrl: (model, key) => `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`
+        },
+        custom_openai: {
+          name: '自訂 OpenAI 相容',
+          kind: 'openai',
+          keyLabel: '自訂 API Key（如 OpenRouter 或自建中轉站）',
+          placeholder: 'sk-...',
+          endpoint: '',
+          models: []
+        }
+      };
+
       function getSavedGmapsKey() { try { return (localStorage.getItem(GMAPS_KEY_STORAGE) || '').trim(); } catch (_) { return ''; } }
       function saveGmapsKey(k) { try { if (k) localStorage.setItem(GMAPS_KEY_STORAGE, k); else localStorage.removeItem(GMAPS_KEY_STORAGE); } catch (_) {} }
       function getSavedGeminiKey() { try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim(); } catch (_) { return ''; } }
       function saveGeminiKey(k) { try { if (k) localStorage.setItem(GEMINI_KEY_STORAGE, k); else localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (_) {} }
-      function getSavedGeminiModel() { try { return (localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-2.5-flash').trim(); } catch (_) { return 'gemini-2.5-flash'; } }
+      function getSavedAiProvider() {
+        try {
+          const p = (localStorage.getItem(AI_PROVIDER_STORAGE) || 'vertex_express').trim();
+          return AI_PROVIDERS[p] ? p : 'vertex_express';
+        } catch (_) { return 'vertex_express'; }
+      }
+      function saveAiProvider(p) { try { if (p && AI_PROVIDERS[p]) localStorage.setItem(AI_PROVIDER_STORAGE, p); } catch (_) {} }
+      function getSavedGeminiModel() {
+        try {
+          const m = (localStorage.getItem(GEMINI_MODEL_STORAGE) || '').trim();
+          if (m) return m;
+          const prov = AI_PROVIDERS[getSavedAiProvider()];
+          return prov?.models?.[0]?.id || 'gemini-2.5-flash';
+        } catch (_) { return 'gemini-2.5-flash'; }
+      }
       function saveGeminiModel(m) { try { if (m) localStorage.setItem(GEMINI_MODEL_STORAGE, m); } catch (_) {} }
+      function getSavedCustomAiUrl() { try { return (localStorage.getItem(AI_CUSTOM_URL_STORAGE) || '').trim(); } catch (_) { return ''; } }
+      function saveCustomAiUrl(u) { try { if (u) localStorage.setItem(AI_CUSTOM_URL_STORAGE, u); else localStorage.removeItem(AI_CUSTOM_URL_STORAGE); } catch (_) {} }
 
       const AI_SYSTEM_PROMPT = `你是香港派送與 Google Maps 防飄移地址專家。請把用戶輸入的原始香港地址（中文、英文、混合、錯別字、簡寫均可）解析為最精準、在 Google Maps 香港可以直接導航且不會彈出廣告或飄移的繁體中文候選清單。
 
@@ -1762,49 +1907,88 @@
   "reason": "一句繁體中文說明為何這樣提取"
 }`;
 
+      function parseAIJsonPayload(rawText, modelLabel) {
+        if (!rawText) return null;
+        const jsonText = rawText.replace(/^```json\s*|\s*```$/g, '').trim();
+        const parsedAI = JSON.parse(jsonText);
+        if (!parsedAI || typeof parsedAI.primaryName !== 'string' || !parsedAI.primaryName.trim()) return null;
+        return {
+          primaryName: parsedAI.primaryName.trim(),
+          estateName: String(parsedAI.estateName || '').trim(),
+          phase: String(parsedAI.phase || '').trim(),
+          blockNo: normalizeBlockToken(parsedAI.blockNo || ''),
+          chineseBlockName: String(parsedAI.chineseBlockName || '').trim(),
+          streetFallback: String(parsedAI.streetFallback || '').trim(),
+          floorUnitNote: String(parsedAI.floorUnitNote || '').trim(),
+          addressType: String(parsedAI.addressType || '').trim(),
+          candidates: Array.isArray(parsedAI.candidates) ? parsedAI.candidates.filter(c => c && c.query).slice(0, 6) : [],
+          reason: String(parsedAI.reason || '').trim(),
+          model: modelLabel
+        };
+      }
+
       async function analyzeAddressWithAI(rawInput, localParsed, apiKey) {
         if (!apiKey) return null;
-        const model = getSavedGeminiModel() || 'gemini-2.5-flash';
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const provKey = getSavedAiProvider();
+        const prov = AI_PROVIDERS[provKey] || AI_PROVIDERS.vertex_express;
+        const model = getSavedGeminiModel() || prov.models?.[0]?.id || 'gemini-2.5-flash';
+        const userMsg = `原始香港地址：${rawInput}\n本機初步提取參考：${localParsed.cleaned}${localParsed.streetFallback ? `\n偵測到門牌街名：${localParsed.streetFallback}` : ''}`;
+
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 8500);
+        const timer = setTimeout(() => ctrl.abort(), 9500);
         try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: ctrl.signal,
-            body: JSON.stringify({
+          if (prov.kind === 'gemini') {
+            const payload = JSON.stringify({
               systemInstruction: { parts: [{ text: AI_SYSTEM_PROMPT }] },
-              contents: [{
-                role: 'user',
-                parts: [{ text: `原始香港地址：${rawInput}\n本機初步提取參考：${localParsed.cleaned}${localParsed.streetFallback ? `\n偵測到門牌街名：${localParsed.streetFallback}` : ''}` }]
-              }],
-              generationConfig: {
+              contents: [{ role: 'user', parts: [{ text: userMsg }] }],
+              generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+            });
+            const primaryUrl = prov.buildUrl(model, apiKey);
+            let res = await fetch(primaryUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: ctrl.signal,
+              body: payload
+            });
+            // Auto-fallback between Vertex Express & AI Studio if user pasted the other Google key
+            if (!res.ok) {
+              const altProv = provKey === 'vertex_express' ? AI_PROVIDERS.gemini_studio : AI_PROVIDERS.vertex_express;
+              res = await fetch(altProv.buildUrl(model, apiKey), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                signal: ctrl.signal,
+                body: payload
+              });
+            }
+            if (!res.ok) return null;
+            const data = await res.json();
+            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            return parseAIJsonPayload(txt, `${prov.name} / ${model}`);
+          } else {
+            const endpoint = provKey === 'custom_openai' ? getSavedCustomAiUrl() : prov.endpoint;
+            if (!endpoint) return null;
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${apiKey}`
+              },
+              signal: ctrl.signal,
+              body: JSON.stringify({
+                model,
                 temperature: 0.1,
-                responseMimeType: 'application/json'
-              }
-            })
-          });
-          if (!res.ok) return null;
-          const data = await res.json();
-          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          if (!txt) return null;
-          const jsonText = txt.replace(/^```json\s*|\s*```$/g, '').trim();
-          const parsedAI = JSON.parse(jsonText);
-          if (!parsedAI || typeof parsedAI.primaryName !== 'string' || !parsedAI.primaryName.trim()) return null;
-          return {
-            primaryName: parsedAI.primaryName.trim(),
-            estateName: String(parsedAI.estateName || '').trim(),
-            phase: String(parsedAI.phase || '').trim(),
-            blockNo: normalizeBlockToken(parsedAI.blockNo || ''),
-            chineseBlockName: String(parsedAI.chineseBlockName || '').trim(),
-            streetFallback: String(parsedAI.streetFallback || '').trim(),
-            floorUnitNote: String(parsedAI.floorUnitNote || '').trim(),
-            addressType: String(parsedAI.addressType || '').trim(),
-            candidates: Array.isArray(parsedAI.candidates) ? parsedAI.candidates.filter(c => c && c.query).slice(0, 6) : [],
-            reason: String(parsedAI.reason || '').trim(),
-            model
-          };
+                response_format: { type: 'json_object' },
+                messages: [
+                  { role: 'system', content: AI_SYSTEM_PROMPT },
+                  { role: 'user', content: userMsg }
+                ]
+              })
+            });
+            if (!res.ok) return null;
+            const data = await res.json();
+            const txt = data?.choices?.[0]?.message?.content || '';
+            return parseAIJsonPayload(txt, `${prov.name} / ${model}`);
+          }
         } catch (_) {
           return null;
         } finally {
@@ -1856,6 +2040,8 @@
         '牽晴間': { style: 'di_num', driftStyles: ['num', 'cn'], note: 'Google Maps 以「第5座」格式索引' },
         '銀禧花園': { style: 'di_num', driftStyles: ['num', 'cn'], note: 'Google Maps 以「第3座」格式索引' },
         '御龍山': { style: 'di_num', driftStyles: ['num', 'cn'], note: 'Google Maps 以「第9座」格式索引' },
+        '海日灣': { style: 'di_num', driftStyles: ['cn'], note: '已保留雙層 Court＋座數結構；如 Google Maps 搜尋單座飄移，亦可點「海日灣（屋苑主入口）」直達' },
+        '富豪山峯': { style: 'no_block', driftStyles: ['num', 'di_num', 'cn', 'di_cn'], note: 'Google Maps 僅索引「富豪山峯」屋苑主入口（九肚山麗坪路23號），加座數會搵唔到或飄移，已自動改用「富豪山峯」' },
         '金獅花園': { style: 'letter_chi', driftStyles: [], note: '帶中文座名（如 D座金寧閣）可直達大廈卡片不飄移' },
         '德福花園': { style: 'letter', driftStyles: [], note: '英文座數直接鎖定座數位置' },
         // Commercial / Industrial complexes where adding Block A/B pops up Google Maps Ads
@@ -1884,19 +2070,21 @@
 
       function generateBlockVariants(rec, parsed) {
         const est = (rec.estate || '').trim();
+        const subZone = (rec.subZone || parsed?.subZone || '').trim();
         const ph = formatPhaseNice(rec.phaseRaw || '');
         const blkRaw = normalizeBlockToken(rec.blockNo);
         const desc = (rec.blockDesc || '座').trim() || '座';
         const chiName = rec.chineseBlockName !== undefined ? rec.chineseBlockName : extractChineseBlockName(rec);
         const rawBld = (rec.building || '').trim();
         const suffix = chiName || (rawBld && rawBld !== (blkRaw + desc) ? rawBld : '');
-        const base = `${est}${ph}`;
+        const base = `${est}${subZone ? ' ' + subZone : ''}${ph}`.replace(/\s+/g, ' ').trim();
         const streetFb = (parsed?.streetFallback || rec.streetShort || '').trim();
         const ai = parsed?.aiAnalysis || null;
 
         const variants = [];
         const pushVar = (style, blockLabel, customQuery, kind = 'building') => {
-          const query = (customQuery || `${base}${blockLabel}${suffix}`).trim();
+          const sep = (base && /[A-Za-z0-9]$/.test(base) && !/^\s/.test(blockLabel)) ? ' ' : '';
+          const query = (customQuery || `${base}${sep}${blockLabel}${suffix}`).trim();
           if (!query || variants.some(v => v.query === query)) return;
           variants.push({ style, blockLabel: blockLabel || query, query, kind, status: 'pending', driftMeters: null, placeId: '', matchedName: '', lat: null, lng: null, rejectReason: '' });
         };
@@ -1935,6 +2123,9 @@
           } else if (/^[A-Z]\d?$/.test(blkRaw)) {
             pushVar(chiName ? 'letter_chi' : 'letter', `${blkRaw}${desc}`, null, 'block');
             pushVar('di_letter', `第${blkRaw}${desc}`, null, 'block');
+          }
+          if (subZone && est) {
+            pushVar('estate_main', `${est}（屋苑主入口）`, est, 'building');
           }
           // Include no-block building fallback for Google Maps live ad-check if not already added
           if (getSavedGmapsKey() && !variants.some(v => v.query === base)) {
@@ -3079,6 +3270,7 @@
           const ai = result.aiResult || null;
           let fallbackDest = {
             estate: result.parsed.estateGuess || ai?.estateName || '',
+            subZone: result.parsed.subZone || '',
             phaseRaw: result.parsed.phaseNum ? `${result.parsed.phaseNum}期` : (ai?.phase || ''),
             phaseNum: result.parsed.phaseNum || '',
             blockNo: result.parsed.blockId || ai?.blockNo || '',
@@ -3189,19 +3381,38 @@
       $('btn-copy-share').addEventListener('click', () => copyText($('share-text').value, '已複製分享訊息卡'));
 
       // AI + Google Maps Live Verification Config Panel
+      function syncAiProviderUI(provKey, savedModel) {
+        const prov = AI_PROVIDERS[provKey] || AI_PROVIDERS.vertex_express;
+        $('ai-key-label').textContent = prov.keyLabel;
+        $('gemini-api-key-input').placeholder = prov.placeholder || '貼上 API Key...';
+        const isCustom = provKey === 'custom_openai';
+        $('ai-custom-row').classList.toggle('hidden', !isCustom);
+        $('ai-model-select-wrap').classList.toggle('hidden', isCustom);
+        if (isCustom) {
+          $('ai-custom-url-input').value = getSavedCustomAiUrl();
+          $('ai-custom-model-input').value = savedModel || getSavedGeminiModel() || '';
+        } else {
+          $('gemini-model-select').innerHTML = prov.models.map(m =>
+            `<option value="${escapeHtml(m.id)}">${escapeHtml(m.label)}</option>`
+          ).join('');
+          const match = prov.models.some(m => m.id === savedModel);
+          $('gemini-model-select').value = match ? savedModel : prov.models[0].id;
+        }
+      }
       function updateAiStatusDot() {
-        const hasGemini = Boolean(getSavedGeminiKey());
+        const hasAi = Boolean(getSavedGeminiKey());
         const hasGmaps = Boolean(getSavedGmapsKey());
+        const provName = AI_PROVIDERS[getSavedAiProvider()]?.name || 'AI';
         const dot = $('ai-status-dot');
-        if (hasGemini && hasGmaps) {
+        if (hasAi && hasGmaps) {
           dot.className = 'w-2 h-2 rounded-full bg-[var(--success)] shrink-0';
-          $('btn-open-ai-config').title = 'Gemini AI ＋ Google Maps 實測已啟用';
-        } else if (hasGemini || hasGmaps) {
+          $('btn-open-ai-config').title = `${provName} ＋ Google Maps 實測已啟用`;
+        } else if (hasAi || hasGmaps) {
           dot.className = 'w-2 h-2 rounded-full bg-[var(--warning)] shrink-0';
-          $('btn-open-ai-config').title = hasGemini ? '已啟用 Gemini AI（未設 Google Maps Key）' : '已啟用 Google Maps 實測（未設 Gemini Key）';
+          $('btn-open-ai-config').title = hasAi ? `已啟用 ${provName}（未設 Google Maps Key）` : '已啟用 Google Maps 實測（未設 AI Key）';
         } else {
           dot.className = 'w-2 h-2 rounded-full bg-[var(--muted-foreground)] shrink-0';
-          $('btn-open-ai-config').title = '設定 Gemini AI 與 Google Maps API Key';
+          $('btn-open-ai-config').title = '設定香港免 VPN AI（Vertex Express / DeepSeek / Qwen）與 Google Maps Key';
         }
       }
       function openAiConfigPanel(toggle = true) {
@@ -3209,33 +3420,45 @@
         if (toggle) panel.classList.toggle('hidden');
         else panel.classList.remove('hidden');
         if (!panel.classList.contains('hidden')) {
+          const provKey = getSavedAiProvider();
+          $('ai-provider-select').value = provKey;
+          syncAiProviderUI(provKey, getSavedGeminiModel());
           $('gemini-api-key-input').value = getSavedGeminiKey();
           $('gmaps-api-key-input').value = getSavedGmapsKey();
-          $('gemini-model-select').value = getSavedGeminiModel();
           panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           if (!$('gemini-api-key-input').value) $('gemini-api-key-input').focus();
           else $('gmaps-api-key-input').focus();
         }
       }
+      $('ai-provider-select').value = getSavedAiProvider();
+      syncAiProviderUI(getSavedAiProvider(), getSavedGeminiModel());
       $('gemini-api-key-input').value = getSavedGeminiKey();
       $('gmaps-api-key-input').value = getSavedGmapsKey();
-      $('gemini-model-select').value = getSavedGeminiModel();
       updateAiStatusDot();
 
+      $('ai-provider-select').addEventListener('change', () => {
+        syncAiProviderUI($('ai-provider-select').value, '');
+      });
       $('btn-open-ai-config').addEventListener('click', () => openAiConfigPanel(true));
       $('btn-toggle-gmaps-key').addEventListener('click', () => openAiConfigPanel(false));
       $('btn-close-ai-config').addEventListener('click', () => $('ai-config-panel').classList.add('hidden'));
       $('btn-save-ai-keys').addEventListener('click', () => {
+        const provKey = $('ai-provider-select').value;
         const gKey = $('gemini-api-key-input').value.trim();
         const mKey = $('gmaps-api-key-input').value.trim();
-        const model = $('gemini-model-select').value;
+        const model = provKey === 'custom_openai'
+          ? $('ai-custom-model-input').value.trim()
+          : $('gemini-model-select').value;
+        saveAiProvider(provKey);
         saveGeminiKey(gKey);
         saveGmapsKey(mKey);
         saveGeminiModel(model);
+        if (provKey === 'custom_openai') saveCustomAiUrl($('ai-custom-url-input').value.trim());
         updateAiStatusDot();
         $('ai-config-panel').classList.add('hidden');
-        if (gKey && mKey) showToast('已儲存 Gemini AI 與 Google Maps Key，重新實測中...');
-        else if (gKey) showToast('已儲存 Gemini AI Key，重新解析中...');
+        const provName = AI_PROVIDERS[provKey]?.name || 'AI';
+        if (gKey && mKey) showToast(`已儲存 ${provName} 與 Google Maps Key，重新實測中...`);
+        else if (gKey) showToast(`已儲存 ${provName} Key，重新解析中...`);
         else if (mKey) showToast('已儲存 Google Maps Key，重新實測中...');
         else showToast('已清除 API Key，改用離線防飄移引擎');
         runExtraction();
@@ -3243,8 +3466,10 @@
       $('btn-clear-ai-keys').addEventListener('click', () => {
         $('gemini-api-key-input').value = '';
         $('gmaps-api-key-input').value = '';
+        $('ai-custom-url-input').value = '';
         saveGeminiKey('');
         saveGmapsKey('');
+        saveCustomAiUrl('');
         updateAiStatusDot();
         showToast('已清除本機儲存的 API Key');
       });
